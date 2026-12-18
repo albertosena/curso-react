@@ -6,10 +6,10 @@
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
 <title>Curso de React — rumo a mestre</title>
-<meta name="description" content="Curso avançado de React com HTML e CSS integrados, em 14 capítulos até o nível mestre. Capítulos 1 a 11 abertos: React por dentro, hooks, TypeScript, estado, dados, HTML/CSS avançados com design system, padrões avançados de componentes, performance medida, concorrência/internals, arquitetura e testes, segurança, i18n e observabilidade, com teoria profunda e exercícios executáveis no navegador." />
+<meta name="description" content="Curso avançado de React com HTML e CSS integrados, em 14 capítulos até o nível mestre. Capítulos 1 a 13 abertos: React por dentro, hooks, TypeScript, estado, dados, HTML/CSS avançados com design system, padrões avançados de componentes, performance medida, concorrência/internals, arquitetura e testes, segurança, i18n, observabilidade e Next.js completo (App Router, RSC, cache, actions e produção), com teoria profunda e exercícios executáveis no navegador." />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Curso de React — nível especialista" />
-<meta property="og:description" content="Fases I a V abertas: modelo mental, estado e dados, interface, performance e concorrência, arquitetura, testes, segurança e i18n. Teoria profunda, exercícios difíceis executáveis e um desafio especialista por capítulo." />
+<meta property="og:description" content="Fases I a VI abertas: modelo mental, estado e dados, interface, performance, arquitetura, segurança e Next.js em produção. Teoria profunda, exercícios difíceis executáveis e um desafio especialista por capítulo." />
 <meta property="og:image" content="https://albertosena.github.io/curso-react/og-image.png" />
 <meta property="og:url" content="https://albertosena.github.io/curso-react/" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -279,7 +279,7 @@ footer.rodape .wrap{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-b
 
 <footer class="rodape">
   <div class="wrap">
-    <span>Curso de React · 14 capítulos rumo a mestre · Capítulos 1–11 abertos · HTML e CSS integrados</span>
+    <span>Curso de React · 14 capítulos rumo a mestre · Capítulos 1–13 abertos · HTML e CSS integrados</span>
     <span>Runtime de execução <strong>simulado</strong> no navegador — não é o React oficial.</span>
   </div>
 </footer>
@@ -21272,7 +21272,3031 @@ plataforma.errosRegistrados()[0].mensagem;
 }
 );
 
-/* Capítulos 1-11 abertos (Fases I-V); 12-14 entram em lotes, neste plano. */
+/* =====================================================================
+   CAPÍTULO 12 — Next.js: App Router e RSC (Fase VI)
+   Runtime Next simulado e rotulado: os modelos (fronteira, rotas,
+   cache, actions) são os mesmos contratos do Next real, executados
+   no navegador para estudo.
+   ===================================================================== */
+SECOES.push(
+{
+  id: "s12-1", capitulo: 12, numero: 1,
+  titulo: "Server × client components e a fronteira de serialização",
+  desc: "Onde o código roda, o que atravessa a rede e por que \"use client\" no topo é o erro mais caro do App Router.",
+  teoria: `
+<p>No App Router, todo componente é <strong>server component por padrão</strong>: roda só no servidor, pode ler banco, arquivos e segredos, e <strong>não envia JavaScript</strong> para o navegador. Um componente vira client com a diretiva <code>"use client"</code> no topo do arquivo — e tudo que ele importa entra no bundle do cliente. Interatividade (estado, efeitos, eventos, APIs do navegador) exige client; leitura de dados e composição, não.</p>
+<h3>A fronteira é de serialização</h3>
+<p>Quando um server component renderiza um client component, as props <strong>atravessam a rede</strong> no formato Flight. Por isso elas precisam ser serializáveis: primitivos, objetos planos, arrays, <code>Date</code>, <code>Map</code>/<code>Set</code> e <code>BigInt</code> passam; funções, instâncias de classe, símbolos e referências circulares, não. A exceção famosa: <strong>server actions</strong> (seção 5) são funções que atravessam como referência remota — o cliente recebe um identificador, não o código.</p>
+<ul>
+<li><strong>Empurrar "use client" para baixo:</strong> se a página inteira é client porque um botão precisa de <code>onClick</code>, você pagou bundle e hidratação por tudo. Extraia a folha interativa (<code>BotaoComprar</code>) e mantenha o resto no servidor.</li>
+<li><strong>Children atravessam sem virar client:</strong> um client component pode receber <code>children</code> renderizados no servidor — o slot é o truque que permite layout interativo com conteúdo server dentro (capítulo 7, composição).</li>
+<li><strong>Importar é contagioso, renderizar não:</strong> importar um server component dentro de um arquivo client o transforma em client; passá-lo como <code>children</code>/prop a partir do servidor, não.</li>
+<li><strong>HTML continua HTML:</strong> server component que devolve <code>&lt;main&gt;</code>, <code>&lt;article&gt;</code> e <code>&lt;time dateTime&gt;</code> entrega semântica e SEO de graça; client component não é desculpa para <code>div</code> em tudo.</li>
+</ul>
+<div class="destaque"><b>Regra de ouro do capítulo:</b> cada <code>"use client"</code> é uma fronteira de rede e de bundle. Desenhe-a de propósito, o mais embaixo possível, e saiba dizer o que atravessa.</div>
+<div class="armadilha"><b>Armadilha:</b> passar um objeto do ORM (instância de classe com métodos) direto para um client component. Converta para objeto plano (DTO) na fronteira — o exercício 1 implementa esse validador.</div>
+<p>No exemplo, alterne onde o <code>"use client"</code> mora e veja o bundle simulado crescer.</p>`,
+  exemploTitulo: "O custo de empurrar \"use client\" para cima",
+  exemplo: String.raw`// Bundle simulado e rotulado: KB de JS enviados ao navegador.
+const PARTES = [
+  { nome: "PaginaProduto (server)", kb: 0 },
+  { nome: "Galeria + descricao (server)", kb: 0 },
+  { nome: "BotaoComprar (client)", kb: 6 },
+  { nome: "Avaliacoes (server)", kb: 0 }
+];
+function App() {
+  const [topo, setTopo] = useState(false);
+  const total = topo ? 84 : 6;
+  return h("div", null,
+    h("div", { style: { display: "flex", gap: 10, flexWrap: "wrap" } },
+      h("button", { onClick: function () { setTopo(false); } },
+        "\"use client\" na folha"),
+      h("button", { className: "sec2",
+        onClick: function () { setTopo(true); } },
+        "\"use client\" na pagina")),
+    h("ul", { style: { fontFamily: "monospace", fontSize: 14,
+        color: "#9db4bb" } },
+      PARTES.map(function (p) {
+        return h("li", { key: p.nome },
+          p.nome + " — " + (topo ? "client" : p.kb + " KB"));
+      })),
+    h("p", { style: { color: "#9db4bb", fontSize: 14 } },
+      "JS no navegador: ", h("b", null, total + " KB"), ". ",
+      topo
+        ? "Tudo virou client: bundle e hidratacao por nada."
+        : "So a folha interativa paga bundle. O resto e HTML."));
+}
+montar(h(App));`
+},
+{
+  id: "s12-2", capitulo: 12, numero: 2,
+  titulo: "Rotas, layouts e os arquivos especiais",
+  desc: "page/layout/loading/error/not-found, route groups, rotas paralelas e interceptadas — o sistema de arquivos como API.",
+  teoria: `
+<p>No App Router, <strong>a pasta é a rota</strong> e arquivos com nomes especiais têm papéis fixos: <code>page.tsx</code> é a tela, <code>layout.tsx</code> envolve as filhas sem remontar em navegação, <code>loading.tsx</code> vira a fronteira de Suspense automática, <code>error.tsx</code> é um error boundary (client component) com <code>reset()</code>, e <code>not-found.tsx</code> responde a <code>notFound()</code> e URLs inexistentes.</p>
+<h3>Segmentos e precedência</h3>
+<ul>
+<li><code>[id]</code> captura um segmento; <code>[...slug]</code> captura um ou mais; <code>[[...slug]]</code> captura zero ou mais (a rota pai também casa).</li>
+<li>Precedência: segmento estático vence dinâmico, que vence catch-all. <code>/loja/novo</code> casa com <code>loja/novo</code>, não com <code>loja/[id]</code> — o exercício 2 implementa esse resolvedor.</li>
+<li><code>(grupo)</code> organiza sem aparecer na URL: <code>(marketing)/precos</code> e <code>(app)/painel</code> podem ter layouts raiz diferentes.</li>
+<li><code>@slot</code> é <strong>rota paralela</strong>: o layout recebe <code>children</code> e <code>modal</code> ao mesmo tempo, cada um com seu loading/error. <code>(.)foto/[id]</code> é <strong>interceptação</strong>: clicar numa foto abre modal sobre a galeria; recarregar a mesma URL mostra a página cheia. É o padrão Instagram, resolvido pelo roteador.</li>
+</ul>
+<h3>Layout é HTML que persiste</h3>
+<p>O layout raiz devolve <code>&lt;html lang="pt-BR"&gt;</code> e <code>&lt;body&gt;</code>; layouts aninhados devolvem o esqueleto semântico (<code>&lt;header&gt;</code>, <code>&lt;nav aria-label&gt;</code>, <code>&lt;main&gt;</code>) e o CSS de grade (capítulo 6) que não remonta a cada navegação — estado de scroll, foco e animações de entrada sobrevivem porque o DOM do layout persiste. Template (<code>template.tsx</code>) é o oposto deliberado: remonta a cada navegação, para animação de entrada por rota.</p>
+<div class="armadilha"><b>Armadilha:</b> buscar dados no layout esperando <code>searchParams</code> — layouts não os recebem (não remontam quando a query muda). Dado que depende da URL mora na page; layout busca o que é estável (sessão, navegação).</div>
+<p>No exemplo, navegue entre rotas simuladas e veja qual padrão vence e quais params são capturados.</p>`,
+  exemploTitulo: "Qual padrão de rota vence?",
+  exemplo: String.raw`// Resolvedor simplificado (simulado e rotulado)
+const PADROES = ["loja/novo", "loja/[id]", "loja/[...resto]",
+  "(marketing)/precos", "docs/[[...slug]]"];
+function casa(padrao, caminho) {
+  const p = padrao.split("/").filter(function (s) {
+    return s && s[0] !== "(" && s[0] !== "@";
+  });
+  const c = caminho.split("/").filter(Boolean);
+  const params = {};
+  for (let i = 0; i < p.length; i++) {
+    const seg = p[i];
+    if (seg.indexOf("[[...") === 0) {
+      params[seg.slice(5, -2)] = c.slice(i); return params;
+    }
+    if (seg.indexOf("[...") === 0) {
+      if (c.length <= i) return null;
+      params[seg.slice(4, -1)] = c.slice(i); return params;
+    }
+    if (i >= c.length) return null;
+    if (seg[0] === "[") params[seg.slice(1, -1)] = c[i];
+    else if (seg !== c[i]) return null;
+  }
+  return c.length === p.length ? params : null;
+}
+const URLS = ["/loja/novo", "/loja/42", "/loja/a/b", "/precos",
+  "/docs", "/docs/guia/inicio"];
+function App() {
+  const [url, setUrl] = useState(URLS[1]);
+  let achou = null;
+  for (const padrao of PADROES) {
+    const params = casa(padrao, url);
+    if (params && !achou) achou = { padrao: padrao, params: params };
+  }
+  return h("div", null,
+    h("div", { style: { display: "flex", gap: 8, flexWrap: "wrap" } },
+      URLS.map(function (u) {
+        return h("button", { key: u, className: u === url ? "" : "sec2",
+          onClick: function () { setUrl(u); } }, u);
+      })),
+    h("p", { style: { fontFamily: "monospace", fontSize: 14,
+        color: "#9db4bb" } },
+      achou
+        ? url + " -> " + achou.padrao + "  params=" +
+          JSON.stringify(achou.params)
+        : url + " -> not-found"));
+}
+montar(h(App));`
+},
+{
+  id: "s12-3", capitulo: 12, numero: 3,
+  titulo: "Dados no servidor sem waterfall",
+  desc: "Buscar onde o dado é usado, paralelizar com Promise.all, preload e a memoização por requisição.",
+  teoria: `
+<p>Server component pode ser <code>async</code> e buscar dados <strong>onde eles são usados</strong>, sem <code>useEffect</code>, sem estado de carregando no cliente, sem expor a API. O inimigo é o <strong>waterfall</strong>: <code>await</code> em sequência de buscas independentes soma latências que poderiam se sobrepor.</p>
+<h3>As três ferramentas</h3>
+<ul>
+<li><strong>Paralelizar:</strong> inicie as promessas antes de esperar — <code>const a = buscarA(); const b = buscarB(); await Promise.all([a, b])</code> — ou deixe componentes irmãos buscarem em paralelo, cada um atrás da sua fronteira de Suspense (capítulo 9).</li>
+<li><strong>Preload:</strong> quando a busca depende de um pai que ainda vai renderizar, dispare-a cedo (padrão <code>preload(id)</code> com <code>cache()</code> do React) e consuma depois: o waterfall vira sobreposição sem acoplar os componentes.</li>
+<li><strong>Memoização por requisição:</strong> <code>cache(fn)</code> deduplica chamadas com os mesmos argumentos <em>dentro da mesma requisição</em> — layout e page pedindo o usuário logado fazem uma consulta só. Não é cache entre requisições (isso é a seção 6); é dedupe, e erro não deve ser memoizado, ou uma falha transitória envenena a requisição inteira. O exercício 3 constrói esse mecanismo.</li>
+</ul>
+<h3>Waterfall bom existe</h3>
+<p>Quando a segunda busca depende do resultado da primeira (pedido → itens do pedido), a sequência é o desenho correto. O erro é sequenciar por hábito: <code>await</code> no topo do componente "porque sempre foi assim". Pergunte de cada <code>await</code>: ele depende do anterior ou só está depois dele no arquivo?</p>
+<div class="destaque"><b>Regra:</b> latência total = caminho crítico do grafo de dependências. Desenhe o grafo; tudo fora do caminho crítico roda em paralelo ou atrás de Suspense.</div>
+<p>No exemplo, compare o tempo simulado de três buscas em sequência e em paralelo.</p>`,
+  exemploTitulo: "Waterfall × paralelo (tempo simulado)",
+  exemplo: String.raw`// Latencias simuladas e rotuladas, em ms
+const BUSCAS = [
+  { nome: "usuario", ms: 120 },
+  { nome: "pedidos", ms: 200 },
+  { nome: "recomendacoes", ms: 160 }
+];
+function App() {
+  const [paralelo, setParalelo] = useState(true);
+  const total = paralelo
+    ? Math.max.apply(null, BUSCAS.map(function (b) { return b.ms; }))
+    : BUSCAS.reduce(function (s, b) { return s + b.ms; }, 0);
+  return h("div", null,
+    h("div", { style: { display: "flex", gap: 10 } },
+      h("button", { className: paralelo ? "sec2" : "",
+        onClick: function () { setParalelo(false); } },
+        "await em sequencia"),
+      h("button", { className: paralelo ? "" : "sec2",
+        onClick: function () { setParalelo(true); } },
+        "Promise.all")),
+    BUSCAS.map(function (b, i) {
+      const inicio = paralelo ? 0
+        : BUSCAS.slice(0, i).reduce(function (s, x) {
+            return s + x.ms; }, 0);
+      return h("div", { key: b.nome, style: { fontFamily: "monospace",
+          fontSize: 13, color: "#9db4bb", margin: "6px 0" } },
+        b.nome,
+        h("div", { style: { height: 12, borderRadius: 6,
+            background: "#61dafb", marginLeft: (inicio / 5) + "px",
+            width: (b.ms / 5) + "px" } }));
+    }),
+    h("p", { style: { color: "#9db4bb", fontSize: 14 } },
+      "Tempo ate a pagina: ", h("b", null, total + " ms"),
+      paralelo ? " (o maior, nao a soma)." : " (a soma de tudo)."));
+}
+montar(h(App));`
+},
+{
+  id: "s12-4", capitulo: 12, numero: 4,
+  titulo: "Server actions: mutação sem API manual",
+  desc: "\"use server\", validação na fronteira, erros esperados × inesperados, idempotência e revalidação.",
+  teoria: `
+<p>Uma <strong>server action</strong> é uma função assíncrona marcada com <code>"use server"</code> que o cliente chama como função, mas que executa no servidor via POST. Ela substitui o trio rota de API + fetch + estado para mutações da própria UI — e funciona até sem JavaScript quando ligada a um <code>&lt;form action&gt;</code> (progressive enhancement de verdade, HTML fazendo o trabalho).</p>
+<h3>Action é endpoint público</h3>
+<ul>
+<li><strong>Valide tudo na entrada</strong> (Zod, capítulo 5): o cliente pode chamar a action com qualquer payload, de qualquer lugar. Tipos do TypeScript não existem em runtime.</li>
+<li><strong>Autentique e autorize dentro da action</strong>, nunca confiando em ids vindos do formulário. Esconder o botão não é controle de acesso.</li>
+<li><strong>Erro esperado × inesperado:</strong> "estoque insuficiente" é retorno tipado (<code>{ ok: false, erro }</code>) que a UI mostra; exceção inesperada sobe para o error boundary e para o log. Misturar os dois vaza stack trace ou engole bug.</li>
+<li><strong>Idempotência:</strong> duplo clique, retry de rede e reenvio de formulário chamam a action duas vezes. Chave de idempotência (capítulo 5) faz a segunda chamada devolver o resultado da primeira sem repetir o efeito — o exercício 4 implementa.</li>
+<li><strong>Depois de mutar, revalide:</strong> <code>revalidatePath</code>/<code>revalidateTag</code> invalidam o cache (seção 6) e a UI relê dados frescos; <code>useOptimistic</code> cobre o intervalo com a UI otimista.</li>
+</ul>
+<div class="armadilha"><b>Armadilha:</b> action que retorna o registro inteiro do banco "porque é prático". Retorne o DTO mínimo: tudo que atravessa a fronteira vira público para quem chamou.</div>
+<p>No exemplo, envie o formulário simulado com e sem estoque e veja o retorno tipado.</p>`,
+  exemploTitulo: "Action com retorno tipado (simulada)",
+  exemplo: String.raw`// Server action simulada e rotulada
+let estoque = 2;
+function comprarAction(qtd) {
+  if (!Number.isInteger(qtd) || qtd < 1)
+    return { ok: false, erro: "Quantidade invalida." };
+  if (qtd > estoque)
+    return { ok: false, erro: "Estoque insuficiente: " + estoque };
+  estoque -= qtd;
+  return { ok: true, mensagem: "Pedido criado. Restam " + estoque,
+    revalidados: ["produtos", "pedidos"] };
+}
+function App() {
+  const [qtd, setQtd] = useState(1);
+  const [resultado, setResultado] = useState(null);
+  return h("form", { onSubmit: function (e) {
+      e.preventDefault();
+      setResultado(comprarAction(qtd));
+    } },
+    h("label", null, "Quantidade ",
+      h("input", { type: "number", value: qtd, min: 1,
+        onChange: function (e) {
+          setQtd(Number(e.target.value)); } })),
+    " ",
+    h("button", { type: "submit" }, "Comprar (action)"),
+    resultado
+      ? h("p", { role: "status", style: { fontSize: 14,
+            color: resultado.ok ? "#4ade80" : "#fb7185" } },
+          resultado.ok
+            ? resultado.mensagem + " · tags revalidadas: " +
+              resultado.revalidados.join(", ")
+            : resultado.erro)
+      : null,
+    h("p", { style: { color: "#9db4bb", fontSize: 13 } },
+      "Sem JS, o mesmo form postaria para a action: HTML primeiro."));
+}
+montar(h(App));`
+}
+);
+SECOES.push(
+{
+  id: "s12-5", capitulo: 12, numero: 5,
+  titulo: "As camadas de cache e a revalidação",
+  desc: "Request memoization, Data Cache, Full Route Cache e Router Cache — quatro caches, quatro donos, quatro invalidações.",
+  teoria: `
+<p>"O Next cacheou e eu não sei onde" é o bug clássico do App Router. São <strong>quatro camadas</strong>, e o mestre sabe nomear cada uma:</p>
+<ul>
+<li><strong>Request memoization</strong> (seção 3): dedupe dentro de uma requisição. Dono: React <code>cache()</code>. Morre com a requisição.</li>
+<li><strong>Data Cache:</strong> resultado de <code>fetch</code> (ou <code>unstable_cache</code>) guardado entre requisições e deploys, com <code>next: { revalidate: segundos, tags: [...] }</code>. Invalida por tempo (ISR), por <code>revalidateTag</code> ou nunca (<code>force-cache</code>). <code>cache: "no-store"</code> desliga.</li>
+<li><strong>Full Route Cache:</strong> o HTML/RSC de rotas estáticas pré-renderizado no build. Uma rota vira dinâmica ao ler <code>cookies()</code>, <code>headers()</code> ou <code>searchParams</code> — e aí sai desta camada inteira.</li>
+<li><strong>Router Cache:</strong> no navegador, o payload RSC de rotas já visitadas, para navegação instantânea e prefetch. <code>router.refresh()</code> e revalidações o invalidam; por isso "voltar" às vezes mostra dado velho por segundos.</li>
+</ul>
+<h3>Tags são o desenho</h3>
+<p>Cache por tempo é aposta; cache por <strong>tag</strong> é contrato: a leitura declara <code>tags: ["produto:42"]</code>, a mutação chama <code>revalidateTag("produto:42")</code> e só o afetado recalcula. ISR (<code>revalidate: 60</code>) é o meio-termo para dado que muda fora do seu controle: serve velho enquanto regenera em segundo plano (stale-while-revalidate).</p>
+<div class="destaque"><b>Regra:</b> para cada dado, responda: quem pode ver versão velha, por quanto tempo, e quem avisa quando muda? Se a terceira resposta é "ninguém", é <code>no-store</code> ou tag — nunca tempo chutado.</div>
+<p>No exemplo, leia o produto, mute o preço e revalide a tag para ver a origem mudar de cache para rede. O exercício 5 constrói esse cache.</p>`,
+  exemploTitulo: "Data Cache com tag (simulado)",
+  exemplo: String.raw`// Data Cache simulado e rotulado
+let precoReal = 100;
+let cache = null;
+function lerProduto() {
+  if (cache) return { preco: cache, origem: "cache (tag produto:1)" };
+  cache = precoReal;
+  return { preco: cache, origem: "rede/banco" };
+}
+function App() {
+  const [leitura, setLeitura] = useState(null);
+  return h("div", null,
+    h("div", { style: { display: "flex", gap: 8, flexWrap: "wrap" } },
+      h("button", { onClick: function () {
+          setLeitura(lerProduto()); } }, "Ler produto"),
+      h("button", { className: "sec2", onClick: function () {
+          precoReal += 10; } }, "Mudar preco no banco"),
+      h("button", { className: "sec2", onClick: function () {
+          cache = null; } }, "revalidateTag('produto:1')")),
+    h("p", { style: { fontFamily: "monospace", fontSize: 14,
+        color: "#9db4bb" } },
+      leitura
+        ? "R$ " + leitura.preco + " · origem: " + leitura.origem
+        : "Nenhuma leitura ainda."),
+    h("p", { style: { color: "#9db4bb", fontSize: 13 } },
+      "Mude o preco e leia de novo: sem revalidar, vem o velho. ",
+      "E o contrato do cache, nao um bug."));
+}
+montar(h(App));`
+},
+{
+  id: "s12-6", capitulo: 12, numero: 6,
+  titulo: "Metadata, SEO e o head como componente",
+  desc: "generateMetadata, herança de títulos, canonical, Open Graph e JSON-LD — o HTML que o robô lê.",
+  teoria: `
+<p>SEO no Next é <strong>metadata declarativa</strong>: cada layout/page exporta <code>metadata</code> ou <code>generateMetadata(params)</code> (assíncrona, pode buscar o produto), e o framework monta o <code>&lt;head&gt;</code>. A herança é por segmento: o layout define <code>title: { template: "%s | Loja", default: "Loja" }</code> e cada page fornece só o miolo.</p>
+<ul>
+<li><strong>Canonical e metadataBase:</strong> URLs relativas de imagem/OG só viram absolutas com <code>metadataBase</code>; sem ele, o compartilhamento quebra silenciosamente. Canonical errado (apontando para a home em toda página) desindexa o catálogo.</li>
+<li><strong>Open Graph/Twitter:</strong> <code>openGraph.images</code> com dimensões declaradas evita o card quebrado; <code>opengraph-image.tsx</code> gera a imagem por rota com JSX→PNG no servidor.</li>
+<li><strong>JSON-LD:</strong> dados estruturados (<code>Product</code>, <code>Offer</code>, <code>BreadcrumbList</code>) num <code>&lt;script type="application/ld+json"&gt;</code> renderizado pelo server component — preço e disponibilidade vêm da mesma fonte da página, nunca de uma cópia manual que dessincroniza.</li>
+<li><strong>Semântica é SEO:</strong> um <code>&lt;h1&gt;</code> por página, headings em ordem, <code>&lt;article&gt;</code>/<code>&lt;time&gt;</code>/<code>alt</code> de verdade (capítulos 1 e 6). Robô e leitor de tela leem a mesma árvore.</li>
+<li><code>sitemap.ts</code> e <code>robots.ts</code> são código, não arquivo estático: geram a partir do banco, com <code>lastModified</code> real.</li>
+</ul>
+<div class="armadilha"><b>Armadilha:</b> <code>generateMetadata</code> buscando o produto de novo sem memoização — é a mesma requisição da page; com <code>cache()</code> (seção 3) as duas compartilham a consulta.</div>
+<p>No exemplo, veja o título herdado e o JSON-LD gerado a partir do mesmo objeto. O exercício 6 implementa a mescla de metadata.</p>`,
+  exemploTitulo: "Título herdado + JSON-LD da mesma fonte",
+  exemplo: String.raw`// Metadata simulada e rotulada
+const PRODUTO = { nome: "Teclado mecanico", preco: 349.9,
+  slug: "teclado-mecanico" };
+function App() {
+  const [comTemplate, setComTemplate] = useState(true);
+  const titulo = comTemplate
+    ? PRODUTO.nome + " | Loja da Ana" : PRODUTO.nome;
+  const jsonLd = {
+    "@type": "Product", name: PRODUTO.nome,
+    offers: { "@type": "Offer", price: PRODUTO.preco,
+      priceCurrency: "BRL" }
+  };
+  return h("div", null,
+    h("button", { onClick: function () {
+        setComTemplate(!comTemplate); } },
+      comTemplate ? "Remover template do layout"
+        : "Aplicar template do layout"),
+    h("p", { style: { fontSize: 15 } },
+      "Aba do navegador: ", h("b", null, titulo)),
+    h("pre", { style: { fontSize: 12.5, overflowX: "auto" } },
+      JSON.stringify(jsonLd, null, 2)),
+    h("p", { style: { color: "#9db4bb", fontSize: 13 } },
+      "Preco da pagina e do JSON-LD saem do mesmo objeto: ",
+      "nunca dessincronizam."));
+}
+montar(h(App));`
+},
+{
+  id: "s12-7", capitulo: 12, numero: 7,
+  titulo: "Imagens e fontes sem CLS",
+  desc: "next/image, srcset/sizes, next/font e o CSS que reserva espaço — performance percebida como contrato.",
+  teoria: `
+<p>Imagem é o maior peso e o maior vilão de CLS (capítulo 8). O <code>next/image</code> resolve o mecânico: gera <code>srcset</code> com vários tamanhos, serve formato moderno (WebP/AVIF), lazy-load fora da viewport e exige <code>width</code>/<code>height</code> (ou <code>fill</code> com pai posicionado) para o navegador <strong>reservar o espaço</strong> antes de baixar — o <code>aspect-ratio</code> em CSS faz o mesmo fora do Next.</p>
+<h3>O que continua sendo sua decisão</h3>
+<ul>
+<li><code>sizes</code> honesto: dizer ao navegador quanto da tela a imagem ocupa em cada breakpoint. Sem <code>sizes</code>, ele assume 100vw e baixa a maior versão sempre — o exercício 7 implementa a escolha do candidato do srcset.</li>
+<li><code>priority</code> só no elemento LCP (hero). Priority em tudo é priority em nada: compete pela banda e atrasa o que importa.</li>
+<li><code>placeholder="blur"</code> com <code>blurDataURL</code> troca o salto por uma transição; fundo com a cor dominante do design system (capítulo 6) já resolve a maioria.</li>
+<li><strong>Fontes:</strong> <code>next/font</code> auto-hospeda, faz preload e ajusta métricas do fallback (<code>size-adjust</code>) para a troca não mover o texto. <code>font-display: swap</code> sem ajuste de métrica é CLS de texto.</li>
+</ul>
+<div class="destaque"><b>Regra:</b> todo elemento que chega depois (imagem, fonte, embed) nasce com o espaço reservado em CSS. Layout que pula é bug de contrato, não de rede lenta.</div>
+<p>No exemplo, mude a largura do contêiner simulado e veja qual arquivo do srcset seria baixado.</p>`,
+  exemploTitulo: "Qual arquivo do srcset o navegador baixa?",
+  exemplo: String.raw`// Escolha de srcset simulada e rotulada
+const LARGURAS = [320, 640, 960, 1280, 1920];
+function escolher(larguraCss, dpr) {
+  const alvo = larguraCss * dpr;
+  for (const l of LARGURAS) if (l >= alvo) return l;
+  return LARGURAS[LARGURAS.length - 1];
+}
+function App() {
+  const [css, setCss] = useState(400);
+  const [dpr, setDpr] = useState(2);
+  const arquivo = escolher(css, dpr);
+  return h("div", null,
+    h("div", { style: { display: "flex", gap: 8, flexWrap: "wrap" } },
+      [320, 400, 768, 1200].map(function (v) {
+        return h("button", { key: v, className: v === css ? "" : "sec2",
+          onClick: function () { setCss(v); } }, v + "px CSS");
+      }),
+      [1, 2, 3].map(function (v) {
+        return h("button", { key: "d" + v,
+          className: v === dpr ? "" : "sec2",
+          onClick: function () { setDpr(v); } }, "DPR " + v);
+      })),
+    h("div", { style: { marginTop: 12, height: 90, borderRadius: 10,
+        background: "linear-gradient(135deg,#12303c,#0e161a)",
+        border: "1px solid #1e4a5a", display: "grid",
+        placeItems: "center", fontFamily: "monospace",
+        color: "#9db4bb", fontSize: 14 } },
+      "aspect-ratio reservado · baixa " + arquivo + "w"),
+    h("p", { style: { color: "#9db4bb", fontSize: 13 } },
+      "Alvo: " + css + " x " + dpr + " = " + (css * dpr) +
+      "px reais. Menor candidato que cobre, sem desperdicio."));
+}
+montar(h(App));`
+},
+{
+  id: "s12-8", capitulo: 12, numero: 8,
+  titulo: "Middleware e edge runtime",
+  desc: "Interceptar antes da rota: rewrites, redirects, geolocalização e os limites do runtime de borda.",
+  teoria: `
+<p>O <strong>middleware</strong> roda antes de cada requisição casada pelo <code>matcher</code>, perto do usuário (edge). Ele pode reescrever (<code>rewrite</code>: URL pública ≠ rota interna), redirecionar, ajustar headers/cookies e responder direto. Usos legítimos: i18n por prefixo, testes A/B por cookie, proteção grosseira de área, headers de segurança (capítulo 11).</p>
+<h3>Os limites que definem o desenho</h3>
+<ul>
+<li><strong>Edge runtime não é Node:</strong> sem <code>fs</code>, sem drivers de banco clássicos, APIs web (<code>fetch</code>, <code>crypto.subtle</code>). Lógica pesada ou com segredo de banco não mora aqui.</li>
+<li><strong>Middleware não é autorização:</strong> ele vê cookie, não sessão validada contra o banco a cada rota interna. A checagem fina mora na camada de dados/action (capítulo 13). Middleware barrando <code>/admin</code> sem cookie é otimização; a action que muta sem checar é o furo.</li>
+<li><strong>Matcher enxuto:</strong> rodar em <code>_next/static</code> e imagens queima latência e dinheiro. O padrão exclui estáticos e só casa páginas/API.</li>
+<li><strong>Rewrite × redirect:</strong> rewrite preserva a URL (multi-tenant por domínio, capítulo 13); redirect muda a URL e o status importa — 307/308 preservam método, 301 é permanente e o navegador cacheia com força.</li>
+</ul>
+<div class="armadilha"><b>Armadilha:</b> buscar no banco dentro do middleware "para decidir a rota". Latência em toda requisição e conexão de borda para o banco: decida com cookie/assinatura, confirme no servidor.</div>
+<p>No exemplo, simule requisições e veja qual regra do middleware decide. O exercício 8 implementa o avaliador de regras.</p>`,
+  exemploTitulo: "Middleware decidindo (simulado)",
+  exemplo: String.raw`// Middleware simulado e rotulado
+function middleware(req) {
+  if (req.caminho.indexOf("/admin") === 0 && !req.cookies.sessao)
+    return { tipo: "redirect", destino: "/entrar", status: 307 };
+  if (req.caminho === "/")
+    return { tipo: "rewrite", destino: "/" + (req.pais || "br") };
+  if (req.caminho.indexOf("/api") === 0)
+    return { tipo: "next", cabecalhos: { "x-origem": "edge" } };
+  return { tipo: "next" };
+}
+const CASOS = [
+  { rotulo: "/admin sem sessao",
+    req: { caminho: "/admin", cookies: {} } },
+  { rotulo: "/admin com sessao",
+    req: { caminho: "/admin", cookies: { sessao: "abc" } } },
+  { rotulo: "/ vindo de Portugal",
+    req: { caminho: "/", cookies: {}, pais: "pt" } },
+  { rotulo: "/api/pedidos",
+    req: { caminho: "/api/pedidos", cookies: {} } }
+];
+function App() {
+  const [caso, setCaso] = useState(CASOS[0]);
+  const r = middleware(caso.req);
+  return h("div", null,
+    h("div", { style: { display: "flex", gap: 8, flexWrap: "wrap" } },
+      CASOS.map(function (c) {
+        return h("button", { key: c.rotulo,
+          className: c === caso ? "" : "sec2",
+          onClick: function () { setCaso(c); } }, c.rotulo);
+      })),
+    h("p", { style: { fontFamily: "monospace", fontSize: 14,
+        color: "#9db4bb" } }, JSON.stringify(r)),
+    h("p", { style: { color: "#9db4bb", fontSize: 13 } },
+      "Redirect muda a URL; rewrite troca a rota por baixo. ",
+      "Nenhum dos dois substitui autorizacao na action."));
+}
+montar(h(App));`
+}
+);
+EXERCICIOS.push(
+{
+  id: "e12-1", capitulo: 12, numero: 1, xp: 35, dificuldade: "Muito difícil", secao: "Seção 1",
+  titulo: "O validador da fronteira RSC",
+  desc: "validarFronteira(valor): o que pode atravessar de um server para um client component, com caminho do erro.",
+  enunciado: `
+<p>Implemente o validador que o Next roda (simulado) quando props atravessam a fronteira server → client:</p>
+<pre><code>validarFronteira({ usuario: { nome: "Ana" }, aoClicar: function () {} });
+// { ok: false, caminho: "usuario.aoClicar", motivo: "funcao" }
+validarFronteira({ criadoEm: new Date(), tags: new Set(["a"]) });
+// { ok: true }</code></pre>
+<ul>
+<li>Permitidos: <code>string</code>, <code>number</code>, <code>boolean</code>, <code>null</code>, <code>undefined</code>, <code>bigint</code>, arrays, objetos planos, <code>Date</code>, <code>Map</code> e <code>Set</code> (validando chaves e valores recursivamente).</li>
+<li>Recusados, com <code>motivo</code>: função (<code>"funcao"</code>), símbolo (<code>"simbolo"</code>), instância de classe ou objeto com protótipo não-plano (<code>"classe"</code>) e referência circular (<code>"circular"</code>).</li>
+<li><code>caminho</code> localiza o problema: raiz é <code>"valor"</code>; propriedade junta com ponto (<code>"usuario.nome"</code>); índice de array junta com colchetes (<code>"itens[2].onClick"</code>); valor de <code>Map</code> com chave string usa <code>caminho[chave]</code>. Retorne o <strong>primeiro</strong> erro, na ordem das chaves.</li>
+<li>Objeto compartilhado sem ciclo (a mesma referência em dois lugares) é válido — circular é só ancestral de si mesmo.</li>
+</ul>`,
+  starter: String.raw`function validarFronteira(valor) {
+  // -> { ok: true } | { ok: false, caminho, motivo }
+}`,
+  exporta: ["validarFronteira"],
+  dicas: [
+    "Recursão com caminho acumulado e um Set de ancestrais (entra/sai).",
+    "Objeto plano: protótipo é Object.prototype ou null.",
+    "Map/Set: valide cada chave e valor; Date não tem filhos.",
+    "Compartilhado não é circular: remova do Set ao voltar da recursão."
+  ],
+  solucao: String.raw`function validarFronteira(valor) {
+  function erro(caminho, motivo) {
+    return { ok: false, caminho: caminho, motivo: motivo };
+  }
+  function visitar(v, caminho, ancestrais) {
+    const tipo = typeof v;
+    if (v === null || tipo === "string" || tipo === "number" ||
+        tipo === "boolean" || tipo === "undefined" ||
+        tipo === "bigint") return null;
+    if (tipo === "function") return erro(caminho, "funcao");
+    if (tipo === "symbol") return erro(caminho, "simbolo");
+    if (v instanceof Date) return null;
+    if (ancestrais.has(v)) return erro(caminho, "circular");
+    ancestrais.add(v);
+    let achado = null;
+    if (Array.isArray(v)) {
+      for (let i = 0; i < v.length && !achado; i++) {
+        achado = visitar(v[i], caminho + "[" + i + "]", ancestrais);
+      }
+    } else if (v instanceof Map) {
+      v.forEach(function (valorMap, chaveMap) {
+        if (achado) return;
+        achado = visitar(chaveMap, caminho + "[chave]", ancestrais) ||
+          visitar(valorMap,
+            typeof chaveMap === "string"
+              ? caminho + "[" + chaveMap + "]"
+              : caminho + "[valor]", ancestrais);
+      });
+    } else if (v instanceof Set) {
+      let i = 0;
+      v.forEach(function (item) {
+        if (!achado) {
+          achado = visitar(item, caminho + "[" + i + "]", ancestrais);
+        }
+        i++;
+      });
+    } else {
+      const proto = Object.getPrototypeOf(v);
+      if (proto !== Object.prototype && proto !== null) {
+        achado = erro(caminho, "classe");
+      } else {
+        const chaves = Object.keys(v);
+        for (let i = 0; i < chaves.length && !achado; i++) {
+          const filho = caminho === "valor"
+            ? chaves[i] : caminho + "." + chaves[i];
+          achado = visitar(v[chaves[i]], filho, ancestrais);
+        }
+      }
+    }
+    ancestrais.delete(v);
+    return achado;
+  }
+  return visitar(valor, "valor", new Set()) || { ok: true };
+}`,
+  testes: [
+    { nome: "serializáveis passam, inclusive Date/Map/Set", fn: function (api, t) {
+      t.eqProfundo(api.validarFronteira({
+        nome: "Ana", idade: 30, ativo: true, nada: null,
+        criadoEm: new Date(0), tags: new Set(["a", "b"]),
+        mapa: new Map([["x", 1]]), grande: 10n, itens: [1, "dois"]
+      }), { ok: true });
+      t.eqProfundo(api.validarFronteira(undefined), { ok: true });
+    }},
+    { nome: "função e classe são recusadas com caminho", fn: function (api, t) {
+      t.eqProfundo(
+        api.validarFronteira({ usuario: { aoClicar: function () {} } }),
+        { ok: false, caminho: "usuario.aoClicar", motivo: "funcao" });
+      function Produto() { this.nome = "x"; }
+      t.eqProfundo(api.validarFronteira({ itens: [new Produto()] }),
+        { ok: false, caminho: "itens[0]", motivo: "classe" });
+      t.eqProfundo(api.validarFronteira(Symbol("s")),
+        { ok: false, caminho: "valor", motivo: "simbolo" });
+    }},
+    { nome: "circular recusa, compartilhado passa", fn: function (api, t) {
+      const a = { nome: "a" };
+      a.eu = a;
+      t.eqProfundo(api.validarFronteira(a),
+        { ok: false, caminho: "eu", motivo: "circular" });
+      const comum = { x: 1 };
+      t.eqProfundo(api.validarFronteira({ um: comum, dois: comum }),
+        { ok: true });
+    }},
+    { nome: "erro dentro de Map e Set é localizado", fn: function (api, t) {
+      t.eqProfundo(
+        api.validarFronteira({ acoes: new Map([["salvar", function () {}]]) }),
+        { ok: false, caminho: "acoes[salvar]", motivo: "funcao" });
+      t.eqProfundo(api.validarFronteira({ s: new Set([1, function () {}]) }),
+        { ok: false, caminho: "s[1]", motivo: "funcao" });
+    }}
+  ]
+},
+{
+  id: "e12-2", capitulo: 12, numero: 2, xp: 35, dificuldade: "Muito difícil", secao: "Seção 2",
+  titulo: "O resolvedor de rotas do App Router",
+  desc: "resolverRota(padroes, caminho): estático > dinâmico > catch-all, grupos e slots fora da URL.",
+  enunciado: `
+<p>Implemente a resolução de rotas da seção 2:</p>
+<pre><code>resolverRota(["loja/[id]", "loja/novo"], "/loja/novo");
+// { padrao: "loja/novo", params: {} }
+resolverRota(["docs/[[...slug]]"], "/docs");
+// { padrao: "docs/[[...slug]]", params: { slug: [] } }</code></pre>
+<ul>
+<li>Segmentos: estático casa literal; <code>[nome]</code> captura um segmento; <code>[...nome]</code> captura um ou mais (array); <code>[[...nome]]</code> captura zero ou mais. <code>(grupo)</code> e <code>@slot</code> não aparecem na URL.</li>
+<li>Precedência entre padrões que casam: compare segmento a segmento — estático (3) vence dinâmico (2), que vence catch-all (1), que vence catch-all opcional (0). Persistindo empate, o padrão com menos segmentos vence; depois, o primeiro da lista.</li>
+<li>Normalização: barra final é ignorada (<code>/loja/</code> = <code>/loja</code>), a raiz é <code>/</code> e casa com padrão vazio ou só grupos. Params são decodificados com <code>decodeURIComponent</code> (se falhar, use o texto cru).</li>
+<li>Sem casamento: <code>null</code>.</li>
+</ul>`,
+  starter: String.raw`function resolverRota(padroes, caminho) {
+  // -> { padrao, params } | null
+}`,
+  exporta: ["resolverRota"],
+  dicas: [
+    "Filtre grupos/slots do padrão antes de casar, mas devolva o padrão original.",
+    "Para cada padrão que casa, monte o vetor de pesos por segmento consumido.",
+    "Compare vetores lexicograficamente; catch-all pesa uma vez por padrão.",
+    "Catch-all só pode ser o último segmento — assuma padrões válidos."
+  ],
+  solucao: String.raw`function resolverRota(padroes, caminho) {
+  function segmentos(texto) {
+    return String(texto).split("/").filter(function (s) {
+      return s.length > 0;
+    });
+  }
+  function decodificar(s) {
+    try { return decodeURIComponent(s); } catch (e) { return s; }
+  }
+  const url = segmentos(caminho);
+  let melhor = null;
+  padroes.forEach(function (padrao, indice) {
+    const partes = segmentos(padrao).filter(function (s) {
+      return s[0] !== "(" && s[0] !== "@";
+    });
+    const params = {};
+    const pesos = [];
+    let i = 0;
+    let casou = true;
+    for (let p = 0; p < partes.length; p++) {
+      const seg = partes[p];
+      if (seg.indexOf("[[...") === 0) {
+        params[seg.slice(5, -2)] = url.slice(i).map(decodificar);
+        pesos.push(0);
+        i = url.length;
+      } else if (seg.indexOf("[...") === 0) {
+        if (url.length <= i) { casou = false; break; }
+        params[seg.slice(4, -1)] = url.slice(i).map(decodificar);
+        pesos.push(1);
+        i = url.length;
+      } else if (seg[0] === "[") {
+        if (i >= url.length) { casou = false; break; }
+        params[seg.slice(1, -1)] = decodificar(url[i]);
+        pesos.push(2);
+        i++;
+      } else {
+        if (url[i] !== seg) { casou = false; break; }
+        pesos.push(3);
+        i++;
+      }
+    }
+    if (!casou || i !== url.length) return;
+    const candidato = { padrao: padrao, params: params,
+      pesos: pesos, total: partes.length, indice: indice };
+    if (!melhor || comparar(candidato, melhor) < 0) melhor = candidato;
+  });
+  function comparar(a, b) {
+    const n = Math.max(a.pesos.length, b.pesos.length);
+    for (let i = 0; i < n; i++) {
+      const pa = i < a.pesos.length ? a.pesos[i] : 4;
+      const pb = i < b.pesos.length ? b.pesos[i] : 4;
+      if (pa !== pb) return pb - pa;
+    }
+    if (a.total !== b.total) return a.total - b.total;
+    return a.indice - b.indice;
+  }
+  return melhor
+    ? { padrao: melhor.padrao, params: melhor.params } : null;
+}`,
+  testes: [
+    { nome: "estático vence dinâmico, dinâmico vence catch-all", fn: function (api, t) {
+      t.eqProfundo(api.resolverRota(["loja/[id]", "loja/novo"], "/loja/novo"),
+        { padrao: "loja/novo", params: {} });
+      t.eqProfundo(
+        api.resolverRota(["loja/[...resto]", "loja/[id]"], "/loja/42"),
+        { padrao: "loja/[id]", params: { id: "42" } });
+      t.eqProfundo(api.resolverRota(["loja/[...resto]"], "/loja/a/b"),
+        { padrao: "loja/[...resto]", params: { resto: ["a", "b"] } });
+    }},
+    { nome: "grupos e slots fora da URL; opcional casa vazio", fn: function (api, t) {
+      t.eqProfundo(
+        api.resolverRota(["(marketing)/precos", "@modal/foto/[id]"],
+          "/precos"),
+        { padrao: "(marketing)/precos", params: {} });
+      t.eqProfundo(api.resolverRota(["docs/[[...slug]]"], "/docs"),
+        { padrao: "docs/[[...slug]]", params: { slug: [] } });
+      t.eqProfundo(api.resolverRota(["docs", "docs/[[...slug]]"], "/docs"),
+        { padrao: "docs", params: {} }, "exato vence opcional vazio");
+    }},
+    { nome: "normalização, decode e não-casamento", fn: function (api, t) {
+      t.eqProfundo(api.resolverRota(["loja/[id]"], "/loja/caf%C3%A9/"),
+        { padrao: "loja/[id]", params: { id: "café" } });
+      t.eq(api.resolverRota(["loja/[id]"], "/outra/42"), null);
+      t.eq(api.resolverRota(["loja/[...resto]"], "/loja"), null,
+        "catch-all exige ao menos um segmento");
+      t.eqProfundo(api.resolverRota(["(app)"], "/"),
+        { padrao: "(app)", params: {} });
+    }}
+  ]
+},
+{
+  id: "e12-3", capitulo: 12, numero: 3, xp: 35, dificuldade: "Difícil", secao: "Seção 3",
+  titulo: "Memoização por requisição (o cache() do React)",
+  desc: "criarMemoRequisicao(buscar): dedupe em voo e resolvido, erro fora do cache, chaves em paralelo.",
+  enunciado: `
+<p>Implemente o <code>cache()</code> da seção 3:</p>
+<pre><code>const memo = criarMemoRequisicao(async (id) =&gt; buscarUsuario(id));
+await memo.buscar("u1"); // chama buscarUsuario
+await memo.buscar("u1"); // memoizado, não chama de novo
+memo.tamanho();          // 1</code></pre>
+<ul>
+<li>Mesma chave, chamadas concorrentes ou sequenciais: <code>buscar</code> original roda <strong>uma vez</strong> e todos recebem o mesmo valor.</li>
+<li>Chaves diferentes rodam em paralelo (não serialize o que é independente).</li>
+<li>Se a busca rejeitar, o erro <strong>não</strong> fica memoizado: a próxima chamada tenta de novo. Quem já estava esperando recebe a rejeição.</li>
+<li><code>tamanho()</code> conta as chaves atualmente memoizadas (em voo ou resolvidas).</li>
+</ul>`,
+  starter: String.raw`function criarMemoRequisicao(buscar) {
+  // -> { buscar(chave) -> Promise, tamanho() }
+}`,
+  exporta: ["criarMemoRequisicao"],
+  dicas: [
+    "Guarde a Promise, não o valor: dedupe em voo sai de graça.",
+    "Na rejeição, apague a entrada — mas só se ainda for a mesma promise.",
+    "Um Map chave -> promise resolve tudo."
+  ],
+  solucao: String.raw`function criarMemoRequisicao(buscar) {
+  const cache = new Map();
+  return {
+    buscar: function (chave) {
+      if (cache.has(chave)) return cache.get(chave);
+      const promessa = Promise.resolve().then(function () {
+        return buscar(chave);
+      });
+      cache.set(chave, promessa);
+      promessa.catch(function () {
+        if (cache.get(chave) === promessa) cache.delete(chave);
+      });
+      return promessa;
+    },
+    tamanho: function () { return cache.size; }
+  };
+}`,
+  testes: [
+    { nome: "dedupe concorrente e sequencial", fn: async function (api, t) {
+      let chamadas = 0;
+      const memo = api.criarMemoRequisicao(async function (id) {
+        chamadas++;
+        return { id: id, chamadas: chamadas };
+      });
+      const resultados = await Promise.all([
+        memo.buscar("u1"), memo.buscar("u1"), memo.buscar("u2")]);
+      t.eq(chamadas, 2, "u1 uma vez, u2 uma vez");
+      t.eq(resultados[0], resultados[1], "mesmo objeto memoizado");
+      await memo.buscar("u1");
+      t.eq(chamadas, 2, "resolvido continua memoizado");
+      t.eq(memo.tamanho(), 2);
+    }},
+    { nome: "erro não envenena a requisição", fn: async function (api, t) {
+      let tentativas = 0;
+      const memo = api.criarMemoRequisicao(async function () {
+        tentativas++;
+        if (tentativas === 1) throw new Error("banco fora do ar");
+        return "ok";
+      });
+      let rejeitou = false;
+      try { await memo.buscar("x"); } catch (e) { rejeitou = true; }
+      t.eq(rejeitou, true);
+      t.eq(await memo.buscar("x"), "ok", "segunda tentativa busca de novo");
+      t.eq(tentativas, 2);
+    }},
+    { nome: "chaves diferentes não se bloqueiam", fn: async function (api, t) {
+      const ordem = [];
+      const memo = api.criarMemoRequisicao(function (chave) {
+        return new Promise(function (resolve) {
+          setTimeout(function () {
+            ordem.push(chave);
+            resolve(chave);
+          }, chave === "lenta" ? 30 : 1);
+        });
+      });
+      const pLenta = memo.buscar("lenta");
+      const pRapida = memo.buscar("rapida");
+      t.eq(await pRapida, "rapida");
+      t.eqProfundo(ordem, ["rapida"], "rápida terminou antes da lenta");
+      t.eq(await pLenta, "lenta");
+    }}
+  ]
+},
+{
+  id: "e12-4", capitulo: 12, numero: 4, xp: 35, dificuldade: "Muito difícil", secao: "Seção 4",
+  titulo: "Server action com validação, idempotência e revalidação",
+  desc: "criarAction(opcoes): a pipeline completa de uma mutação segura.",
+  enunciado: `
+<p>Construa a fábrica de actions da seção 4:</p>
+<pre><code>const comprar = criarAction({
+  validar: (entrada) =&gt; entrada.qtd &gt; 0
+    ? { ok: true, valor: entrada }
+    : { ok: false, erros: { qtd: "invalida" } },
+  executar: async (valor) =&gt; ({ pedidoId: 7 }),
+  revalidar: ["produtos"],
+  chaveIdempotencia: (entrada) =&gt; entrada.chave
+});
+await comprar({ qtd: 1, chave: "abc" });
+// { ok: true, dados: { pedidoId: 7 }, revalidados: ["produtos"] }</code></pre>
+<ul>
+<li>Validação falhou: devolve <code>{ ok: false, erros }</code> sem executar nem revalidar.</li>
+<li><code>executar</code> recebe o <code>valor</code> validado. Se lançar erro com <code>esperado: true</code>, devolve <code>{ ok: false, erro: mensagem }</code>; qualquer outro erro <strong>propaga</strong> (é bug, não retorno).</li>
+<li><code>revalidar</code> pode ser array de tags ou função <code>(dados, valor) =&gt; tags</code>; só roda em sucesso, e as tags vão em <code>revalidados</code>.</li>
+<li>Idempotência: mesma chave (não nula) depois de um sucesso devolve o resultado guardado sem executar de novo — inclusive se a segunda chamada chegar <strong>enquanto a primeira ainda executa</strong>. Falha não é guardada: pode tentar de novo com a mesma chave.</li>
+</ul>`,
+  starter: String.raw`function criarAction(opcoes) {
+  // opcoes: { validar, executar, revalidar?, chaveIdempotencia? }
+  // -> async (entrada) -> resultado tipado
+}`,
+  exporta: ["criarAction"],
+  dicas: [
+    "Guarde a Promise do sucesso por chave, não só o resultado final.",
+    "Se a promise guardada rejeitar ou voltar ok:false, apague a chave.",
+    "Erro esperado é retorno; o resto é exceção — não capture tudo."
+  ],
+  solucao: String.raw`function criarAction(opcoes) {
+  const concluidas = new Map();
+  async function rodar(entrada) {
+    const validacao = opcoes.validar(entrada);
+    if (!validacao.ok) return { ok: false, erros: validacao.erros };
+    let dados;
+    try {
+      dados = await opcoes.executar(validacao.valor);
+    } catch (e) {
+      if (e && e.esperado) return { ok: false, erro: e.message };
+      throw e;
+    }
+    let revalidados = [];
+    if (Array.isArray(opcoes.revalidar)) revalidados = opcoes.revalidar;
+    else if (typeof opcoes.revalidar === "function") {
+      revalidados = opcoes.revalidar(dados, validacao.valor) || [];
+    }
+    return { ok: true, dados: dados, revalidados: revalidados };
+  }
+  return function (entrada) {
+    const chave = opcoes.chaveIdempotencia
+      ? opcoes.chaveIdempotencia(entrada) : null;
+    if (chave == null) return rodar(entrada);
+    if (concluidas.has(chave)) return concluidas.get(chave);
+    const promessa = rodar(entrada);
+    concluidas.set(chave, promessa);
+    promessa.then(function (resultado) {
+      if (!resultado.ok && concluidas.get(chave) === promessa) {
+        concluidas.delete(chave);
+      }
+    }, function () {
+      if (concluidas.get(chave) === promessa) concluidas.delete(chave);
+    });
+    return promessa;
+  };
+}`,
+  testes: [
+    { nome: "sucesso valida, executa e revalida", fn: async function (api, t) {
+      const comprar = api.criarAction({
+        validar: function (e) {
+          return e.qtd > 0
+            ? { ok: true, valor: { qtd: e.qtd } }
+            : { ok: false, erros: { qtd: "invalida" } };
+        },
+        executar: async function (valor) {
+          return { pedidoId: 7, qtd: valor.qtd };
+        },
+        revalidar: function (dados) { return ["pedido:" + dados.pedidoId]; }
+      });
+      t.eqProfundo(await comprar({ qtd: 2 }),
+        { ok: true, dados: { pedidoId: 7, qtd: 2 },
+          revalidados: ["pedido:7"] });
+      t.eqProfundo(await comprar({ qtd: 0 }),
+        { ok: false, erros: { qtd: "invalida" } });
+    }},
+    { nome: "erro esperado vira retorno, bug propaga", fn: async function (api, t) {
+      const acao = api.criarAction({
+        validar: function (e) { return { ok: true, valor: e }; },
+        executar: async function (valor) {
+          if (valor.tipo === "estoque") {
+            const erro = new Error("sem estoque");
+            erro.esperado = true;
+            throw erro;
+          }
+          throw new Error("bug de verdade");
+        }
+      });
+      t.eqProfundo(await acao({ tipo: "estoque" }),
+        { ok: false, erro: "sem estoque" });
+      let propagou = false;
+      try { await acao({ tipo: "outro" }); }
+      catch (e) { propagou = e.message === "bug de verdade"; }
+      t.eq(propagou, true);
+    }},
+    { nome: "idempotência: duplo clique e retry", fn: async function (api, t) {
+      let execucoes = 0;
+      const pagar = api.criarAction({
+        validar: function (e) { return { ok: true, valor: e }; },
+        executar: async function () {
+          execucoes++;
+          await new Promise(function (r) { setTimeout(r, 5); });
+          return { recibo: execucoes };
+        },
+        chaveIdempotencia: function (e) { return e.chave; }
+      });
+      const resultados = await Promise.all([
+        pagar({ chave: "abc" }), pagar({ chave: "abc" })]);
+      t.eq(execucoes, 1, "concorrente com mesma chave executa uma vez");
+      t.eqProfundo(resultados[0], resultados[1]);
+      await pagar({ chave: "abc" });
+      t.eq(execucoes, 1, "retry depois do sucesso não repete");
+      await pagar({ chave: "xyz" });
+      t.eq(execucoes, 2, "chave nova executa");
+    }},
+    { nome: "falha não fica guardada na chave", fn: async function (api, t) {
+      let tentativas = 0;
+      const acao = api.criarAction({
+        validar: function (e) { return { ok: true, valor: e }; },
+        executar: async function () {
+          tentativas++;
+          if (tentativas === 1) {
+            const erro = new Error("tente de novo");
+            erro.esperado = true;
+            throw erro;
+          }
+          return { ok: 1 };
+        },
+        chaveIdempotencia: function (e) { return e.chave; }
+      });
+      t.eq((await acao({ chave: "k" })).ok, false);
+      t.eq((await acao({ chave: "k" })).ok, true);
+      t.eq(tentativas, 2);
+    }}
+  ]
+}
+);
+EXERCICIOS.push(
+{
+  id: "e12-5", capitulo: 12, numero: 5, xp: 35, dificuldade: "Muito difícil", secao: "Seção 5",
+  titulo: "O Data Cache com tags, tempo e no-store",
+  desc: "criarDataCache({ agora }): fetch cache simulado com revalidate, tags e invalidação por caminho.",
+  enunciado: `
+<p>Implemente a camada de cache da seção 5:</p>
+<pre><code>let relogio = 0;
+const cache = criarDataCache({ agora: () =&gt; relogio });
+await cache.buscar("/produtos", produtor, { tags: ["produtos"], revalidate: 60 });
+// { valor, origem: "rede" }  depois { valor, origem: "cache" }
+cache.revalidarTag("produtos");</code></pre>
+<ul>
+<li><code>buscar(chave, produtor, opcoes)</code>: sem entrada ou entrada expirada (<code>agora() &gt;= guardadoEm + revalidate * 1000</code>), chama <code>produtor()</code> (assíncrono), guarda e devolve <code>origem: "rede"</code>; senão devolve o guardado com <code>origem: "cache"</code>. Sem <code>revalidate</code>, não expira por tempo.</li>
+<li><code>cache: "no-store"</code>: sempre rede e <strong>não guarda</strong> (nem apaga o que já existia).</li>
+<li><code>revalidarTag(tag)</code> apaga toda entrada com aquela tag e devolve quantas apagou. <code>revalidarCaminho(prefixo)</code> apaga chaves que começam com o prefixo.</li>
+<li>Produtor que rejeita não guarda nada e a rejeição propaga. Chamadas concorrentes à mesma chave compartilham uma produção só.</li>
+</ul>`,
+  starter: String.raw`function criarDataCache(opcoes) {
+  // opcoes: { agora?: () -> ms }
+  // -> { buscar, revalidarTag, revalidarCaminho }
+}`,
+  exporta: ["criarDataCache"],
+  dicas: [
+    "Entrada: { valor, tags, guardadoEm, revalidate } num Map por chave.",
+    "Em voo: outro Map chave -> promise para dedupe concorrente.",
+    "no-store nem lê nem escreve — mas produtor roda sempre."
+  ],
+  solucao: String.raw`function criarDataCache(opcoes) {
+  opcoes = opcoes || {};
+  const agora = opcoes.agora || function () { return Date.now(); };
+  const entradas = new Map();
+  const emVoo = new Map();
+  function expirada(entrada) {
+    if (entrada.revalidate == null) return false;
+    return agora() >= entrada.guardadoEm + entrada.revalidate * 1000;
+  }
+  return {
+    buscar: function (chave, produtor, buscaOpcoes) {
+      buscaOpcoes = buscaOpcoes || {};
+      if (buscaOpcoes.cache === "no-store") {
+        return Promise.resolve().then(produtor).then(function (valor) {
+          return { valor: valor, origem: "rede" };
+        });
+      }
+      const entrada = entradas.get(chave);
+      if (entrada && !expirada(entrada)) {
+        return Promise.resolve({ valor: entrada.valor, origem: "cache" });
+      }
+      if (emVoo.has(chave)) return emVoo.get(chave);
+      const promessa = Promise.resolve().then(produtor)
+        .then(function (valor) {
+          entradas.set(chave, {
+            valor: valor,
+            tags: buscaOpcoes.tags || [],
+            guardadoEm: agora(),
+            revalidate: buscaOpcoes.revalidate
+          });
+          emVoo.delete(chave);
+          return { valor: valor, origem: "rede" };
+        }, function (erro) {
+          emVoo.delete(chave);
+          throw erro;
+        });
+      emVoo.set(chave, promessa);
+      return promessa;
+    },
+    revalidarTag: function (tag) {
+      let apagadas = 0;
+      entradas.forEach(function (entrada, chave) {
+        if (entrada.tags.indexOf(tag) !== -1) {
+          entradas.delete(chave);
+          apagadas++;
+        }
+      });
+      return apagadas;
+    },
+    revalidarCaminho: function (prefixo) {
+      let apagadas = 0;
+      entradas.forEach(function (entrada, chave) {
+        if (chave.indexOf(prefixo) === 0) {
+          entradas.delete(chave);
+          apagadas++;
+        }
+      });
+      return apagadas;
+    }
+  };
+}`,
+  testes: [
+    { nome: "rede, cache, expiração por tempo", fn: async function (api, t) {
+      let relogio = 0;
+      let producoes = 0;
+      const cache = api.criarDataCache({
+        agora: function () { return relogio; } });
+      const produtor = async function () { return ++producoes; };
+      t.eqProfundo(await cache.buscar("/p", produtor, { revalidate: 60 }),
+        { valor: 1, origem: "rede" });
+      relogio = 30000;
+      t.eqProfundo(await cache.buscar("/p", produtor, { revalidate: 60 }),
+        { valor: 1, origem: "cache" });
+      relogio = 60000;
+      t.eqProfundo(await cache.buscar("/p", produtor, { revalidate: 60 }),
+        { valor: 2, origem: "rede" }, "no limite, expirou");
+    }},
+    { nome: "tag e caminho invalidam só o afetado", fn: async function (api, t) {
+      const cache = api.criarDataCache({ agora: function () { return 0; } });
+      let n = 0;
+      const produtor = async function () { return ++n; };
+      await cache.buscar("/produtos", produtor, { tags: ["produtos"] });
+      await cache.buscar("/produto/1", produtor,
+        { tags: ["produtos", "produto:1"] });
+      await cache.buscar("/blog", produtor, { tags: ["blog"] });
+      t.eq(cache.revalidarTag("produto:1"), 1);
+      t.eq((await cache.buscar("/produtos", produtor,
+        { tags: ["produtos"] })).origem, "cache");
+      t.eq(cache.revalidarCaminho("/produt"), 1,
+        "só /produtos restava com esse prefixo");
+      t.eq((await cache.buscar("/blog", produtor,
+        { tags: ["blog"] })).origem, "cache");
+    }},
+    { nome: "no-store não guarda; erro não guarda; dedupe em voo",
+      fn: async function (api, t) {
+      const cache = api.criarDataCache({ agora: function () { return 0; } });
+      let n = 0;
+      const produtor = async function () { return ++n; };
+      await cache.buscar("/x", produtor, { cache: "no-store" });
+      const segunda = await cache.buscar("/x", produtor, {});
+      t.eq(segunda.origem, "rede", "no-store não deixou entrada");
+      let falhou = false;
+      try {
+        await cache.buscar("/y", async function () {
+          throw new Error("fora do ar");
+        }, {});
+      } catch (e) { falhou = true; }
+      t.eq(falhou, true);
+      t.eq((await cache.buscar("/y", produtor, {})).origem, "rede");
+      let producoes = 0;
+      const lento = function () {
+        return new Promise(function (resolve) {
+          setTimeout(function () { resolve(++producoes); }, 5);
+        });
+      };
+      const resultados = await Promise.all([
+        cache.buscar("/z", lento, {}), cache.buscar("/z", lento, {})]);
+      t.eq(producoes, 1, "concorrentes compartilham a produção");
+      t.eqProfundo(resultados[0], resultados[1]);
+    }}
+  ]
+},
+{
+  id: "e12-6", capitulo: 12, numero: 6, xp: 35, dificuldade: "Difícil", secao: "Seção 6",
+  titulo: "Mescla de metadata entre layout e página",
+  desc: "mesclarMetadata(pai, filho): template de título, canonical absoluto e Open Graph herdado.",
+  enunciado: `
+<p>Implemente a herança de metadata da seção 6. Pai é o layout, filho é a página:</p>
+<pre><code>mesclarMetadata(
+  { titulo: { padrao: "Loja", template: "%s | Loja" },
+    metadataBase: "https://loja.exemplo.com",
+    descricao: "A loja", openGraph: { tipo: "website", imagens: ["/og.png"] } },
+  { titulo: "Teclado", caminho: "/produto/teclado" });
+// { titulo: "Teclado | Loja", descricao: "A loja",
+//   canonical: "https://loja.exemplo.com/produto/teclado",
+//   openGraph: { tipo: "website", titulo: "Teclado | Loja",
+//     imagens: ["https://loja.exemplo.com/og.png"] } }</code></pre>
+<ul>
+<li>Título: filho string usa o <code>template</code> do pai (substituindo <code>%s</code>); filho <code>{ absoluto }</code> ignora template; sem título do filho, usa o <code>padrao</code> do pai (ou o título string do pai).</li>
+<li>Descrição: filho vence; senão herda. Descrição final é cortada em 160 caracteres com <code>…</code> se passar (159 + reticências).</li>
+<li><code>canonical</code>: <code>caminho</code> do filho (ou do pai) resolvido contra <code>metadataBase</code> (do filho ou do pai); se já for URL absoluta, mantém; sem caminho, <code>null</code>.</li>
+<li><code>openGraph</code>: mescla rasa (filho vence por chave), <code>imagens</code> relativas viram absolutas com a base, e <code>openGraph.titulo</code> ausente herda o título final.</li>
+</ul>`,
+  starter: String.raw`function mesclarMetadata(pai, filho) {
+  // -> { titulo, descricao, canonical, openGraph }
+}`,
+  exporta: ["mesclarMetadata"],
+  dicas: [
+    "Resolva URL com new URL(caminho, base) dentro de try/catch.",
+    "Template só se aplica a título string do filho.",
+    "Corte a descrição depois de escolher a vencedora."
+  ],
+  solucao: String.raw`function mesclarMetadata(pai, filho) {
+  pai = pai || {};
+  filho = filho || {};
+  const base = filho.metadataBase || pai.metadataBase || null;
+  function absoluta(url) {
+    if (!url) return url;
+    if (/^https?:\/\//.test(url) || !base) return url;
+    try { return new URL(url, base).href; } catch (e) { return url; }
+  }
+  let titulo = null;
+  if (filho.titulo && typeof filho.titulo === "object" &&
+      filho.titulo.absoluto) {
+    titulo = filho.titulo.absoluto;
+  } else if (typeof filho.titulo === "string") {
+    const template = pai.titulo && typeof pai.titulo === "object"
+      ? pai.titulo.template : null;
+    titulo = template ? template.replace("%s", filho.titulo)
+      : filho.titulo;
+  } else if (pai.titulo && typeof pai.titulo === "object") {
+    titulo = pai.titulo.padrao || null;
+  } else if (typeof pai.titulo === "string") {
+    titulo = pai.titulo;
+  }
+  let descricao = filho.descricao || pai.descricao || null;
+  if (descricao && descricao.length > 160) {
+    descricao = descricao.slice(0, 159) + "…";
+  }
+  const caminho = filho.caminho || pai.caminho || null;
+  const canonical = caminho ? absoluta(caminho) : null;
+  const openGraph = Object.assign({}, pai.openGraph, filho.openGraph);
+  if (openGraph.imagens) {
+    openGraph.imagens = openGraph.imagens.map(absoluta);
+  }
+  if (!openGraph.titulo && titulo) openGraph.titulo = titulo;
+  return { titulo: titulo, descricao: descricao,
+    canonical: canonical, openGraph: openGraph };
+}`,
+  testes: [
+    { nome: "template, herança e canonical absoluto", fn: function (api, t) {
+      t.eqProfundo(api.mesclarMetadata(
+        { titulo: { padrao: "Loja", template: "%s | Loja" },
+          metadataBase: "https://loja.exemplo.com",
+          descricao: "A loja",
+          openGraph: { tipo: "website", imagens: ["/og.png"] } },
+        { titulo: "Teclado", caminho: "/produto/teclado" }),
+        { titulo: "Teclado | Loja", descricao: "A loja",
+          canonical: "https://loja.exemplo.com/produto/teclado",
+          openGraph: { tipo: "website",
+            imagens: ["https://loja.exemplo.com/og.png"],
+            titulo: "Teclado | Loja" } });
+    }},
+    { nome: "absoluto ignora template; sem filho usa padrão", fn: function (api, t) {
+      const pai = { titulo: { padrao: "Loja", template: "%s | Loja" } };
+      t.eq(api.mesclarMetadata(pai,
+        { titulo: { absoluto: "Só isto" } }).titulo, "Só isto");
+      t.eq(api.mesclarMetadata(pai, {}).titulo, "Loja");
+      t.eq(api.mesclarMetadata({ titulo: "Raiz" }, {}).titulo, "Raiz");
+      t.eq(api.mesclarMetadata({}, {}).canonical, null);
+    }},
+    { nome: "descrição corta em 160 e OG do filho vence", fn: function (api, t) {
+      const longa = new Array(201).join("a");
+      const r = api.mesclarMetadata(
+        { descricao: "curta", openGraph: { tipo: "website" } },
+        { descricao: longa, openGraph: { tipo: "produto" },
+          caminho: "https://outro.exemplo.com/x" });
+      t.eq(r.descricao.length, 160);
+      t.eq(r.descricao.slice(-1), "…");
+      t.eq(r.openGraph.tipo, "produto");
+      t.eq(r.canonical, "https://outro.exemplo.com/x");
+    }}
+  ]
+},
+{
+  id: "e12-7", capitulo: 12, numero: 7, xp: 35, dificuldade: "Difícil", secao: "Seção 7",
+  titulo: "Srcset e espaço reservado sem CLS",
+  desc: "escolherCandidato(larguras, larguraCss, dpr) e reservarEspaco(largura, altura, larguraCss).",
+  enunciado: `
+<p>Implemente as duas decisões da seção 7:</p>
+<pre><code>escolherCandidato([320, 640, 960, 1280], 400, 2); // 960
+reservarEspaco(1600, 900, 400);
+// { aspectRatio: "16 / 9", alturaCss: 225 }</code></pre>
+<ul>
+<li><code>escolherCandidato</code>: menor largura que cobre <code>larguraCss * dpr</code>; se nenhuma cobre, a maior. Entrada pode vir desordenada e com duplicatas; lista vazia lança <code>Error</code>.</li>
+<li><code>reservarEspaco</code>: <code>aspectRatio</code> reduzido pelo maior divisor comum (<code>"16 / 9"</code>), e <code>alturaCss</code> proporcional arredondada para 2 casas. Dimensões não positivas lançam <code>RangeError</code>.</li>
+</ul>`,
+  starter: String.raw`function escolherCandidato(larguras, larguraCss, dpr) {
+  // -> largura escolhida do srcset
+}
+function reservarEspaco(largura, altura, larguraCss) {
+  // -> { aspectRatio, alturaCss }
+}`,
+  exporta: ["escolherCandidato", "reservarEspaco"],
+  dicas: [
+    "Ordene cópia sem duplicatas antes de escolher.",
+    "MDC por Euclides para reduzir a razão.",
+    "Arredonde com Math.round(x * 100) / 100."
+  ],
+  solucao: String.raw`function escolherCandidato(larguras, larguraCss, dpr) {
+  if (!larguras || !larguras.length) {
+    throw new Error("srcset vazio");
+  }
+  const unicas = Array.from(new Set(larguras)).sort(function (a, b) {
+    return a - b;
+  });
+  const alvo = larguraCss * (dpr || 1);
+  for (let i = 0; i < unicas.length; i++) {
+    if (unicas[i] >= alvo) return unicas[i];
+  }
+  return unicas[unicas.length - 1];
+}
+function reservarEspaco(largura, altura, larguraCss) {
+  if (!(largura > 0) || !(altura > 0) || !(larguraCss > 0)) {
+    throw new RangeError("dimensões devem ser positivas");
+  }
+  function mdc(a, b) { return b === 0 ? a : mdc(b, a % b); }
+  const divisor = mdc(Math.round(largura), Math.round(altura));
+  return {
+    aspectRatio: (largura / divisor) + " / " + (altura / divisor),
+    alturaCss: Math.round(larguraCss * altura / largura * 100) / 100
+  };
+}`,
+  testes: [
+    { nome: "menor candidato que cobre o alvo", fn: function (api, t) {
+      t.eq(api.escolherCandidato([320, 640, 960, 1280], 400, 2), 960);
+      t.eq(api.escolherCandidato([1280, 320, 640, 640], 320, 1), 320);
+      t.eq(api.escolherCandidato([320, 640], 2000, 2), 640,
+        "nenhum cobre: o maior");
+      t.lanca(function () { api.escolherCandidato([], 100, 1); }, Error);
+    }},
+    { nome: "aspect-ratio reduzido e altura proporcional", fn: function (api, t) {
+      t.eqProfundo(api.reservarEspaco(1600, 900, 400),
+        { aspectRatio: "16 / 9", alturaCss: 225 });
+      t.eqProfundo(api.reservarEspaco(800, 800, 333),
+        { aspectRatio: "1 / 1", alturaCss: 333 });
+      t.eq(api.reservarEspaco(3, 2, 100).alturaCss, 66.67);
+      t.lanca(function () { api.reservarEspaco(0, 100, 100); }, RangeError);
+    }}
+  ]
+},
+{
+  id: "e12-8", capitulo: 12, numero: 8, xp: 35, dificuldade: "Muito difícil", secao: "Seção 8",
+  titulo: "O avaliador de regras do middleware",
+  desc: "avaliarMiddleware(regras, requisicao): matcher com :param e :param*, condições e primeira regra que decide.",
+  enunciado: `
+<p>Implemente o middleware da seção 8 como função pura:</p>
+<pre><code>avaliarMiddleware([
+  { padrao: "/admin/:resto*", quando: { semCookie: "sessao" },
+    entao: { tipo: "redirect", destino: "/entrar" } },
+  { padrao: "/api/:resto*",
+    entao: { tipo: "next", cabecalhos: { "x-origem": "edge" } } }
+], { caminho: "/admin/pedidos", cookies: {}, cabecalhos: {} });
+// { tipo: "redirect", destino: "/entrar", status: 307, params: { resto: "pedidos" } }</code></pre>
+<ul>
+<li>Padrão: segmentos estáticos, <code>:nome</code> (um segmento) e <code>:nome*</code> (resto do caminho, pode ser vazio, junto com <code>/</code>). Params capturados vão no resultado.</li>
+<li>Condições <code>quando</code> (todas precisam valer): <code>cookie: "nome"</code> exige cookie presente e não vazio; <code>semCookie: "nome"</code> exige ausência; <code>cabecalho: { nome, valor }</code> exige igualdade (nome sem diferenciar caixa).</li>
+<li>A primeira regra que casa padrão <strong>e</strong> condições decide. <code>entao.tipo</code>: <code>"next"</code>, <code>"redirect"</code> (status padrão 307), <code>"rewrite"</code> ou <code>"resposta"</code> (status padrão 200). O resultado carrega <code>tipo</code>, <code>params</code> e, quando houver, <code>destino</code>, <code>status</code> e <code>cabecalhos</code>.</li>
+<li>Nenhuma regra decide: <code>{ tipo: "next", params: {} }</code>.</li>
+</ul>`,
+  starter: String.raw`function avaliarMiddleware(regras, requisicao) {
+  // -> { tipo, params, destino?, status?, cabecalhos? }
+}`,
+  exporta: ["avaliarMiddleware"],
+  dicas: [
+    "Case o padrão segmento a segmento; :nome* consome o resto.",
+    "Condição que falha não decide: continue para a próxima regra.",
+    "Normalize nomes de cabeçalho para minúsculas dos dois lados."
+  ],
+  solucao: String.raw`function avaliarMiddleware(regras, requisicao) {
+  const cookies = requisicao.cookies || {};
+  const cabecalhos = {};
+  Object.keys(requisicao.cabecalhos || {}).forEach(function (nome) {
+    cabecalhos[nome.toLowerCase()] = requisicao.cabecalhos[nome];
+  });
+  const url = String(requisicao.caminho).split("/").filter(Boolean);
+  function casar(padrao) {
+    const partes = String(padrao).split("/").filter(Boolean);
+    const params = {};
+    let i = 0;
+    for (let p = 0; p < partes.length; p++) {
+      const seg = partes[p];
+      if (seg[0] === ":" && seg.slice(-1) === "*") {
+        params[seg.slice(1, -1)] = url.slice(i).join("/");
+        i = url.length;
+      } else if (seg[0] === ":") {
+        if (i >= url.length) return null;
+        params[seg.slice(1)] = url[i];
+        i++;
+      } else {
+        if (url[i] !== seg) return null;
+        i++;
+      }
+    }
+    return i === url.length ? params : null;
+  }
+  function condicoesOk(quando) {
+    if (!quando) return true;
+    if (quando.cookie && !cookies[quando.cookie]) return false;
+    if (quando.semCookie && cookies[quando.semCookie]) return false;
+    if (quando.cabecalho) {
+      const atual = cabecalhos[quando.cabecalho.nome.toLowerCase()];
+      if (atual !== quando.cabecalho.valor) return false;
+    }
+    return true;
+  }
+  for (let r = 0; r < regras.length; r++) {
+    const regra = regras[r];
+    const params = casar(regra.padrao);
+    if (!params || !condicoesOk(regra.quando)) continue;
+    const entao = regra.entao;
+    const resultado = { tipo: entao.tipo, params: params };
+    if (entao.destino) resultado.destino = entao.destino;
+    if (entao.tipo === "redirect") {
+      resultado.status = entao.status || 307;
+    } else if (entao.tipo === "resposta") {
+      resultado.status = entao.status || 200;
+    } else if (entao.status) {
+      resultado.status = entao.status;
+    }
+    if (entao.cabecalhos) resultado.cabecalhos = entao.cabecalhos;
+    return resultado;
+  }
+  return { tipo: "next", params: {} };
+}`,
+  testes: [
+    { nome: "redirect por ausência de cookie, com params", fn: function (api, t) {
+      const regras = [
+        { padrao: "/admin/:resto*", quando: { semCookie: "sessao" },
+          entao: { tipo: "redirect", destino: "/entrar" } },
+        { padrao: "/api/:resto*",
+          entao: { tipo: "next", cabecalhos: { "x-origem": "edge" } } }
+      ];
+      t.eqProfundo(api.avaliarMiddleware(regras,
+        { caminho: "/admin/pedidos/42", cookies: {}, cabecalhos: {} }),
+        { tipo: "redirect", params: { resto: "pedidos/42" },
+          destino: "/entrar", status: 307 });
+      t.eqProfundo(api.avaliarMiddleware(regras,
+        { caminho: "/admin", cookies: { sessao: "abc" }, cabecalhos: {} }),
+        { tipo: "next", params: {} },
+        "com sessão, a regra não decide e nenhuma outra casa");
+      t.eqProfundo(api.avaliarMiddleware(regras,
+        { caminho: "/api/pedidos", cookies: {}, cabecalhos: {} }),
+        { tipo: "next", params: { resto: "pedidos" },
+          cabecalhos: { "x-origem": "edge" } });
+    }},
+    { nome: "param único, cabeçalho e rewrite", fn: function (api, t) {
+      const regras = [
+        { padrao: "/loja/:slug",
+          quando: { cabecalho: { nome: "X-Pais", valor: "PT" } },
+          entao: { tipo: "rewrite", destino: "/pt/loja" } }
+      ];
+      t.eqProfundo(api.avaliarMiddleware(regras,
+        { caminho: "/loja/teclado", cookies: {},
+          cabecalhos: { "x-pais": "PT" } }),
+        { tipo: "rewrite", params: { slug: "teclado" },
+          destino: "/pt/loja" });
+      t.eq(api.avaliarMiddleware(regras,
+        { caminho: "/loja/teclado", cookies: {},
+          cabecalhos: { "x-pais": "BR" } }).tipo, "next");
+      t.eq(api.avaliarMiddleware(regras,
+        { caminho: "/loja/a/b", cookies: {},
+          cabecalhos: { "x-pais": "PT" } }).tipo, "next",
+        ":slug captura um segmento só");
+    }},
+    { nome: "resposta direta e status explícito", fn: function (api, t) {
+      t.eqProfundo(api.avaliarMiddleware([
+        { padrao: "/manutencao",
+          entao: { tipo: "resposta", status: 503 } },
+        { padrao: "/antigo",
+          entao: { tipo: "redirect", destino: "/novo", status: 308 } }
+      ], { caminho: "/manutencao", cookies: {}, cabecalhos: {} }),
+        { tipo: "resposta", params: {}, status: 503 });
+      t.eq(api.avaliarMiddleware([
+        { padrao: "/antigo",
+          entao: { tipo: "redirect", destino: "/novo", status: 308 } }
+      ], { caminho: "/antigo", cookies: {}, cabecalhos: {} }).status, 308);
+    }}
+  ]
+},
+{
+  id: "esp12", capitulo: 12, numero: 9, xp: 70, dificuldade: "Especialista", secao: "Capítulo inteiro",
+  titulo: "Desafio especialista: loja com RSC, actions e cache por tags",
+  desc: "criarLojaNext({ produtos, agora }): listagem cacheada, action de compra idempotente e revalidação cirúrgica.",
+  enunciado: `
+<p>Monte a loja do capítulo inteiro, com o runtime Next simulado:</p>
+<pre><code>const loja = criarLojaNext({ produtos: [
+  { id: "p1", nome: "Teclado", preco: 300, estoque: 2 },
+  { id: "p2", nome: "Mouse", preco: 150, estoque: 1 } ] });
+await loja.listar();        // { produtos: [...], origem: "rede" }
+await loja.listar();        // { produtos: [...], origem: "cache" }
+await loja.comprar({ produtoId: "p1", qtd: 1, chave: "abc" });
+// { ok: true, dados: { pedidoId: 1, restante: 1 },
+//   revalidados: ["produtos", "produto:p1"] }
+await loja.listar();        // origem "rede": a tag foi revalidada</code></pre>
+<ul>
+<li><code>listar()</code> lê pelo Data Cache com tag <code>"produtos"</code>; <code>paginaProduto(id)</code> lê com a tag <code>"produto:&lt;id&gt;"</code> e devolve <code>{ produto, origem }</code> ou <code>null</code> se não existe. O que atravessa a fronteira é DTO plano: <code>{ id, nome, preco, estoque }</code>, cópia — mutar o retorno não altera a loja.</li>
+<li><code>comprar(entrada)</code> é a action: valida <code>produtoId</code> string não vazia e <code>qtd</code> inteira ≥ 1 (<code>{ ok: false, erros }</code>); produto inexistente ou estoque insuficiente é erro esperado (<code>{ ok: false, erro }</code>); sucesso baixa o estoque, gera <code>pedidoId</code> crescente a partir de 1 e revalida <code>["produtos", "produto:&lt;id&gt;"]</code>.</li>
+<li>Idempotência por <code>chave</code>: repetir a mesma chave devolve o mesmo resultado sem baixar estoque de novo. Sem chave, cada chamada é uma compra.</li>
+<li>Revalidação cirúrgica: comprar <code>p1</code> invalida a listagem e a página de <code>p1</code>, mas a página de <code>p2</code> já cacheada continua vindo do cache. (Pense nas tags da página de produto.)</li>
+</ul>`,
+  starter: String.raw`function criarLojaNext(opcoes) {
+  // opcoes: { produtos: [{ id, nome, preco, estoque }], agora? }
+  // -> { listar, paginaProduto, comprar }
+}`,
+  exporta: ["criarLojaNext"],
+  dicas: [
+    "Reaproveite os desenhos dos exercícios 4 e 5 dentro da loja.",
+    "Se a página de p2 tem a tag 'produtos', comprar p1 a invalida: ajuste as tags.",
+    "DTO é cópia: monte objeto novo a cada leitura do 'banco'.",
+    "Guarde o resultado por chave só depois do sucesso."
+  ],
+  solucao: String.raw`function criarLojaNext(opcoes) {
+  const banco = new Map();
+  (opcoes.produtos || []).forEach(function (p) {
+    banco.set(p.id, { id: p.id, nome: p.nome,
+      preco: p.preco, estoque: p.estoque });
+  });
+  const cache = new Map();
+  const comprasPorChave = new Map();
+  let proximoPedido = 1;
+  function dto(p) {
+    return { id: p.id, nome: p.nome, preco: p.preco,
+      estoque: p.estoque };
+  }
+  function lerCache(chave, tags, produzir) {
+    const entrada = cache.get(chave);
+    if (entrada) {
+      return Promise.resolve({ valor: entrada.valor, origem: "cache" });
+    }
+    const valor = produzir();
+    cache.set(chave, { valor: valor, tags: tags });
+    return Promise.resolve({ valor: valor, origem: "rede" });
+  }
+  function revalidar(tags) {
+    cache.forEach(function (entrada, chave) {
+      const atingida = entrada.tags.some(function (tag) {
+        return tags.indexOf(tag) !== -1;
+      });
+      if (atingida) cache.delete(chave);
+    });
+  }
+  return {
+    listar: function () {
+      return lerCache("lista", ["produtos"], function () {
+        return Array.from(banco.values()).map(dto);
+      }).then(function (r) {
+        return { produtos: r.valor.map(dto), origem: r.origem };
+      });
+    },
+    paginaProduto: function (id) {
+      if (!banco.has(id)) return Promise.resolve(null);
+      return lerCache("produto:" + id, ["produto:" + id], function () {
+        return dto(banco.get(id));
+      }).then(function (r) {
+        return { produto: dto(r.valor), origem: r.origem };
+      });
+    },
+    comprar: function (entrada) {
+      entrada = entrada || {};
+      if (entrada.chave != null &&
+          comprasPorChave.has(entrada.chave)) {
+        return Promise.resolve(comprasPorChave.get(entrada.chave));
+      }
+      const erros = {};
+      if (typeof entrada.produtoId !== "string" ||
+          entrada.produtoId === "") {
+        erros.produtoId = "obrigatorio";
+      }
+      if (!Number.isInteger(entrada.qtd) || entrada.qtd < 1) {
+        erros.qtd = "invalida";
+      }
+      let resultado;
+      if (Object.keys(erros).length) {
+        resultado = { ok: false, erros: erros };
+      } else if (!banco.has(entrada.produtoId)) {
+        resultado = { ok: false, erro: "produto inexistente" };
+      } else {
+        const produto = banco.get(entrada.produtoId);
+        if (entrada.qtd > produto.estoque) {
+          resultado = { ok: false, erro: "estoque insuficiente" };
+        } else {
+          produto.estoque -= entrada.qtd;
+          const tags = ["produtos", "produto:" + produto.id];
+          revalidar(tags);
+          resultado = {
+            ok: true,
+            dados: { pedidoId: proximoPedido++,
+              restante: produto.estoque },
+            revalidados: tags
+          };
+        }
+      }
+      if (entrada.chave != null && resultado.ok) {
+        comprasPorChave.set(entrada.chave, resultado);
+      }
+      return Promise.resolve(resultado);
+    }
+  };
+}`,
+  testes: [
+    { nome: "listagem cacheada e DTO isolado", fn: async function (api, t) {
+      const loja = api.criarLojaNext({ produtos: [
+        { id: "p1", nome: "Teclado", preco: 300, estoque: 2 },
+        { id: "p2", nome: "Mouse", preco: 150, estoque: 1 } ] });
+      const primeira = await loja.listar();
+      t.eq(primeira.origem, "rede");
+      t.eq(primeira.produtos.length, 2);
+      primeira.produtos[0].estoque = 999;
+      const segunda = await loja.listar();
+      t.eq(segunda.origem, "cache");
+      t.eq(segunda.produtos[0].estoque, 2, "mutar o DTO não toca a loja");
+      t.eq(await loja.paginaProduto("nada"), null);
+    }},
+    { nome: "compra revalida lista e página do produto", fn: async function (api, t) {
+      const loja = api.criarLojaNext({ produtos: [
+        { id: "p1", nome: "Teclado", preco: 300, estoque: 2 },
+        { id: "p2", nome: "Mouse", preco: 150, estoque: 1 } ] });
+      await loja.listar();
+      await loja.paginaProduto("p1");
+      await loja.paginaProduto("p2");
+      const compra = await loja.comprar(
+        { produtoId: "p1", qtd: 1, chave: "abc" });
+      t.eqProfundo(compra, { ok: true,
+        dados: { pedidoId: 1, restante: 1 },
+        revalidados: ["produtos", "produto:p1"] });
+      t.eq((await loja.listar()).origem, "rede");
+      const paginaP1 = await loja.paginaProduto("p1");
+      t.eq(paginaP1.origem, "rede");
+      t.eq(paginaP1.produto.estoque, 1);
+      t.eq((await loja.paginaProduto("p2")).origem, "cache",
+        "página de p2 não foi invalidada pela compra de p1");
+    }},
+    { nome: "validação, erro esperado e idempotência", fn: async function (api, t) {
+      const loja = api.criarLojaNext({ produtos: [
+        { id: "p1", nome: "Teclado", preco: 300, estoque: 1 } ] });
+      t.eq((await loja.comprar({ produtoId: "", qtd: 0 })).ok, false);
+      t.eqProfundo(await loja.comprar({ produtoId: "xx", qtd: 1 }),
+        { ok: false, erro: "produto inexistente" });
+      t.eqProfundo(await loja.comprar({ produtoId: "p1", qtd: 5 }),
+        { ok: false, erro: "estoque insuficiente" });
+      const primeira = await loja.comprar(
+        { produtoId: "p1", qtd: 1, chave: "k1" });
+      const repetida = await loja.comprar(
+        { produtoId: "p1", qtd: 1, chave: "k1" });
+      t.eqProfundo(repetida, primeira);
+      t.eq((await loja.paginaProduto("p1")).produto.estoque, 0,
+        "estoque baixou uma vez só");
+      t.eq((await loja.comprar({ produtoId: "p1", qtd: 1 })).ok, false,
+        "sem chave e sem estoque: erro esperado");
+    }}
+  ]
+}
+);
+/* =====================================================================
+   CAPÍTULO 13 — Next.js em produção (Fase VI)
+   ===================================================================== */
+SECOES.push(
+{
+  id: "s13-1", capitulo: 13, numero: 1,
+  titulo: "Autenticação e sessões no servidor",
+  desc: "Cookies httpOnly, JWT com expiração, provedores OAuth e a camada de acesso a dados que autoriza de verdade.",
+  teoria: `
+<p>Autenticação no Next mora no servidor: a sessão é um <strong>cookie httpOnly</strong> (inacessível ao JavaScript, imune a roubo por XSS — capítulo 11) contendo um identificador opaco ou um JWT assinado com expiração curta. Provedores (Google, GitHub) entram via OAuth/OIDC com bibliotecas como Auth.js; senha própria exige hash forte (argon2/bcrypt) e é, quase sempre, a pior opção.</p>
+<h3>Onde a autorização acontece</h3>
+<ul>
+<li><strong>Camada de acesso a dados (DAL):</strong> toda leitura/mutação sensível passa por funções server-only que verificam sessão e permissão antes de tocar o banco. Page, action e route handler chamam a DAL; ninguém consulta direto.</li>
+<li><strong>Middleware não autoriza</strong> (capítulo 12, seção 8): ele redireciona quem não tem cookie, mas a decisão fina — "este usuário pode ver este pedido?" — é da DAL, com o dono conferido no registro.</li>
+<li><strong>JWT não revoga:</strong> token assinado vale até expirar. Para revogação imediata (logout global, banimento), sessão opaca no banco ou lista de revogação; para escala sem estado, JWT curto + refresh rotativo (capítulo 11).</li>
+<li><strong>Cookie bem formado:</strong> <code>HttpOnly; Secure; SameSite=Lax; Path=/</code> e expiração alinhada à sessão. <code>SameSite</code> é a primeira linha contra CSRF nas actions.</li>
+</ul>
+<div class="armadilha"><b>Armadilha:</b> guardar o token em <code>localStorage</code> "porque o client precisa". Qualquer XSS lê o token. O client precisa de <em>dados</em> da sessão (nome, avatar) via server component — não da credencial.</div>
+<p>No exemplo, assine e verifique um token simulado, adulterando o payload. O exercício 1 constrói esse mecanismo.</p>`,
+  exemploTitulo: "Token assinado e adulteração (simulado)",
+  exemplo: String.raw`// Assinatura simulada e rotulada (no real: HMAC/EdDSA)
+function assinar(payload, segredo) {
+  const corpo = btoa(JSON.stringify(payload));
+  let hash = 0;
+  const texto = corpo + "." + segredo;
+  for (let i = 0; i < texto.length; i++) {
+    hash = (hash * 31 + texto.charCodeAt(i)) >>> 0;
+  }
+  return corpo + "." + hash.toString(16);
+}
+function verificar(token, segredo) {
+  const partes = token.split(".");
+  const payload = JSON.parse(atob(partes[0]));
+  return assinar(payload, segredo) === token ? payload : null;
+}
+function App() {
+  const [adulterado, setAdulterado] = useState(false);
+  const token = assinar(
+    { sub: "u1", papel: adulterado ? "admin" : "cliente" },
+    "segredo-do-servidor");
+  const forjado = adulterado
+    ? btoa(JSON.stringify({ sub: "u1", papel: "admin" })) +
+      "." + token.split(".")[1]
+    : token;
+  const payload = verificar(forjado, "segredo-do-servidor");
+  return h("div", null,
+    h("button", { onClick: function () {
+        setAdulterado(!adulterado); } },
+      adulterado ? "Voltar ao token legitimo"
+        : "Adulterar papel para admin"),
+    h("p", { style: { fontFamily: "monospace", fontSize: 13,
+        color: "#9db4bb", wordBreak: "break-all" } }, forjado),
+    h("p", { style: { fontSize: 14,
+        color: payload ? "#4ade80" : "#fb7185" } },
+      payload
+        ? "Sessao valida: " + payload.sub + " (" + payload.papel + ")"
+        : "Assinatura nao confere: sessao recusada."));
+}
+montar(h(App));`
+},
+{
+  id: "s13-2", capitulo: 13, numero: 2,
+  titulo: "Banco de dados a partir do servidor",
+  desc: "Pooling em serverless, transações, N+1, migrações e por que a query mora atrás da DAL.",
+  teoria: `
+<p>Server component e action falam direto com o banco — sem API intermediária para a própria UI. Isso muda o desenho: a query é código de servidor comum, com ORM (Prisma/Drizzle) ou SQL, e os problemas clássicos de backend aparecem dentro do front.</p>
+<h3>Os quatro problemas</h3>
+<ul>
+<li><strong>Conexões em serverless:</strong> cada instância abre seu pool; mil instâncias × 10 conexões derrubam o Postgres. Solução: pooler (PgBouncer, Neon/Supabase pooler, Prisma Accelerate) e pool pequeno por instância.</li>
+<li><strong>Transação é unidade de negócio:</strong> baixar estoque + criar pedido + registrar pagamento ou acontece tudo, ou nada. Transação interativa com <code>await</code> dentro segura conexão: seja breve, nunca chame rede externa dentro dela. O exercício 2 implementa rollback e serialização.</li>
+<li><strong>N+1:</strong> listar pedidos e buscar o cliente de cada um em loop. Resolva com join/include ou batching (DataLoader), e meça com log de queries em desenvolvimento.</li>
+<li><strong>Migração é deploy:</strong> schema muda em produção com tráfego. Expandir → migrar dados → contrair (seção 6), nunca renomear coluna que o código antigo ainda lê.</li>
+</ul>
+<div class="destaque"><b>Regra:</b> a DAL (seção 1) é a única porta do banco. Ela autoriza, projeta DTOs planos para a fronteira RSC e concentra as queries que precisam de índice.</div>
+<p>No exemplo, rode a transação simulada com falha no meio e veja o rollback.</p>`,
+  exemploTitulo: "Transação com rollback (simulada)",
+  exemplo: String.raw`// Banco simulado e rotulado
+function App() {
+  const [estado, setEstado] = useState({ estoque: 5, pedidos: 0 });
+  const [mensagem, setMensagem] = useState("");
+  function comprar(comFalha) {
+    const copia = { estoque: estado.estoque,
+      pedidos: estado.pedidos };
+    copia.estoque -= 1;
+    if (comFalha) {
+      setMensagem("Pagamento recusado: rollback, nada mudou.");
+      return;
+    }
+    copia.pedidos += 1;
+    setEstado(copia);
+    setMensagem("Commit: estoque e pedido juntos.");
+  }
+  return h("div", null,
+    h("div", { style: { display: "flex", gap: 8, flexWrap: "wrap" } },
+      h("button", { onClick: function () { comprar(false); } },
+        "Comprar (sucesso)"),
+      h("button", { className: "sec2",
+        onClick: function () { comprar(true); } },
+        "Comprar (pagamento falha)")),
+    h("p", { style: { fontFamily: "monospace", fontSize: 14,
+        color: "#9db4bb" } },
+      "estoque=" + estado.estoque + " pedidos=" + estado.pedidos),
+    h("p", { style: { fontSize: 14, color: "#9db4bb" } }, mensagem));
+}
+montar(h(App));`
+},
+{
+  id: "s13-3", capitulo: 13, numero: 3,
+  titulo: "Streaming, Suspense e Partial Prerendering",
+  desc: "Casca estática instantânea com buracos dinâmicos: o melhor dos dois mundos, com fronteiras desenhadas.",
+  teoria: `
+<p>Streaming envia o HTML em pedaços: a casca (layout, navegação, esqueleto) chega na hora e cada fronteira de Suspense resolve quando seu dado chega (capítulo 9). <strong>Partial Prerendering (PPR)</strong> leva isso ao build: a rota é pré-renderizada até onde é estática, e os trechos dinâmicos (cookie, dado ao vivo) viram "buracos" preenchidos na requisição, na mesma resposta.</p>
+<h3>Desenhar as fronteiras</h3>
+<ul>
+<li>Componente que lê <code>cookies()</code>/<code>headers()</code>/<code>searchParams</code> ou faz fetch <code>no-store</code> é <strong>dinâmico</strong>; sem fronteira de Suspense em volta, ele torna a rota inteira dinâmica.</li>
+<li>Com <code>&lt;Suspense fallback={esqueleto}&gt;</code> em volta, o resto continua estático/streamável e só o buraco espera. O exercício 3 implementa esse planejador.</li>
+<li><strong>Esqueleto é CSS, não spinner:</strong> fallback com as dimensões finais (capítulo 12, seção 7) evita CLS; <code>aria-busy</code> e texto para leitor de tela evitam o silêncio acessível.</li>
+<li>PPR muda a pergunta de "esta rota é estática ou dinâmica?" para "<strong>quais pedaços</strong> são dinâmicos, e eles estão atrás de fronteiras?" — cache por pedaço, como o capítulo 9 antecipou.</li>
+</ul>
+<div class="armadilha"><b>Armadilha:</b> <code>loading.tsx</code> na raiz da rota como única fronteira. A página inteira vira esqueleto até o dado mais lento chegar: streaming com fronteira única é SSR com outro nome.</div>
+<p>No exemplo, ligue e desligue a fronteira de Suspense em volta do trecho dinâmico e veja o que a casca entrega.</p>`,
+  exemploTitulo: "Casca estática + buraco dinâmico (simulado)",
+  exemplo: String.raw`// PPR simulado e rotulado
+const PARTES = [
+  { nome: "Header + navegacao", tipo: "estatico" },
+  { nome: "Grade de produtos", tipo: "estatico" },
+  { nome: "Ola, Ana (cookie)", tipo: "dinamico" },
+  { nome: "Preco ao vivo", tipo: "dinamico" }
+];
+function App() {
+  const [comFronteira, setComFronteira] = useState(true);
+  return h("div", null,
+    h("button", { onClick: function () {
+        setComFronteira(!comFronteira); } },
+      comFronteira ? "Remover fronteiras de Suspense"
+        : "Colocar Suspense nos dinamicos"),
+    PARTES.map(function (p) {
+      const espera = p.tipo === "dinamico" || !comFronteira;
+      return h("div", { key: p.nome, style: { margin: "8px 0",
+          padding: "10px 14px", borderRadius: 10,
+          border: "1px solid #1e4a5a",
+          background: espera && !comFronteira ? "#2a1218" : "#0e161a",
+          fontSize: 14 } },
+        p.nome + " — ",
+        h("b", null, p.tipo === "estatico"
+          ? (comFronteira ? "vem na casca (0 ms)" : "espera a rota toda")
+          : (comFronteira ? "buraco: stream depois" : "trava a rota")));
+    }),
+    h("p", { style: { color: "#9db4bb", fontSize: 13 } },
+      comFronteira
+        ? "TTFB da casca imediato; dinamicos chegam em stream."
+        : "Sem fronteira, um cookie torna a pagina inteira dinamica."));
+}
+montar(h(App));`
+},
+{
+  id: "s13-4", capitulo: 13, numero: 4,
+  titulo: "Route handlers: API quando ela é necessária",
+  desc: "Webhooks, clientes externos, CORS e rate limit — e quando action basta e API é desperdício.",
+  teoria: `
+<p>Route handler (<code>app/api/.../route.ts</code>) é um endpoint HTTP de verdade: métodos exportados (<code>GET</code>, <code>POST</code>…), <code>Request</code>/<code>Response</code> web. Ele existe para quem <strong>não é a sua UI</strong>: webhook de pagamento, app mobile, parceiro, cron. Para a própria interface, server action (capítulo 12) é menos código e mais segurança por padrão.</p>
+<h3>Contrato de API adulta</h3>
+<ul>
+<li><strong>Status honestos:</strong> 201 criado, 400 validação, 401 sem autenticação, 403 sem permissão, 404, 409 conflito, 429 rate limit. Método não suportado: 405 com header <code>Allow</code>. O exercício 4 implementa o roteador.</li>
+<li><strong>Webhook se verifica:</strong> assinatura HMAC do corpo cru antes de qualquer parse de negócio, comparação em tempo constante, e idempotência pelo id do evento — o provedor reenvia.</li>
+<li><strong>CORS é para navegador alheio:</strong> sem cliente web externo, não abra. Com ele, allowlist de origens, nunca <code>*</code> com credenciais.</li>
+<li><strong>Rate limit e tamanho:</strong> limite por chave/IP e teto de corpo antes de processar; API pública sem limite é convite a abuso e a conta alta (seção 8).</li>
+</ul>
+<div class="destaque"><b>Regra:</b> action para a sua UI, route handler para o mundo. Se você está escrevendo fetch para a própria API dentro de server component, apague a API e chame a função.</div>
+<p>No exemplo, dispare requisições simuladas e veja status e headers.</p>`,
+  exemploTitulo: "Status honestos (simulado)",
+  exemplo: String.raw`// API simulada e rotulada
+function despachar(metodo, caminho) {
+  if (caminho === "/api/pedidos" && metodo === "GET")
+    return { status: 200, corpo: "[{ id: 1 }]" };
+  if (caminho === "/api/pedidos" && metodo === "POST")
+    return { status: 201, corpo: "{ id: 2 }" };
+  if (caminho === "/api/pedidos")
+    return { status: 405, corpo: "Allow: GET, POST" };
+  return { status: 404, corpo: "{ erro: 'nao encontrado' }" };
+}
+const CASOS = [["GET", "/api/pedidos"], ["POST", "/api/pedidos"],
+  ["DELETE", "/api/pedidos"], ["GET", "/api/nada"]];
+function App() {
+  const [caso, setCaso] = useState(CASOS[0]);
+  const r = despachar(caso[0], caso[1]);
+  return h("div", null,
+    h("div", { style: { display: "flex", gap: 8, flexWrap: "wrap" } },
+      CASOS.map(function (c) {
+        return h("button", { key: c.join(" "),
+          className: c === caso ? "" : "sec2",
+          onClick: function () { setCaso(c); } }, c.join(" "));
+      })),
+    h("p", { style: { fontFamily: "monospace", fontSize: 14,
+        color: r.status < 300 ? "#4ade80" : "#fb7185" } },
+      r.status + "  " + r.corpo));
+}
+montar(h(App));`
+}
+);
+SECOES.push(
+{
+  id: "s13-5", capitulo: 13, numero: 5,
+  titulo: "Observabilidade: logs, traces e RUM",
+  desc: "Log estruturado sem PII, request id de ponta a ponta, error tracking e métricas de usuário real.",
+  teoria: `
+<p>Produção sem observabilidade é adivinhação. O mínimo de mestre: <strong>log estruturado</strong> (JSON, nível, contexto), <strong>request id</strong> propagado de middleware → action → banco → log, <strong>error tracking</strong> com source maps e release, e <strong>RUM</strong> (Core Web Vitals de usuários reais no p75, capítulo 8/11).</p>
+<h3>As regras</h3>
+<ul>
+<li><strong>Sem PII no log:</strong> senha, token, cookie, e-mail e documento são mascarados na origem (o exercício 5 implementa o logger com redação). Log é o vazamento mais comum porque "ninguém lê log" — até vazar.</li>
+<li><strong>Contexto filho:</strong> logger com <code>requestId</code>, <code>usuarioId</code> (id, não e-mail) e rota acompanha a requisição; correlacionar é filtrar um campo, não caçar texto.</li>
+<li><strong>Erro esperado não é alerta:</strong> validação e estoque insuficiente são métrica de negócio; exceção inesperada com stack e release é o que pagina o plantão. Misturar os dois gera fadiga de alerta.</li>
+<li><strong>Trace antes de otimizar:</strong> span por query/fetch externo mostra se o tempo está no banco, na rede ou no render — medir, não chutar (capítulo 8).</li>
+</ul>
+<div class="armadilha"><b>Armadilha:</b> <code>console.log(objetoInteiro)</code> em produção. Além da PII, serializar objeto gigante custa CPU em toda requisição. Logue campos escolhidos.</div>
+<p>No exemplo, emita o log simulado com e sem redação e compare.</p>`,
+  exemploTitulo: "Log com redação de PII (simulado)",
+  exemplo: String.raw`// Logger simulado e rotulado
+function mascarar(valor) {
+  const copia = {};
+  Object.keys(valor).forEach(function (chave) {
+    copia[chave] = /senha|token|authorization/i.test(chave)
+      ? "[redigido]" : valor[chave];
+  });
+  return copia;
+}
+function App() {
+  const [redigir, setRedigir] = useState(true);
+  const evento = { nivel: "info", msg: "login ok",
+    requestId: "req-42", usuarioId: "u1",
+    senha: "segredo123", token: "abc.def" };
+  const linha = redigir ? mascarar(evento) : evento;
+  return h("div", null,
+    h("button", { onClick: function () { setRedigir(!redigir); } },
+      redigir ? "Desligar redacao" : "Ligar redacao"),
+    h("pre", { style: { fontSize: 12.5, overflowX: "auto" } },
+      JSON.stringify(linha, null, 2)),
+    h("p", { style: { fontSize: 13,
+        color: redigir ? "#9db4bb" : "#fb7185" } },
+      redigir
+        ? "requestId correlaciona; segredo nunca sai."
+        : "Assim nasce o vazamento: log com senha e token."));
+}
+montar(h(App));`
+},
+{
+  id: "s13-6", capitulo: 13, numero: 6,
+  titulo: "Deploy, ambientes e rollback",
+  desc: "Preview por PR, migrações expand/contract, feature flags e o rollback que não quebra o banco.",
+  teoria: `
+<p>Deploy de mestre é chato: preview por pull request com URL própria, ambientes separados (dev/preview/produção) com segredos próprios, e promoção do mesmo artefato testado. O perigo mora no <strong>banco</strong>: código volta em segundos, schema não.</p>
+<h3>Expandir, migrar, contrair</h3>
+<ul>
+<li><strong>Expandir:</strong> adicione coluna/tabela nova sem remover nada; código novo e antigo convivem.</li>
+<li><strong>Migrar:</strong> backfill em lotes, escrita dupla se necessário, leitura nova atrás de feature flag.</li>
+<li><strong>Contrair:</strong> só depois que nenhum código antigo roda, remova o velho. Contrair é o passo irreversível: ele bloqueia rollback para versões anteriores — o exercício 6 avalia isso.</li>
+<li><strong>Feature flag</strong> desacopla deploy de lançamento: código em produção desligado, liga para 1%, mede (seção 5), expande ou desliga sem novo deploy.</li>
+</ul>
+<div class="destaque"><b>Regra:</b> todo deploy precisa responder "como volto?" em uma frase. Se a resposta envolve restaurar backup, o desenho da migração está errado.</div>
+<p>No exemplo, tente o rollback simulado antes e depois da contração.</p>`,
+  exemploTitulo: "Rollback antes × depois de contrair (simulado)",
+  exemplo: String.raw`// Deploy simulado e rotulado
+function App() {
+  const [contraiu, setContraiu] = useState(false);
+  return h("div", null,
+    h("div", { style: { display: "flex", gap: 8, flexWrap: "wrap" } },
+      h("button", { className: contraiu ? "sec2" : "",
+        onClick: function () { setContraiu(false); } },
+        "So expandiu (coluna nova)"),
+      h("button", { className: contraiu ? "" : "sec2",
+        onClick: function () { setContraiu(true); } },
+        "Ja contraiu (removeu a velha)")),
+    h("p", { style: { fontSize: 14,
+        color: contraiu ? "#fb7185" : "#4ade80" } },
+      contraiu
+        ? "Rollback bloqueado: o codigo antigo le a coluna removida."
+        : "Rollback seguro: codigo antigo ignora a coluna nova."),
+    h("p", { style: { color: "#9db4bb", fontSize: 13 } },
+      "Contrair e o passo que se faz por ultimo, com flag e medicao."));
+}
+montar(h(App));`
+},
+{
+  id: "s13-7", capitulo: 13, numero: 7,
+  titulo: "Monorepo e pacotes compartilhados",
+  desc: "Web, mobile e design system no mesmo repo: fronteiras server-only/client-only e env validado na partida.",
+  teoria: `
+<p>O produto final do curso compartilha domínio e design system entre Next e React Native (capítulo 14). O <strong>monorepo</strong> (pnpm workspaces + Turborepo, capítulo 10) guarda <code>apps/web</code>, <code>apps/mobile</code> e <code>packages/ui</code>, <code>packages/dominio</code>, <code>packages/config</code> — com build em cache por hash e só o afetado rodando no CI.</p>
+<h3>Fronteiras que o compilador defende</h3>
+<ul>
+<li><code>server-only</code>: importar o pacote num client component quebra o build — segredo e query não vazam para o bundle por acidente.</li>
+<li><code>client-only</code>: o inverso, para código que usa <code>window</code>.</li>
+<li><strong>Env validado na partida:</strong> schema (Zod) confere variáveis na inicialização e falha rápido com mensagem clara, em vez de <code>undefined</code> em produção às 3h. Variável <code>NEXT_PUBLIC_</code> vai para o navegador: segredo com esse prefixo é vazamento por desenho — o exercício 7 implementa o validador.</li>
+<li>Pacote compartilhado exporta API pública enxuta (capítulo 10); <code>transpilePackages</code> permite consumir TypeScript direto sem build intermediário.</li>
+</ul>
+<div class="armadilha"><b>Armadilha:</b> compartilhar componente visual entre web e mobile à força. Compartilhe domínio, tokens e lógica; a folha visual de cada plataforma é dela (capítulo 14).</div>
+<p>No exemplo, valide o ambiente simulado com e sem o segredo exposto.</p>`,
+  exemploTitulo: "Env que falha rápido (simulado)",
+  exemplo: String.raw`// Validacao de env simulada e rotulada
+function validar(env) {
+  const erros = [];
+  if (!env.DATABASE_URL) erros.push("DATABASE_URL ausente");
+  if (env.NEXT_PUBLIC_SEGREDO)
+    erros.push("segredo com NEXT_PUBLIC_ vaza para o navegador");
+  return erros;
+}
+function App() {
+  const [quebrado, setQuebrado] = useState(true);
+  const env = quebrado
+    ? { NEXT_PUBLIC_SEGREDO: "abc" }
+    : { DATABASE_URL: "postgres://...", NEXT_PUBLIC_API: "/api" };
+  const erros = validar(env);
+  return h("div", null,
+    h("button", { onClick: function () { setQuebrado(!quebrado); } },
+      quebrado ? "Corrigir o ambiente" : "Quebrar o ambiente"),
+    h("pre", { style: { fontSize: 12.5, overflowX: "auto" } },
+      JSON.stringify(env, null, 2)),
+    h("p", { style: { fontSize: 14,
+        color: erros.length ? "#fb7185" : "#4ade80" } },
+      erros.length
+        ? "Nao sobe: " + erros.join("; ")
+        : "Ambiente valido: sobe."));
+}
+montar(h(App));`
+},
+{
+  id: "s13-8", capitulo: 13, numero: 8,
+  titulo: "Custos, limites e quando Next é a escolha errada",
+  desc: "Funções, banda e cache na fatura; SPA, estático e SSR próprio como alternativas honestas; ADR como registro.",
+  teoria: `
+<p>Mestre não é quem usa Next para tudo: é quem sabe <strong>quando não usar</strong> e defende a decisão com números. A fatura de uma plataforma Next cobra invocações de função, banda, otimização de imagem e cache — página dinâmica sem cache em tráfego alto é a conta que assusta.</p>
+<h3>O mapa de decisão</h3>
+<ul>
+<li><strong>Conteúdo estático</strong> (blog, docs, landing): gerador estático ou Next exportado; servidor é custo sem benefício.</li>
+<li><strong>App interno atrás de login, sem SEO:</strong> SPA com API separada pode ser mais simples — hidratação e RSC não compram nada para quem já está logado e usa o dia todo.</li>
+<li><strong>Tempo real pesado</strong> (colaboração, jogo): WebSocket dedicado; Next entra na casca, não no canal quente.</li>
+<li><strong>SEO + dados dinâmicos + time full-stack TS:</strong> é o centro do Next — RSC, cache por tags e actions pagam a complexidade.</li>
+<li>Registre em <strong>ADR</strong> (architecture decision record): contexto, decisão, alternativas, consequências. A decisão sem registro vira lenda; com registro, vira aprendizado revisável. O exercício 8 implementa o recomendador com motivos.</li>
+</ul>
+<div class="destaque"><b>Regra de ouro da fase:</b> arquitetura é trade-off com nome e número. "Next porque é moderno" não é decisão; "Next porque SEO e cache por tags valem X, ao custo de Y" é.</div>
+<p>No exemplo, ajuste o cenário simulado e veja a recomendação mudar.</p>`,
+  exemploTitulo: "Qual stack para este cenário? (simulado)",
+  exemplo: String.raw`// Recomendador simplificado, simulado e rotulado
+function recomendar(c) {
+  if (c.estatico && !c.dinamico) return "estatico";
+  if (!c.seo && c.interno) return "spa";
+  return "next";
+}
+function App() {
+  const [cenario, setCenario] = useState(
+    { seo: true, dinamico: true, estatico: false, interno: false });
+  const rotulos = { seo: "precisa de SEO", dinamico: "dados dinamicos",
+    estatico: "conteudo estatico", interno: "app interno logado" };
+  return h("div", null,
+    h("div", { style: { display: "flex", gap: 8, flexWrap: "wrap" } },
+      Object.keys(rotulos).map(function (chave) {
+        return h("button", { key: chave,
+          className: cenario[chave] ? "" : "sec2",
+          onClick: function () {
+            const copia = Object.assign({}, cenario);
+            copia[chave] = !copia[chave];
+            setCenario(copia);
+          } }, rotulos[chave]);
+      })),
+    h("p", { style: { fontSize: 15 } },
+      "Recomendacao: ", h("b", null, recomendar(cenario))));
+}
+montar(h(App));`
+}
+);
+EXERCICIOS.push(
+{
+  id: "e13-1", capitulo: 13, numero: 1, xp: 35, dificuldade: "Muito difícil", secao: "Seção 1",
+  titulo: "Token de sessão assinado com expiração",
+  desc: "criarTokens({ segredo, agora }): assinar, verificar, adulteração e relógio injetável.",
+  enunciado: `
+<p>Implemente o token de sessão da seção 1 (assinatura simulada e rotulada — no real, HMAC/EdDSA):</p>
+<pre><code>let relogio = 1000;
+const tokens = criarTokens({ segredo: "s3gr3do", agora: () =&gt; relogio });
+const token = tokens.assinar({ sub: "u1", papel: "cliente" }, 60);
+// "cabecalho.payload.assinatura" em base64url, com exp = agora + 60s
+tokens.verificar(token); // { sub: "u1", papel: "cliente", iat: 1, exp: 61 }</code></pre>
+<ul>
+<li><code>assinar(payload, ttlSegundos)</code> monta <code>base64url(cabecalho).base64url(payload+iat+exp).assinatura</code>, tempos em <strong>segundos</strong> (<code>agora()</code> devolve ms). Payload com caracteres Unicode precisa sobreviver à ida e volta.</li>
+<li><code>verificar(token)</code> devolve o payload se a assinatura conferir <strong>e</strong> <code>agora</code> estiver antes de <code>exp</code>; senão <code>null</code> — token malformado, adulterado, de outro segredo ou expirado, tudo <code>null</code>, sem lançar.</li>
+<li>A assinatura depende do segredo e das duas primeiras partes: trocar o payload mantendo a assinatura falha.</li>
+</ul>`,
+  starter: String.raw`function criarTokens(opcoes) {
+  // opcoes: { segredo, agora?: () -> ms }
+  // -> { assinar(payload, ttlSegundos), verificar(token) }
+}`,
+  exporta: ["criarTokens"],
+  dicas: [
+    "base64url: btoa com escape de Unicode, troque +/ por -_ e tire o =.",
+    "Hash simples (FNV/djb2) repetido sobre cabecalho.payload.segredo basta para a simulação.",
+    "verificar nunca lança: try/catch em volta de tudo."
+  ],
+  solucao: String.raw`function criarTokens(opcoes) {
+  const segredo = opcoes.segredo;
+  const agora = opcoes.agora || function () { return Date.now(); };
+  function base64url(texto) {
+    return btoa(unescape(encodeURIComponent(texto)))
+      .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function deBase64url(texto) {
+    let b64 = texto.replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    return decodeURIComponent(escape(atob(b64)));
+  }
+  function assinarParte(conteudo) {
+    let hash = 5381;
+    const texto = conteudo + "." + segredo;
+    for (let rodada = 0; rodada < 4; rodada++) {
+      for (let i = 0; i < texto.length; i++) {
+        hash = ((hash * 33) ^ texto.charCodeAt(i)) >>> 0;
+      }
+      hash = (hash ^ (hash >>> 13)) >>> 0;
+    }
+    return hash.toString(16);
+  }
+  return {
+    assinar: function (payload, ttlSegundos) {
+      const iat = Math.floor(agora() / 1000);
+      const corpo = Object.assign({}, payload,
+        { iat: iat, exp: iat + ttlSegundos });
+      const cabecalho = base64url(JSON.stringify(
+        { alg: "SIMULADO", typ: "JWT" }));
+      const parte = base64url(JSON.stringify(corpo));
+      const conteudo = cabecalho + "." + parte;
+      return conteudo + "." + assinarParte(conteudo);
+    },
+    verificar: function (token) {
+      try {
+        const partes = String(token).split(".");
+        if (partes.length !== 3) return null;
+        const conteudo = partes[0] + "." + partes[1];
+        if (assinarParte(conteudo) !== partes[2]) return null;
+        const payload = JSON.parse(deBase64url(partes[1]));
+        if (Math.floor(agora() / 1000) >= payload.exp) return null;
+        return payload;
+      } catch (e) {
+        return null;
+      }
+    }
+  };
+}`,
+  testes: [
+    { nome: "assina, verifica e carrega iat/exp em segundos", fn: function (api, t) {
+      const tokens = api.criarTokens({
+        segredo: "s3gr3do", agora: function () { return 1000; } });
+      const token = tokens.assinar({ sub: "u1", nome: "Ana café" }, 60);
+      t.eq(token.split(".").length, 3);
+      t.eqProfundo(tokens.verificar(token),
+        { sub: "u1", nome: "Ana café", iat: 1, exp: 61 });
+    }},
+    { nome: "adulteração e segredo errado falham", fn: function (api, t) {
+      const tokens = api.criarTokens({
+        segredo: "certo", agora: function () { return 0; } });
+      const token = tokens.assinar({ sub: "u1", papel: "cliente" }, 60);
+      const partes = token.split(".");
+      const forjado = partes[0] + "." +
+        btoa(JSON.stringify({ sub: "u1", papel: "admin", iat: 0, exp: 60 }))
+          .replace(/=+$/, "") + "." + partes[2];
+      t.eq(tokens.verificar(forjado), null);
+      const outro = api.criarTokens({
+        segredo: "errado", agora: function () { return 0; } });
+      t.eq(outro.verificar(token), null);
+      t.eq(tokens.verificar("lixo"), null);
+      t.eq(tokens.verificar(""), null);
+      t.eq(tokens.verificar(null), null);
+    }},
+    { nome: "expiração pelo relógio injetado", fn: function (api, t) {
+      let relogio = 0;
+      const tokens = api.criarTokens({
+        segredo: "s", agora: function () { return relogio; } });
+      const token = tokens.assinar({ sub: "u1" }, 60);
+      relogio = 59000;
+      t.ok(tokens.verificar(token), "ainda válido aos 59s");
+      relogio = 60000;
+      t.eq(tokens.verificar(token), null, "no exp, expirou");
+    }}
+  ]
+},
+{
+  id: "e13-2", capitulo: 13, numero: 2, xp: 35, dificuldade: "Muito difícil", secao: "Seção 2",
+  titulo: "Banco transacional com rollback e serialização",
+  desc: "criarBanco(estadoInicial): transacao(fn) atômica, fila serial e aninhamento que junta.",
+  enunciado: `
+<p>Implemente o banco simulado da seção 2:</p>
+<pre><code>const banco = criarBanco({ estoque: 5, pedidos: 0 });
+await banco.transacao(async (tx) =&gt; {
+  tx.estado.estoque -= 1;
+  tx.estado.pedidos += 1;
+});
+banco.ler(); // { estoque: 4, pedidos: 1 } (cópia)</code></pre>
+<ul>
+<li><code>transacao(fn)</code> trabalha numa cópia profunda do estado: sucesso comita de uma vez; exceção faz <strong>rollback</strong> (estado intacto) e propaga.</li>
+<li>Transações concorrentes são <strong>serializadas</strong> na ordem de chegada: a segunda só começa depois que a primeira comita ou aborta — sem leitura suja nem lost update.</li>
+<li>Transação dentro de transação (mesma chamada) <strong>junta</strong> na externa: usa o mesmo <code>tx</code>, e se a interna lançar e a externa capturar, o que a interna fez antes do erro permanece na cópia (sem savepoint).</li>
+<li><code>ler()</code> devolve cópia profunda; mutá-la não afeta o banco.</li>
+</ul>`,
+  starter: String.raw`function criarBanco(estadoInicial) {
+  // -> { transacao(fn), ler() }
+}`,
+  exporta: ["criarBanco"],
+  dicas: [
+    "Fila de promessas: encadeie cada transação na anterior.",
+    "Cópia profunda com structuredClone ou JSON (estado é dado plano).",
+    "Contexto atual: guarde o tx ativo para detectar aninhamento."
+  ],
+  solucao: String.raw`function criarBanco(estadoInicial) {
+  let estado = JSON.parse(JSON.stringify(estadoInicial));
+  let fila = Promise.resolve();
+  let txAtiva = null;
+  function copiar(v) { return JSON.parse(JSON.stringify(v)); }
+  return {
+    ler: function () { return copiar(estado); },
+    transacao: function (fn) {
+      if (txAtiva) return fn(txAtiva);
+      const executar = async function () {
+        const copia = copiar(estado);
+        const tx = { estado: copia };
+        txAtiva = tx;
+        try {
+          const resultado = await fn(tx);
+          estado = copia;
+          return resultado;
+        } finally {
+          txAtiva = null;
+        }
+      };
+      const promessa = fila.then(executar, executar);
+      fila = promessa.catch(function () {});
+      return promessa;
+    }
+  };
+}`,
+  testes: [
+    { nome: "commit atômico e ler devolve cópia", fn: async function (api, t) {
+      const banco = api.criarBanco({ estoque: 5, pedidos: 0 });
+      await banco.transacao(async function (tx) {
+        tx.estado.estoque -= 1;
+        tx.estado.pedidos += 1;
+      });
+      t.eqProfundo(banco.ler(), { estoque: 4, pedidos: 1 });
+      const copia = banco.ler();
+      copia.estoque = 999;
+      t.eq(banco.ler().estoque, 4);
+    }},
+    { nome: "exceção faz rollback e propaga", fn: async function (api, t) {
+      const banco = api.criarBanco({ saldo: 100 });
+      let propagou = false;
+      try {
+        await banco.transacao(async function (tx) {
+          tx.estado.saldo = 0;
+          throw new Error("pagamento recusado");
+        });
+      } catch (e) { propagou = true; }
+      t.eq(propagou, true);
+      t.eq(banco.ler().saldo, 100, "nada mudou");
+    }},
+    { nome: "concorrentes serializam sem lost update", fn: async function (api, t) {
+      const banco = api.criarBanco({ contador: 0 });
+      async function incrementar() {
+        await banco.transacao(async function (tx) {
+          const atual = tx.estado.contador;
+          await new Promise(function (r) { setTimeout(r, 5); });
+          tx.estado.contador = atual + 1;
+        });
+      }
+      await Promise.all([incrementar(), incrementar(), incrementar()]);
+      t.eq(banco.ler().contador, 3);
+    }},
+    { nome: "aninhada junta na externa", fn: async function (api, t) {
+      const banco = api.criarBanco({ a: 0, b: 0 });
+      await banco.transacao(async function (tx) {
+        tx.estado.a = 1;
+        await banco.transacao(async function (txInterna) {
+          t.eq(txInterna, tx, "mesmo tx");
+          txInterna.estado.b = 2;
+        });
+      });
+      t.eqProfundo(banco.ler(), { a: 1, b: 2 });
+    }}
+  ]
+},
+{
+  id: "e13-3", capitulo: 13, numero: 3, xp: 35, dificuldade: "Muito difícil", secao: "Seção 3",
+  titulo: "Planejador de renderização (casca × buracos)",
+  desc: "planejarRenderizacao(arvore): o que é estático, o que é buraco de PPR e o que trava a rota.",
+  enunciado: `
+<p>Implemente o planejador da seção 3. A árvore descreve componentes:</p>
+<pre><code>planejarRenderizacao({
+  nome: "Pagina", usa: [], filhos: [
+    { nome: "Grade", usa: [], filhos: [] },
+    { nome: "Saudacao", usa: ["cookies"], suspense: true, filhos: [] }
+  ] });
+// { cascaEstatica: true, buracos: ["Saudacao"], dinamicos: ["Saudacao"] }</code></pre>
+<ul>
+<li>Componente é <strong>dinâmico</strong> se <code>usa</code> contém <code>"cookies"</code>, <code>"headers"</code>, <code>"searchParams"</code> ou <code>"no-store"</code> — ou se algum filho dinâmico <strong>sem</strong> fronteira de Suspense o contamina.</li>
+<li><code>suspense: true</code> num componente significa que ele está atrás de uma fronteira: se ele (ou a subárvore dele) é dinâmico, vira <strong>buraco</strong> e não contamina o pai.</li>
+<li>Resultado: <code>cascaEstatica</code> (a raiz não foi contaminada), <code>buracos</code> (nomes das fronteiras dinâmicas, em ordem de visita) e <code>dinamicos</code> (todos os componentes que usam fonte dinâmica, em ordem de visita).</li>
+<li>Buraco dentro de buraco não duplica: a fronteira mais externa é o buraco; as internas somem da lista.</li>
+</ul>`,
+  starter: String.raw`function planejarRenderizacao(arvore) {
+  // -> { cascaEstatica, buracos, dinamicos }
+}`,
+  exporta: ["planejarRenderizacao"],
+  dicas: [
+    "Recursão devolvendo se a subárvore é dinâmica sem fronteira.",
+    "Dinâmicos: colete na visita, independente de fronteira.",
+    "Buraco: nó com suspense cuja subárvore é dinâmica — e pare de descer para buracos."
+  ],
+  solucao: String.raw`function planejarRenderizacao(arvore) {
+  const FONTES = { cookies: 1, headers: 1,
+    searchParams: 1, "no-store": 1 };
+  const dinamicos = [];
+  const dinamicoPorNo = new Map();
+  function medir(no) {
+    const usaFonte = (no.usa || []).some(function (u) {
+      return !!FONTES[u];
+    });
+    if (usaFonte) dinamicos.push(no.nome);
+    let dinamico = usaFonte;
+    (no.filhos || []).forEach(function (filho) {
+      if (medir(filho)) dinamico = true;
+    });
+    dinamicoPorNo.set(no, dinamico);
+    return dinamico;
+  }
+  const buracos = [];
+  function coletar(no) {
+    if (no.suspense && dinamicoPorNo.get(no)) {
+      buracos.push(no.nome);
+      return;
+    }
+    (no.filhos || []).forEach(coletar);
+  }
+  medir(arvore);
+  coletar(arvore);
+  function exposto(no) {
+    const usaFonte = (no.usa || []).some(function (u) {
+      return !!FONTES[u];
+    });
+    if (usaFonte) return true;
+    return (no.filhos || []).some(function (filho) {
+      return !filho.suspense && exposto(filho);
+    });
+  }
+  return {
+    cascaEstatica: !!arvore.suspense || !exposto(arvore),
+    buracos: buracos,
+    dinamicos: dinamicos
+  };
+}`,
+  testes: [
+    { nome: "buraco com Suspense preserva a casca", fn: function (api, t) {
+      t.eqProfundo(api.planejarRenderizacao({
+        nome: "Pagina", usa: [], filhos: [
+          { nome: "Grade", usa: [], filhos: [] },
+          { nome: "Saudacao", usa: ["cookies"], suspense: true,
+            filhos: [] }
+        ] }),
+        { cascaEstatica: true, buracos: ["Saudacao"],
+          dinamicos: ["Saudacao"] });
+    }},
+    { nome: "sem fronteira, contamina até a raiz", fn: function (api, t) {
+      t.eqProfundo(api.planejarRenderizacao({
+        nome: "Pagina", usa: [], filhos: [
+          { nome: "Painel", usa: [], filhos: [
+            { nome: "Preco", usa: ["no-store"], filhos: [] } ] }
+        ] }),
+        { cascaEstatica: false, buracos: [], dinamicos: ["Preco"] });
+    }},
+    { nome: "fronteira estática não vira buraco; buraco aninhado não duplica",
+      fn: function (api, t) {
+      t.eqProfundo(api.planejarRenderizacao({
+        nome: "Pagina", usa: [], filhos: [
+          { nome: "Banner", usa: [], suspense: true, filhos: [] },
+          { nome: "Externo", usa: [], suspense: true, filhos: [
+            { nome: "Interno", usa: ["headers"], suspense: true,
+              filhos: [] } ] }
+        ] }),
+        { cascaEstatica: true, buracos: ["Externo"],
+          dinamicos: ["Interno"] });
+    }},
+    { nome: "raiz dinâmica e fontes variadas", fn: function (api, t) {
+      const r = api.planejarRenderizacao({
+        nome: "Busca", usa: ["searchParams"], filhos: [
+          { nome: "Filtros", usa: ["cookies"], suspense: true,
+            filhos: [] } ] });
+      t.eq(r.cascaEstatica, false);
+      t.eqProfundo(r.dinamicos, ["Busca", "Filtros"]);
+      t.eqProfundo(r.buracos, ["Filtros"]);
+    }}
+  ]
+},
+{
+  id: "e13-4", capitulo: 13, numero: 4, xp: 35, dificuldade: "Difícil", secao: "Seção 4",
+  titulo: "Roteador de API com status honestos",
+  desc: "criarRoteadorApi(rotas): 404, 405 com Allow, params e erro tipado do handler.",
+  enunciado: `
+<p>Implemente o despachante da seção 4:</p>
+<pre><code>const api = criarRoteadorApi([
+  { metodo: "GET", padrao: "/api/pedidos/[id]",
+    handler: async ({ params }) =&gt; ({ status: 200, corpo: { id: params.id } }) }
+]);
+await api.despachar({ metodo: "GET", caminho: "/api/pedidos/42" });
+// { status: 200, corpo: { id: "42" }, cabecalhos: { "content-type": "application/json" } }</code></pre>
+<ul>
+<li>Padrão com <code>[nome]</code> captura um segmento (decodificado). Handler recebe <code>{ params, corpo, cabecalhos, query }</code> — <code>query</code> é objeto a partir da parte depois do <code>?</code> no caminho.</li>
+<li>Handler devolve <code>{ status?, corpo?, cabecalhos? }</code> (status padrão 200). Resposta final sempre tem <code>content-type: application/json</code>, salvo se o handler definir o seu.</li>
+<li>Caminho casa mas método não: <code>405</code> com <code>cabecalhos.allow</code> listando os métodos daquele padrão, na ordem declarada, separados por <code>", "</code>. Nenhum padrão casa: <code>404</code> com <code>corpo: { erro: "nao encontrado" }</code>.</li>
+<li>Handler que lança erro com <code>status</code> numérico vira resposta com esse status e <code>corpo: { erro: mensagem }</code>; outro erro vira <code>500</code> com <code>{ erro: "erro interno" }</code> — sem vazar a mensagem original.</li>
+</ul>`,
+  starter: String.raw`function criarRoteadorApi(rotas) {
+  // rotas: [{ metodo, padrao, handler }]
+  // -> { despachar(requisicao) }
+}`,
+  exporta: ["criarRoteadorApi"],
+  dicas: [
+    "Separe caminho e query antes de casar o padrão.",
+    "Colete todos os padrões que casam para montar o Allow do 405.",
+    "Erro com status é contrato; sem status, 500 genérico."
+  ],
+  solucao: String.raw`function criarRoteadorApi(rotas) {
+  function casar(padrao, caminho) {
+    const p = padrao.split("/").filter(Boolean);
+    const c = caminho.split("/").filter(Boolean);
+    if (p.length !== c.length) return null;
+    const params = {};
+    for (let i = 0; i < p.length; i++) {
+      if (p[i][0] === "[") {
+        try { params[p[i].slice(1, -1)] = decodeURIComponent(c[i]); }
+        catch (e) { params[p[i].slice(1, -1)] = c[i]; }
+      } else if (p[i] !== c[i]) return null;
+    }
+    return params;
+  }
+  return {
+    despachar: async function (requisicao) {
+      const partes = String(requisicao.caminho).split("?");
+      const caminho = partes[0];
+      const query = {};
+      if (partes[1]) {
+        partes[1].split("&").forEach(function (par) {
+          const igual = par.indexOf("=");
+          if (igual === -1) query[decodeURIComponent(par)] = "";
+          else {
+            query[decodeURIComponent(par.slice(0, igual))] =
+              decodeURIComponent(par.slice(igual + 1));
+          }
+        });
+      }
+      const metodosDoPadrao = [];
+      for (let i = 0; i < rotas.length; i++) {
+        const rota = rotas[i];
+        const params = casar(rota.padrao, caminho);
+        if (!params) continue;
+        if (rota.metodo !== requisicao.metodo) {
+          metodosDoPadrao.push(rota.metodo);
+          continue;
+        }
+        try {
+          const resultado = await rota.handler({
+            params: params, corpo: requisicao.corpo,
+            cabecalhos: requisicao.cabecalhos || {}, query: query
+          }) || {};
+          return {
+            status: resultado.status || 200,
+            corpo: resultado.corpo,
+            cabecalhos: Object.assign(
+              { "content-type": "application/json" },
+              resultado.cabecalhos)
+          };
+        } catch (e) {
+          if (e && typeof e.status === "number") {
+            return { status: e.status, corpo: { erro: e.message },
+              cabecalhos: { "content-type": "application/json" } };
+          }
+          return { status: 500, corpo: { erro: "erro interno" },
+            cabecalhos: { "content-type": "application/json" } };
+        }
+      }
+      if (metodosDoPadrao.length) {
+        return { status: 405, corpo: { erro: "metodo nao permitido" },
+          cabecalhos: { "content-type": "application/json",
+            allow: metodosDoPadrao.join(", ") } };
+      }
+      return { status: 404, corpo: { erro: "nao encontrado" },
+        cabecalhos: { "content-type": "application/json" } };
+    }
+  };
+}`,
+  testes: [
+    { nome: "params, query e content-type", fn: async function (api, t) {
+      const roteador = api.criarRoteadorApi([
+        { metodo: "GET", padrao: "/api/pedidos/[id]",
+          handler: async function (req) {
+            return { corpo: { id: req.params.id,
+              detalhe: req.query.detalhe } };
+          } }
+      ]);
+      t.eqProfundo(await roteador.despachar(
+        { metodo: "GET", caminho: "/api/pedidos/42?detalhe=sim" }),
+        { status: 200, corpo: { id: "42", detalhe: "sim" },
+          cabecalhos: { "content-type": "application/json" } });
+    }},
+    { nome: "405 com Allow e 404", fn: async function (api, t) {
+      const roteador = api.criarRoteadorApi([
+        { metodo: "GET", padrao: "/api/pedidos",
+          handler: async function () { return { corpo: [] }; } },
+        { metodo: "POST", padrao: "/api/pedidos",
+          handler: async function () {
+            return { status: 201, corpo: { id: 1 } }; } }
+      ]);
+      const r405 = await roteador.despachar(
+        { metodo: "DELETE", caminho: "/api/pedidos" });
+      t.eq(r405.status, 405);
+      t.eq(r405.cabecalhos.allow, "GET, POST");
+      t.eq((await roteador.despachar(
+        { metodo: "GET", caminho: "/api/nada" })).status, 404);
+    }},
+    { nome: "erro tipado vira status; bug vira 500 sem vazar",
+      fn: async function (api, t) {
+      const roteador = api.criarRoteadorApi([
+        { metodo: "POST", padrao: "/api/pagar",
+          handler: async function (req) {
+            if (!req.corpo || !req.corpo.valor) {
+              const erro = new Error("valor obrigatorio");
+              erro.status = 400;
+              throw erro;
+            }
+            throw new Error("senha do banco e xyz");
+          } }
+      ]);
+      t.eqProfundo(await roteador.despachar(
+        { metodo: "POST", caminho: "/api/pagar", corpo: {} }),
+        { status: 400, corpo: { erro: "valor obrigatorio" },
+          cabecalhos: { "content-type": "application/json" } });
+      const r500 = await roteador.despachar(
+        { metodo: "POST", caminho: "/api/pagar", corpo: { valor: 10 } });
+      t.eq(r500.status, 500);
+      t.eq(r500.corpo.erro, "erro interno");
+    }}
+  ]
+}
+);
+EXERCICIOS.push(
+{
+  id: "e13-5", capitulo: 13, numero: 5, xp: 35, dificuldade: "Muito difícil", secao: "Seção 5",
+  titulo: "Logger estruturado com redação de PII",
+  desc: "criarLogger({ nivel, agora, destino }): níveis, contexto filho e segredo que nunca sai.",
+  enunciado: `
+<p>Implemente o logger da seção 5:</p>
+<pre><code>const linhas = [];
+const log = criarLogger({ nivel: "info",
+  agora: () =&gt; 1700000000000, destino: (l) =&gt; linhas.push(l) });
+log.info("login ok", { usuarioId: "u1", senha: "abc" });
+// linhas[0] é JSON: { nivel:"info", msg:"login ok",
+//   tempo:"2023-11-14T22:13:20.000Z", usuarioId:"u1", senha:"[redigido]" }</code></pre>
+<ul>
+<li>Níveis em ordem: <code>debug &lt; info &lt; warn &lt; error</code>. Abaixo do nível configurado, nada é emitido. Métodos: <code>debug/info/warn/error(msg, campos?)</code>.</li>
+<li>Cada linha é uma string JSON com <code>nivel</code>, <code>msg</code>, <code>tempo</code> (ISO de <code>agora()</code>) e os campos mesclados. <code>filho(contexto)</code> devolve logger que inclui o contexto em toda linha; campo da chamada vence o do contexto.</li>
+<li><strong>Redação recursiva:</strong> qualquer chave cujo nome contenha <code>senha</code>, <code>password</code>, <code>token</code>, <code>authorization</code>, <code>cookie</code> ou <code>segredo</code> (sem diferenciar caixa) vira <code>"[redigido]"</code>, em qualquer profundidade, inclusive dentro de arrays. E-mail é mascarado: <code>ana@exemplo.com</code> vira <code>a***@exemplo.com</code> em qualquer valor string que seja um e-mail.</li>
+<li>O objeto original dos campos não é mutado.</li>
+</ul>`,
+  starter: String.raw`function criarLogger(opcoes) {
+  // opcoes: { nivel?, agora?, destino }
+  // -> { debug, info, warn, error, filho }
+}`,
+  exporta: ["criarLogger"],
+  dicas: [
+    "Redija copiando: recursão que devolve estrutura nova.",
+    "Regex de chave sensível + regex de e-mail para valores string.",
+    "filho mescla contexto e devolve logger com o mesmo destino/nível."
+  ],
+  solucao: String.raw`function criarLogger(opcoes) {
+  opcoes = opcoes || {};
+  const ORDEM = { debug: 0, info: 1, warn: 2, error: 3 };
+  const nivelMinimo = ORDEM[opcoes.nivel || "info"];
+  const agora = opcoes.agora || function () { return Date.now(); };
+  const destino = opcoes.destino || function () {};
+  const SENSIVEL = /senha|password|token|authorization|cookie|segredo/i;
+  const EMAIL = /^([A-Za-z0-9._%+-])[A-Za-z0-9._%+-]*@(.+)$/;
+  function redigir(valor) {
+    if (typeof valor === "string") {
+      return valor.replace(EMAIL, "$1***@$2");
+    }
+    if (Array.isArray(valor)) return valor.map(redigir);
+    if (valor && typeof valor === "object") {
+      const copia = {};
+      Object.keys(valor).forEach(function (chave) {
+        copia[chave] = SENSIVEL.test(chave)
+          ? "[redigido]" : redigir(valor[chave]);
+      });
+      return copia;
+    }
+    return valor;
+  }
+  function montar(contexto) {
+    function emitir(nivel, msg, campos) {
+      if (ORDEM[nivel] < nivelMinimo) return;
+      const linha = Object.assign(
+        { nivel: nivel, msg: msg,
+          tempo: new Date(agora()).toISOString() },
+        redigir(contexto), redigir(campos || {}));
+      destino(JSON.stringify(linha));
+    }
+    return {
+      debug: function (msg, campos) { emitir("debug", msg, campos); },
+      info: function (msg, campos) { emitir("info", msg, campos); },
+      warn: function (msg, campos) { emitir("warn", msg, campos); },
+      error: function (msg, campos) { emitir("error", msg, campos); },
+      filho: function (extra) {
+        return montar(Object.assign({}, contexto, extra));
+      }
+    };
+  }
+  return montar({});
+}`,
+  testes: [
+    { nome: "nível filtra e linha é JSON estruturado", fn: function (api, t) {
+      const linhas = [];
+      const log = api.criarLogger({ nivel: "warn",
+        agora: function () { return 1700000000000; },
+        destino: function (l) { linhas.push(l); } });
+      log.debug("detalhe");
+      log.info("normal");
+      log.warn("atencao", { rota: "/pedidos" });
+      t.eq(linhas.length, 1);
+      t.eqProfundo(JSON.parse(linhas[0]),
+        { nivel: "warn", msg: "atencao",
+          tempo: "2023-11-14T22:13:20.000Z", rota: "/pedidos" });
+    }},
+    { nome: "redação recursiva e máscara de e-mail", fn: function (api, t) {
+      const linhas = [];
+      const log = api.criarLogger({
+        agora: function () { return 0; },
+        destino: function (l) { linhas.push(l); } });
+      const campos = { usuario: { email: "ana@exemplo.com",
+          senha: "abc", perfis: [{ token: "xyz" }] },
+        Authorization: "Bearer segredo" };
+      log.info("login", campos);
+      const linha = JSON.parse(linhas[0]);
+      t.eq(linha.usuario.email, "a***@exemplo.com");
+      t.eq(linha.usuario.senha, "[redigido]");
+      t.eq(linha.usuario.perfis[0].token, "[redigido]");
+      t.eq(linha.Authorization, "[redigido]");
+      t.eq(campos.usuario.senha, "abc", "original intacto");
+      t.ok(linhas[0].indexOf("segredo") === -1, "nada vaza na linha");
+    }},
+    { nome: "filho carrega contexto e chamada vence", fn: function (api, t) {
+      const linhas = [];
+      const log = api.criarLogger({
+        agora: function () { return 0; },
+        destino: function (l) { linhas.push(JSON.parse(l)); } });
+      const req = log.filho({ requestId: "req-1", rota: "/a" });
+      req.info("inicio");
+      req.error("falhou", { rota: "/b" });
+      t.eq(linhas[0].requestId, "req-1");
+      t.eq(linhas[1].requestId, "req-1");
+      t.eq(linhas[1].rota, "/b");
+    }}
+  ]
+},
+{
+  id: "e13-6", capitulo: 13, numero: 6, xp: 35, dificuldade: "Difícil", secao: "Seção 6",
+  titulo: "Avaliador de rollback seguro",
+  desc: "avaliarRollback({ migracoes }): expand/contract e o que bloqueia voltar de versão.",
+  enunciado: `
+<p>Implemente a avaliação da seção 6. Cada migração aplicada desde a versão de destino:</p>
+<pre><code>avaliarRollback({ migracoes: [
+  { nome: "add_coluna_apelido", tipo: "expand" },
+  { nome: "backfill_apelidos", tipo: "dados", reversivel: true }
+] });
+// { seguro: true, bloqueios: [],
+//   passos: ["reverter dados: backfill_apelidos", "voltar o codigo"] }</code></pre>
+<ul>
+<li><code>expand</code> nunca bloqueia (código antigo ignora o novo) e não gera passo.</li>
+<li><code>contract</code> bloqueia sempre: o código antigo depende do que foi removido. Bloqueio: <code>"contract irreversivel: &lt;nome&gt;"</code>.</li>
+<li><code>dados</code> reversível gera passo <code>"reverter dados: &lt;nome&gt;"</code>; <code>dados</code> irreversível bloqueia com <code>"dados irreversiveis: &lt;nome&gt;"</code>.</li>
+<li>Passos de reversão vão em ordem <strong>inversa</strong> à aplicação, e <code>"voltar o codigo"</code> é o último passo — só quando seguro. Se bloqueado, <code>passos</code> é vazio e <code>bloqueios</code> lista todos, na ordem das migrações.</li>
+</ul>`,
+  starter: String.raw`function avaliarRollback(opcoes) {
+  // opcoes: { migracoes: [{ nome, tipo, reversivel? }] }
+  // -> { seguro, bloqueios, passos }
+}`,
+  exporta: ["avaliarRollback"],
+  dicas: [
+    "Uma passada coleta bloqueios; outra, reversa, monta os passos.",
+    "Seguro = zero bloqueios. Passos só existem se seguro."
+  ],
+  solucao: String.raw`function avaliarRollback(opcoes) {
+  const migracoes = (opcoes && opcoes.migracoes) || [];
+  const bloqueios = [];
+  migracoes.forEach(function (m) {
+    if (m.tipo === "contract") {
+      bloqueios.push("contract irreversivel: " + m.nome);
+    } else if (m.tipo === "dados" && !m.reversivel) {
+      bloqueios.push("dados irreversiveis: " + m.nome);
+    }
+  });
+  if (bloqueios.length) {
+    return { seguro: false, bloqueios: bloqueios, passos: [] };
+  }
+  const passos = [];
+  for (let i = migracoes.length - 1; i >= 0; i--) {
+    if (migracoes[i].tipo === "dados") {
+      passos.push("reverter dados: " + migracoes[i].nome);
+    }
+  }
+  passos.push("voltar o codigo");
+  return { seguro: true, bloqueios: [], passos: passos };
+}`,
+  testes: [
+    { nome: "expand e dados reversíveis: rollback seguro", fn: function (api, t) {
+      t.eqProfundo(api.avaliarRollback({ migracoes: [
+        { nome: "add_coluna_apelido", tipo: "expand" },
+        { nome: "backfill_apelidos", tipo: "dados", reversivel: true },
+        { nome: "add_indice", tipo: "expand" }
+      ] }), { seguro: true, bloqueios: [],
+        passos: ["reverter dados: backfill_apelidos",
+          "voltar o codigo"] });
+      t.eqProfundo(api.avaliarRollback({ migracoes: [] }),
+        { seguro: true, bloqueios: [], passos: ["voltar o codigo"] });
+    }},
+    { nome: "contract e dados irreversíveis bloqueiam", fn: function (api, t) {
+      t.eqProfundo(api.avaliarRollback({ migracoes: [
+        { nome: "add_nova", tipo: "expand" },
+        { nome: "remove_velha", tipo: "contract" },
+        { nome: "apaga_historico", tipo: "dados" }
+      ] }), { seguro: false,
+        bloqueios: ["contract irreversivel: remove_velha",
+          "dados irreversiveis: apaga_historico"],
+        passos: [] });
+    }},
+    { nome: "reversões em ordem inversa", fn: function (api, t) {
+      const r = api.avaliarRollback({ migracoes: [
+        { nome: "primeira", tipo: "dados", reversivel: true },
+        { nome: "segunda", tipo: "dados", reversivel: true }
+      ] });
+      t.eqProfundo(r.passos, ["reverter dados: segunda",
+        "reverter dados: primeira", "voltar o codigo"]);
+    }}
+  ]
+},
+{
+  id: "e13-7", capitulo: 13, numero: 7, xp: 35, dificuldade: "Muito difícil", secao: "Seção 7",
+  titulo: "Validador de variáveis de ambiente",
+  desc: "validarEnv(schema, env): tipos, padrões, coerção e o segredo que não pode ser público.",
+  enunciado: `
+<p>Implemente o validador da seção 7:</p>
+<pre><code>validarEnv({
+  DATABASE_URL: { tipo: "url", obrigatorio: true, segredo: true },
+  PORTA: { tipo: "numero", padrao: 3000 },
+  NEXT_PUBLIC_API: { tipo: "texto", padrao: "/api" }
+}, { DATABASE_URL: "postgres://localhost/app" });
+// { ok: true, valores: { DATABASE_URL: "postgres://localhost/app",
+//   PORTA: 3000, NEXT_PUBLIC_API: "/api" }, erros: [] }</code></pre>
+<ul>
+<li>Tipos: <code>texto</code> (qualquer string não vazia), <code>numero</code> (coage com <code>Number</code>, recusa NaN), <code>booleano</code> (<code>"true"</code>/<code>"false"</code>), <code>url</code> (parseável por <code>new URL</code>).</li>
+<li>Ausente com <code>padrao</code>: usa o padrão. Ausente obrigatória: erro <code>"&lt;NOME&gt;: obrigatoria ausente"</code>. Presente inválida: <code>"&lt;NOME&gt;: invalida para tipo &lt;tipo&gt;"</code>.</li>
+<li>Segredo exposto: nome começando com <code>NEXT_PUBLIC_</code> e <code>segredo: true</code> é erro <code>"&lt;NOME&gt;: segredo nao pode ser NEXT_PUBLIC_"</code>, mesmo se presente e válida.</li>
+<li><code>ok</code> é <code>erros.length === 0</code>; <code>valores</code> só inclui chaves válidas ou com padrão. Erros na ordem do schema.</li>
+</ul>`,
+  starter: String.raw`function validarEnv(schema, env) {
+  // -> { ok, valores, erros }
+}`,
+  exporta: ["validarEnv"],
+  dicas: [
+    "Itere Object.keys(schema) para manter a ordem dos erros.",
+    "Coerção por tipo devolvendo { ok, valor }.",
+    "O erro de segredo público independe do valor."
+  ],
+  solucao: String.raw`function validarEnv(schema, env) {
+  env = env || {};
+  const valores = {};
+  const erros = [];
+  function coagir(tipo, bruto) {
+    if (tipo === "texto") {
+      return bruto !== "" ? { ok: true, valor: bruto } : { ok: false };
+    }
+    if (tipo === "numero") {
+      const n = Number(bruto);
+      return bruto.trim() !== "" && !Number.isNaN(n)
+        ? { ok: true, valor: n } : { ok: false };
+    }
+    if (tipo === "booleano") {
+      if (bruto === "true") return { ok: true, valor: true };
+      if (bruto === "false") return { ok: true, valor: false };
+      return { ok: false };
+    }
+    if (tipo === "url") {
+      try { new URL(bruto); return { ok: true, valor: bruto }; }
+      catch (e) { return { ok: false }; }
+    }
+    return { ok: false };
+  }
+  Object.keys(schema).forEach(function (nome) {
+    const regra = schema[nome];
+    if (regra.segredo && nome.indexOf("NEXT_PUBLIC_") === 0) {
+      erros.push(nome + ": segredo nao pode ser NEXT_PUBLIC_");
+      return;
+    }
+    const bruto = env[nome];
+    if (bruto === undefined || bruto === "") {
+      if (regra.padrao !== undefined) valores[nome] = regra.padrao;
+      else if (regra.obrigatorio) {
+        erros.push(nome + ": obrigatoria ausente");
+      }
+      return;
+    }
+    const resultado = coagir(regra.tipo, String(bruto));
+    if (resultado.ok) valores[nome] = resultado.valor;
+    else erros.push(nome + ": invalida para tipo " + regra.tipo);
+  });
+  return { ok: erros.length === 0, valores: valores, erros: erros };
+}`,
+  testes: [
+    { nome: "válido com coerção e padrões", fn: function (api, t) {
+      t.eqProfundo(api.validarEnv({
+        DATABASE_URL: { tipo: "url", obrigatorio: true, segredo: true },
+        PORTA: { tipo: "numero", padrao: 3000 },
+        DEBUG: { tipo: "booleano", padrao: false },
+        NEXT_PUBLIC_API: { tipo: "texto", padrao: "/api" }
+      }, { DATABASE_URL: "postgres://localhost/app", PORTA: "8080",
+        DEBUG: "true" }),
+        { ok: true, erros: [], valores: {
+          DATABASE_URL: "postgres://localhost/app", PORTA: 8080,
+          DEBUG: true, NEXT_PUBLIC_API: "/api" } });
+    }},
+    { nome: "ausente, inválida e segredo público", fn: function (api, t) {
+      const r = api.validarEnv({
+        DATABASE_URL: { tipo: "url", obrigatorio: true },
+        PORTA: { tipo: "numero" },
+        NEXT_PUBLIC_CHAVE: { tipo: "texto", segredo: true }
+      }, { PORTA: "abc", NEXT_PUBLIC_CHAVE: "vazou" });
+      t.eq(r.ok, false);
+      t.eqProfundo(r.erros, [
+        "DATABASE_URL: obrigatoria ausente",
+        "PORTA: invalida para tipo numero",
+        "NEXT_PUBLIC_CHAVE: segredo nao pode ser NEXT_PUBLIC_" ]);
+      t.eqProfundo(r.valores, {});
+    }},
+    { nome: "booleano e url inválidos", fn: function (api, t) {
+      const r = api.validarEnv({
+        FLAG: { tipo: "booleano" }, SITE: { tipo: "url" }
+      }, { FLAG: "sim", SITE: "nao e url" });
+      t.eqProfundo(r.erros, [
+        "FLAG: invalida para tipo booleano",
+        "SITE: invalida para tipo url" ]);
+    }}
+  ]
+},
+{
+  id: "e13-8", capitulo: 13, numero: 8, xp: 35, dificuldade: "Difícil", secao: "Seção 8",
+  titulo: "Recomendador de stack com motivos (o ADR em código)",
+  desc: "recomendarStack(cenario): pontuação transparente entre Next, SPA e estático.",
+  enunciado: `
+<p>Implemente o recomendador da seção 8. Cenário é objeto de booleanos (ausente = falso): <code>seo</code>, <code>dadosDinamicos</code>, <code>conteudoEstatico</code>, <code>appInterno</code>, <code>tempoReal</code>, <code>offline</code>.</p>
+<pre><code>recomendarStack({ seo: true, dadosDinamicos: true });
+// { escolha: "next", pontuacoes: { next: 5, spa: 0, estatico: 0 },
+//   motivos: ["seo favorece next", "dados dinamicos favorece next"] }</code></pre>
+<ul>
+<li>Pontos: <code>seo</code> → next +3, estatico +2; <code>dadosDinamicos</code> → next +2, spa +1; <code>conteudoEstatico</code> → estatico +3; <code>appInterno</code> → spa +3, next −1; <code>tempoReal</code> → spa +2; <code>offline</code> → spa +2, estatico +1.</li>
+<li>Motivo por sinal presente, nesta ordem de sinais (seo, dadosDinamicos, conteudoEstatico, appInterno, tempoReal, offline), no formato <code>"&lt;sinal&gt; favorece &lt;vencedor do sinal&gt;"</code>, onde o vencedor do sinal é quem ganhou mais pontos nele (sinais escritos como no enunciado: <code>"dados dinamicos"</code>, <code>"conteudo estatico"</code>, <code>"app interno"</code>, <code>"tempo real"</code>).</li>
+<li>Escolha é a maior pontuação; empate resolve na ordem next, spa, estatico. Sem sinais: escolha <code>"next"</code>, pontuações zeradas, motivos vazios.</li>
+</ul>`,
+  starter: String.raw`function recomendarStack(cenario) {
+  // -> { escolha, pontuacoes: { next, spa, estatico }, motivos }
+}`,
+  exporta: ["recomendarStack"],
+  dicas: [
+    "Tabela de sinais: nome, rótulo e pontos por stack.",
+    "Vencedor do sinal é o maior ponto daquela linha.",
+    "Empate final: compare na ordem next, spa, estatico com > estrito."
+  ],
+  solucao: String.raw`function recomendarStack(cenario) {
+  cenario = cenario || {};
+  const SINAIS = [
+    { chave: "seo", rotulo: "seo", pontos: { next: 3, estatico: 2 } },
+    { chave: "dadosDinamicos", rotulo: "dados dinamicos",
+      pontos: { next: 2, spa: 1 } },
+    { chave: "conteudoEstatico", rotulo: "conteudo estatico",
+      pontos: { estatico: 3 } },
+    { chave: "appInterno", rotulo: "app interno",
+      pontos: { spa: 3, next: -1 } },
+    { chave: "tempoReal", rotulo: "tempo real", pontos: { spa: 2 } },
+    { chave: "offline", rotulo: "offline",
+      pontos: { spa: 2, estatico: 1 } }
+  ];
+  const pontuacoes = { next: 0, spa: 0, estatico: 0 };
+  const motivos = [];
+  SINAIS.forEach(function (sinal) {
+    if (!cenario[sinal.chave]) return;
+    let vencedor = null;
+    Object.keys(sinal.pontos).forEach(function (stack) {
+      pontuacoes[stack] += sinal.pontos[stack];
+      if (!vencedor ||
+          sinal.pontos[stack] > sinal.pontos[vencedor]) {
+        vencedor = stack;
+      }
+    });
+    motivos.push(sinal.rotulo + " favorece " + vencedor);
+  });
+  let escolha = "next";
+  ["spa", "estatico"].forEach(function (stack) {
+    if (pontuacoes[stack] > pontuacoes[escolha]) escolha = stack;
+  });
+  return { escolha: escolha, pontuacoes: pontuacoes, motivos: motivos };
+}`,
+  testes: [
+    { nome: "SEO + dinâmico é o centro do Next", fn: function (api, t) {
+      t.eqProfundo(api.recomendarStack({ seo: true, dadosDinamicos: true }),
+        { escolha: "next",
+          pontuacoes: { next: 5, spa: 1, estatico: 2 },
+          motivos: ["seo favorece next",
+            "dados dinamicos favorece next"] });
+    }},
+    { nome: "interno, tempo real e offline puxam para SPA", fn: function (api, t) {
+      const r = api.recomendarStack({ appInterno: true,
+        tempoReal: true, offline: true });
+      t.eq(r.escolha, "spa");
+      t.eqProfundo(r.pontuacoes, { next: -1, spa: 7, estatico: 1 });
+      t.eqProfundo(r.motivos, ["app interno favorece spa",
+        "tempo real favorece spa", "offline favorece spa"]);
+    }},
+    { nome: "estático puro e cenário vazio", fn: function (api, t) {
+      t.eq(api.recomendarStack({ conteudoEstatico: true }).escolha,
+        "estatico");
+      t.eqProfundo(api.recomendarStack({}),
+        { escolha: "next",
+          pontuacoes: { next: 0, spa: 0, estatico: 0 }, motivos: [] });
+    }}
+  ]
+},
+{
+  id: "esp13", capitulo: 13, numero: 9, xp: 70, dificuldade: "Especialista", secao: "Capítulo inteiro",
+  titulo: "Desafio especialista: SaaS multi-tenant de ponta a ponta",
+  desc: "criarSaaS({ segredo, agora }): tenants isolados, sessão assinada, plano com limite, cache e auditoria.",
+  enunciado: `
+<p>Monte o produto da fase inteira, simulado e rotulado:</p>
+<pre><code>const saas = criarSaaS({ segredo: "s3gr3do", agora: () =&gt; relogio });
+saas.cadastrarTenant({ id: "acme", plano: "free" });
+saas.cadastrarUsuario({ tenantId: "acme", email: "ana@acme.com", senha: "x" });
+const sessao = saas.entrar("ana@acme.com", "x");
+// { ok: true, token: "..." }
+await saas.criarProjeto(sessao.token, { nome: "Site" });
+// { ok: true, dados: { id: 1, nome: "Site" }, revalidados: ["projetos:acme"] }</code></pre>
+<ul>
+<li>Cadastro: tenant duplicado ou plano fora de <code>free|pro</code> lança <code>Error</code>; usuário em tenant inexistente ou e-mail duplicado lança <code>Error</code>. Senha nunca é guardada em claro no retorno de nada.</li>
+<li><code>entrar(email, senha)</code>: credencial errada devolve <code>{ ok: false, erro: "credenciais invalidas" }</code> (sem dizer qual parte); certa devolve token assinado (exercício 1) com <code>sub</code> = e-mail, <code>tenantId</code> e TTL de 3600s.</li>
+<li><code>criarProjeto(token, { nome })</code> e <code>listarProjetos(token)</code> são assíncronos. Token inválido/expirado: <code>{ ok: false, erro: "sessao invalida" }</code>. Nome vazio: <code>{ ok: false, erros: { nome: "obrigatorio" } }</code>.</li>
+<li><strong>Isolamento:</strong> projetos são do tenant do token — listar nunca mostra projeto de outro tenant, e ids são globais crescentes a partir de 1.</li>
+<li><strong>Plano:</strong> <code>free</code> permite até 3 projetos; o quarto devolve <code>{ ok: false, erro: "limite do plano free" }</code>. <code>upgrade(tenantId)</code> muda para <code>pro</code> (sem limite) e devolve <code>true</code>; tenant inexistente devolve <code>false</code>.</li>
+<li><strong>Cache e auditoria:</strong> <code>listarProjetos</code> devolve <code>{ ok: true, projetos, origem }</code> com cache por tenant (segunda leitura: <code>"cache"</code>); criar projeto revalida a tag do tenant (próxima lista: <code>"rede"</code>) sem tocar o cache de outro tenant. <code>auditoria()</code> devolve as linhas de log (strings JSON) de login e criação, <strong>sem senha nem token</strong> em nenhuma.</li>
+</ul>`,
+  starter: String.raw`function criarSaaS(opcoes) {
+  // opcoes: { segredo, agora?: () -> ms }
+  // -> { cadastrarTenant, cadastrarUsuario, entrar,
+  //      criarProjeto, listarProjetos, upgrade, auditoria }
+}`,
+  exporta: ["criarSaaS"],
+  dicas: [
+    "Reaproveite token assinado (ex. 1), cache por tag (cap. 12) e logger com redação (ex. 5).",
+    "O tenant vem do token verificado, nunca de parâmetro do cliente.",
+    "Cache por tenant: chave e tag incluem o tenantId.",
+    "Auditoria registra ids e ações — credencial jamais."
+  ],
+  solucao: String.raw`function criarSaaS(opcoes) {
+  const segredo = opcoes.segredo;
+  const agora = opcoes.agora || function () { return Date.now(); };
+  const tenants = new Map();
+  const usuarios = new Map();
+  const projetos = [];
+  const cachePorTenant = new Map();
+  const linhasAuditoria = [];
+  let proximoProjeto = 1;
+  function base64url(texto) {
+    return btoa(unescape(encodeURIComponent(texto)))
+      .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function deBase64url(texto) {
+    let b64 = texto.replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    return decodeURIComponent(escape(atob(b64)));
+  }
+  function assinarParte(conteudo) {
+    let hash = 5381;
+    const texto = conteudo + "." + segredo;
+    for (let rodada = 0; rodada < 4; rodada++) {
+      for (let i = 0; i < texto.length; i++) {
+        hash = ((hash * 33) ^ texto.charCodeAt(i)) >>> 0;
+      }
+      hash = (hash ^ (hash >>> 13)) >>> 0;
+    }
+    return hash.toString(16);
+  }
+  function assinar(payload, ttl) {
+    const iat = Math.floor(agora() / 1000);
+    const corpo = Object.assign({}, payload,
+      { iat: iat, exp: iat + ttl });
+    const conteudo = base64url(JSON.stringify(
+      { alg: "SIMULADO", typ: "JWT" })) + "." +
+      base64url(JSON.stringify(corpo));
+    return conteudo + "." + assinarParte(conteudo);
+  }
+  function verificar(token) {
+    try {
+      const partes = String(token).split(".");
+      if (partes.length !== 3) return null;
+      if (assinarParte(partes[0] + "." + partes[1]) !== partes[2]) {
+        return null;
+      }
+      const payload = JSON.parse(deBase64url(partes[1]));
+      if (Math.floor(agora() / 1000) >= payload.exp) return null;
+      return payload;
+    } catch (e) { return null; }
+  }
+  function auditar(evento, campos) {
+    linhasAuditoria.push(JSON.stringify(Object.assign(
+      { evento: evento, tempo: new Date(agora()).toISOString() },
+      campos)));
+  }
+  return {
+    cadastrarTenant: function (tenant) {
+      if (tenants.has(tenant.id)) {
+        throw new Error("tenant duplicado");
+      }
+      if (tenant.plano !== "free" && tenant.plano !== "pro") {
+        throw new Error("plano invalido");
+      }
+      tenants.set(tenant.id, { id: tenant.id, plano: tenant.plano });
+    },
+    cadastrarUsuario: function (usuario) {
+      if (!tenants.has(usuario.tenantId)) {
+        throw new Error("tenant inexistente");
+      }
+      if (usuarios.has(usuario.email)) {
+        throw new Error("email duplicado");
+      }
+      usuarios.set(usuario.email, { tenantId: usuario.tenantId,
+        email: usuario.email, senha: usuario.senha });
+    },
+    entrar: function (email, senha) {
+      const usuario = usuarios.get(email);
+      if (!usuario || usuario.senha !== senha) {
+        return { ok: false, erro: "credenciais invalidas" };
+      }
+      auditar("login", { usuarioId: email,
+        tenantId: usuario.tenantId });
+      return { ok: true, token: assinar(
+        { sub: email, tenantId: usuario.tenantId }, 3600) };
+    },
+    criarProjeto: async function (token, dados) {
+      const sessao = verificar(token);
+      if (!sessao) return { ok: false, erro: "sessao invalida" };
+      if (!dados || typeof dados.nome !== "string" ||
+          dados.nome.trim() === "") {
+        return { ok: false, erros: { nome: "obrigatorio" } };
+      }
+      const tenant = tenants.get(sessao.tenantId);
+      const doTenant = projetos.filter(function (p) {
+        return p.tenantId === sessao.tenantId;
+      });
+      if (tenant.plano === "free" && doTenant.length >= 3) {
+        return { ok: false, erro: "limite do plano free" };
+      }
+      const projeto = { id: proximoProjeto++, nome: dados.nome,
+        tenantId: sessao.tenantId };
+      projetos.push(projeto);
+      cachePorTenant.delete(sessao.tenantId);
+      auditar("projeto.criado", { projetoId: projeto.id,
+        tenantId: sessao.tenantId });
+      return { ok: true,
+        dados: { id: projeto.id, nome: projeto.nome },
+        revalidados: ["projetos:" + sessao.tenantId] };
+    },
+    listarProjetos: async function (token) {
+      const sessao = verificar(token);
+      if (!sessao) return { ok: false, erro: "sessao invalida" };
+      const emCache = cachePorTenant.get(sessao.tenantId);
+      if (emCache) {
+        return { ok: true, projetos: emCache.map(function (p) {
+          return { id: p.id, nome: p.nome }; }), origem: "cache" };
+      }
+      const lista = projetos
+        .filter(function (p) { return p.tenantId === sessao.tenantId; })
+        .map(function (p) { return { id: p.id, nome: p.nome }; });
+      cachePorTenant.set(sessao.tenantId, lista);
+      return { ok: true, projetos: lista.map(function (p) {
+        return { id: p.id, nome: p.nome }; }), origem: "rede" };
+    },
+    upgrade: function (tenantId) {
+      const tenant = tenants.get(tenantId);
+      if (!tenant) return false;
+      tenant.plano = "pro";
+      return true;
+    },
+    auditoria: function () { return linhasAuditoria.slice(); }
+  };
+}`,
+  testes: [
+    { nome: "cadastro, login e sessão inválida", fn: async function (api, t) {
+      const saas = api.criarSaaS({ segredo: "s",
+        agora: function () { return 0; } });
+      saas.cadastrarTenant({ id: "acme", plano: "free" });
+      t.lanca(function () {
+        saas.cadastrarTenant({ id: "acme", plano: "pro" });
+      }, Error);
+      t.lanca(function () {
+        saas.cadastrarUsuario({ tenantId: "nada",
+          email: "a@b.com", senha: "x" });
+      }, Error);
+      saas.cadastrarUsuario({ tenantId: "acme",
+        email: "ana@acme.com", senha: "segredo-da-ana" });
+      t.eqProfundo(saas.entrar("ana@acme.com", "errada"),
+        { ok: false, erro: "credenciais invalidas" });
+      t.eqProfundo(saas.entrar("ninguem@acme.com", "segredo-da-ana"),
+        { ok: false, erro: "credenciais invalidas" });
+      const sessao = saas.entrar("ana@acme.com", "segredo-da-ana");
+      t.eq(sessao.ok, true);
+      t.eqProfundo(await saas.listarProjetos("token-lixo"),
+        { ok: false, erro: "sessao invalida" });
+    }},
+    { nome: "isolamento entre tenants e cache por tenant",
+      fn: async function (api, t) {
+      const saas = api.criarSaaS({ segredo: "s",
+        agora: function () { return 0; } });
+      saas.cadastrarTenant({ id: "acme", plano: "pro" });
+      saas.cadastrarTenant({ id: "globex", plano: "pro" });
+      saas.cadastrarUsuario({ tenantId: "acme",
+        email: "ana@acme.com", senha: "x" });
+      saas.cadastrarUsuario({ tenantId: "globex",
+        email: "gil@globex.com", senha: "y" });
+      const ana = saas.entrar("ana@acme.com", "x").token;
+      const gil = saas.entrar("gil@globex.com", "y").token;
+      await saas.criarProjeto(ana, { nome: "Site da Acme" });
+      const listaGil = await saas.listarProjetos(gil);
+      t.eqProfundo(listaGil.projetos, [],
+        "Gil não vê projeto da Acme");
+      t.eq((await saas.listarProjetos(gil)).origem, "cache");
+      await saas.criarProjeto(ana, { nome: "App da Acme" });
+      t.eq((await saas.listarProjetos(gil)).origem, "cache",
+        "criar na Acme não invalida o cache da Globex");
+      const listaAna = await saas.listarProjetos(ana);
+      t.eq(listaAna.origem, "rede");
+      t.eq(listaAna.projetos.length, 2);
+      t.eq((await saas.listarProjetos(ana)).origem, "cache");
+    }},
+    { nome: "limite do plano free e upgrade", fn: async function (api, t) {
+      const saas = api.criarSaaS({ segredo: "s",
+        agora: function () { return 0; } });
+      saas.cadastrarTenant({ id: "acme", plano: "free" });
+      saas.cadastrarUsuario({ tenantId: "acme",
+        email: "ana@acme.com", senha: "x" });
+      const token = saas.entrar("ana@acme.com", "x").token;
+      t.eqProfundo(await saas.criarProjeto(token, { nome: "  " }),
+        { ok: false, erros: { nome: "obrigatorio" } });
+      for (let i = 1; i <= 3; i++) {
+        const r = await saas.criarProjeto(token, { nome: "P" + i });
+        t.eq(r.ok, true);
+        t.eq(r.dados.id, i);
+        t.eqProfundo(r.revalidados, ["projetos:acme"]);
+      }
+      t.eqProfundo(await saas.criarProjeto(token, { nome: "P4" }),
+        { ok: false, erro: "limite do plano free" });
+      t.eq(saas.upgrade("nada"), false);
+      t.eq(saas.upgrade("acme"), true);
+      t.eq((await saas.criarProjeto(token, { nome: "P4" })).ok, true);
+    }},
+    { nome: "auditoria sem senha nem token; sessão expira",
+      fn: async function (api, t) {
+      let relogio = 0;
+      const saas = api.criarSaaS({ segredo: "s",
+        agora: function () { return relogio; } });
+      saas.cadastrarTenant({ id: "acme", plano: "pro" });
+      saas.cadastrarUsuario({ tenantId: "acme",
+        email: "ana@acme.com", senha: "senha-super-secreta" });
+      const token = saas.entrar("ana@acme.com",
+        "senha-super-secreta").token;
+      await saas.criarProjeto(token, { nome: "Site" });
+      const linhas = saas.auditoria();
+      t.eq(linhas.length, 2);
+      const tudo = linhas.join("\n");
+      t.ok(tudo.indexOf("senha-super-secreta") === -1,
+        "senha fora da auditoria");
+      t.ok(tudo.indexOf(token) === -1, "token fora da auditoria");
+      relogio = 3600 * 1000;
+      t.eqProfundo(await saas.listarProjetos(token),
+        { ok: false, erro: "sessao invalida" }, "TTL de 1h expirou");
+    }}
+  ]
+}
+);
+
+/* Capítulos 1-13 abertos (Fases I-VI); 14 entra no próximo lote, neste plano. */
 SECOES.forEach(function (sec) { if (!sec.capitulo) sec.capitulo = 1; });
 EXERCICIOS.forEach(function (ex) { if (!ex.capitulo) ex.capitulo = 1; });
 var CAPITULOS = [
@@ -21298,10 +24322,10 @@ var CAPITULOS = [
     desc: "Feature folders × camadas, fronteiras verificáveis e ciclos, monorepo com cache por hash, Testing Library e queries acessíveis, MSW, Playwright e auto-wait, testes visuais e de acessibilidade, CI com orçamentos e refatoração segura. Especialista: suíte completa de uma feature com isolamento e retry." },
   { numero: 11, aberto: true, titulo: "Segurança, i18n e observabilidade",
     desc: "XSS onde o React não protege, sanitização e Trusted Types, CSP e headers, tokens × cookies e CSRF, supply chain, Intl e plural CLDR, RTL e CSS lógico, feature flags, error tracking sem PII e RUM no p75. Especialista: endurecer um app com CSP, flags e telemetria." },
-  { numero: 12, titulo: "Next.js: App Router e RSC",
-    desc: "Server × client components, fronteiras de serialização, server actions, cache e revalidação, SEO e middleware. Especialista: loja com RSC, actions e cache por tags." },
-  { numero: 13, titulo: "Next.js em produção",
-    desc: "Auth e sessões, banco no servidor, streaming e PPR, observabilidade, deploy e rollback. Especialista: SaaS multi-tenant de ponta a ponta." },
+  { numero: 12, aberto: true, titulo: "Next.js: App Router e RSC",
+    desc: "Server × client components e a fronteira de serialização, rotas/layouts/loading/error e rotas paralelas/interceptadas, dados sem waterfall, server actions com idempotência, as quatro camadas de cache e tags/ISR, metadata/SEO, imagens/fontes sem CLS, middleware e edge. Especialista: loja com RSC, actions e cache por tags." },
+  { numero: 13, aberto: true, titulo: "Next.js em produção",
+    desc: "Auth e sessões com cookies/JWT e DAL, banco e transações no servidor, streaming/Suspense/PPR, route handlers como API, observabilidade sem PII, deploy/rollback expand-contract, monorepo e env validado, custos e quando Next é a escolha errada. Especialista: SaaS multi-tenant de ponta a ponta." },
   { numero: 14, titulo: "React Native mestre + projeto final",
     desc: "Nova arquitetura (Fabric, TurboModules, JSI), Reanimated, offline-first e sincronização, OTA e lojas — e o projeto final: produto web (Next) + mobile (RN) compartilhando domínio e design system, com ADRs e certificado de mestre." }
 ];
@@ -21638,7 +24662,7 @@ function caixaProgresso() {
   var lidas = SECOES.filter(function (s) { return progresso.lidas[s.id]; }).length;
   var pct = Math.round((xpAtual() / XP_TOTAL) * 100);
   return '<div class="progresso-caixa"><div class="linha">' +
-    "<span><b>Capítulos 1–11</b> · " + lidas + " de " + SECOES.length + " seções lidas · " +
+    "<span><b>Capítulos 1–13</b> · " + lidas + " de " + SECOES.length + " seções lidas · " +
     feitos + " de " + EXERCICIOS.length + " desafios concluídos</span>" +
     "<span><b>" + xpAtual() + " XP</b> de " + XP_TOTAL + " (" + pct + "%)</span></div>" +
     '<div class="barra" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100">' +
@@ -21660,14 +24684,14 @@ function telaCurso() {
   var html =
     '<div class="wrap">' +
       '<div class="hero"><div>' +
-        '<span class="selo">Fases I–V abertas · Capítulos 1–11 de 14</span>' +
-        "<h1>React <span class=\"azul\">por dentro</span>: modelo mental, interface, performance, arquitetura e segurança</h1>" +
+        '<span class="selo">Fases I–VI abertas · Capítulos 1–13 de 14</span>' +
+        "<h1>React <span class=\"azul\">por dentro</span>: modelo mental, interface, performance, arquitetura, segurança e Next.js</h1>" +
         '<p class="lead">Um curso para formar um mestre: prever o comportamento do React ' +
         "antes de rodar, projetar APIs que o compilador defende e diagnosticar os bugs " +
         "reais — re-render, closure obsoleta, corrida de efeito, waterfall e tearing. HTML e " +
         "CSS vivem dentro do componente, a arquitetura se prova com testes e o app se " +
-        "endurece com CSP, i18n e telemetria — e a trilha segue por Next.js e " +
-        "React Native " +
+        "endurece com CSP, i18n e telemetria e roda em produção com Next.js — " +
+        "e a trilha segue por React Native " +
         "até o projeto final.</p>" +
         '<div class="chips">' +
           '<span class="chip"><b>' + abertos.length + '</b> capítulos abertos</span>' +
@@ -21683,7 +24707,7 @@ function telaCurso() {
           (proximo
             ? '<button type="button" class="btn sec" id="btnProximo">Exercício: cap. ' +
               proximo.capitulo + " · " + esc(proximo.titulo) + "</button>"
-            : '<span class="chip"><b>Fases I–V concluídas.</b> Modelo mental, interface, performance, arquitetura, testes e segurança dominados.</span>') +
+            : '<span class="chip"><b>Fases I–VI concluídas.</b> Modelo mental, interface, performance, arquitetura, segurança e Next.js dominados.</span>') +
         "</div>" +
         '<nav class="cap-nav" aria-label="Capítulos abertos">' +
           abertos.map(function (c) {
@@ -21730,10 +24754,12 @@ function telaCurso() {
       "transitions e o scheduler são simulados e rotulados com o mesmo modelo de custo e "
       "de prioridades do React real. Nos capítulos 10–11, fronteiras, MSW, Playwright, " +
       "sanitização, CSP, i18n e RUM são simulados e rotulados com os mesmos contratos " +
-      "das ferramentas reais (Intl e CSS lógico dos exemplos são os do navegador).</span></div>" +
+      "das ferramentas reais (Intl e CSS lógico dos exemplos são os do navegador). Nos capítulos 12–13, " +
+      "o runtime Next é simulado e rotulado: fronteira RSC, rotas, cache por tags, actions, sessões, " +
+      "transações e o SaaS multi-tenant rodam com os mesmos contratos do Next real.</span></div>" +
 
       '<section class="bloco"><h2>A trilha até mestre: 14 capítulos em 7 fases</h2>' +
-      '<p class="sub">Os capítulos 1 a 11 (Fase I — modelo mental; Fase II — estado e dados; Fase III — interface; Fase IV — performance e concorrência; Fase V — arquitetura e qualidade) estão abertos. Os próximos ' +
+      '<p class="sub">Os capítulos 1 a 13 (Fase I — modelo mental; Fase II — estado e dados; Fase III — interface; Fase IV — performance e concorrência; Fase V — arquitetura e qualidade; Fase VI — Next.js) estão abertos. O próximo ' +
       "entram em lotes, sempre neste nível: teoria que basta para os exercícios, HTML e CSS " +
       "integrados e um especialista por capítulo.</p>" +
       '<div id="roteiroFases"></div></section>' +
@@ -22060,7 +25086,7 @@ function telaExercicio(ex) {
         '<div class="vitoria"><b>Exercício dominado.</b> ' +
         (jaTinha ? "Você já tinha os " + ex.xp + " XP — e confirmou que continua sabendo."
                  : "+" + ex.xp + " XP. Total: " + xpAtual() + " de " + XP_TOTAL + " XP.") +
-        (seguinte ? " Próximo: " + esc(seguinte.titulo) + "." : " Era o último desafio aberto — Fases I–V completas, rumo a mestre.")
+        (seguinte ? " Próximo: " + esc(seguinte.titulo) + "." : " Era o último desafio aberto — Fases I–VI completas, rumo a mestre.")
         + "</div>"
       ));
     }
@@ -22079,7 +25105,7 @@ function telaContinuar() {
       "<h2>Continuar de onde parou</h2>" +
       '<p class="sub">Seu progresso fica salvo neste navegador. ' +
       (feitos === EXERCICIOS.length
-        ? "Fases I–V completas — os próximos capítulos entram em lotes, seguindo a trilha."
+        ? "Fases I–VI completas — o capítulo 14 (React Native + projeto final) entra no próximo lote."
         : "Retome pelo próximo passo abaixo, sem perder código nem XP.") + "</p>" +
       caixaProgresso() +
       '<div class="lista" id="proximosPassos" style="margin-top:18px"></div>' +
@@ -22092,8 +25118,8 @@ function telaContinuar() {
   if (proximo) passos.appendChild(itemExercicio(proximo));
   if (!secao && !proximo) {
     passos.appendChild(el(
-      '<div class="vitoria"><b>Fases I–V concluídas com ' + xpAtual() + " XP.</b> " +
-      "Revise qualquer exercício pela aba Curso — a Fase VI (Next.js) entra no próximo lote.</div>"
+      '<div class="vitoria"><b>Fases I–VI concluídas com ' + xpAtual() + " XP.</b> " +
+      "Revise qualquer exercício pela aba Curso — a Fase VII (React Native + projeto final) entra no próximo lote.</div>"
     ));
   }
   var pendentes = $("#pendentes");
@@ -22173,7 +25199,7 @@ function telaFerramentas() {
   buscar("");
 
   $("#exportar").addEventListener("click", function () {
-    var linhas = ["# Curso de React — minhas soluções (capítulos 1–11)", "",
+    var linhas = ["# Curso de React — minhas soluções (capítulos 1–13)", "",
       "Progresso: " + xpAtual() + " de " + XP_TOTAL + " XP · " +
       feitos + " de " + EXERCICIOS.length + " desafios concluídos", ""];
     EXERCICIOS.forEach(function (e) {
@@ -22207,7 +25233,7 @@ function telaFerramentas() {
     salvarProgresso();
     telaFerramentas();
     $("#avisoFerramentas").innerHTML =
-      '<div class="vitoria">Progresso reiniciado. Capítulos 1–11 do zero — boa revisão.</div>';
+      '<div class="vitoria">Progresso reiniciado. Capítulos 1–13 do zero — boa revisão.</div>';
   });
 }
 

@@ -485,13 +485,219 @@ footer.rodape{border-top-color:var(--borda)}
 @media(prefers-reduced-motion:reduce){
   .btn:hover,button.item:hover{transform:none}
 }
+
+/* ---------- botões premium (barra fixa + ações principais) ----------
+   Mesmo sistema em todo o curso: primário azul React em gradiente com
+   brilho interno e sombra suave, secundário/fantasma de vidro escuro,
+   pílulas de navegação com ícone em círculo. Só acabamento visual —
+   navegação, IDs e comportamento intactos. */
+:root{
+  --btn-grad:linear-gradient(180deg,#a5ecff 0%,#61dafb 48%,#3ec6ee 100%);
+  --btn-grad-hover:linear-gradient(180deg,#c2f2ff 0%,#7fe2fc 48%,#4fd0f2 100%);
+  --btn-ink:#03222e;
+  --btn-sombra:0 14px 34px -14px rgba(97,218,251,.6),
+    inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(3,34,46,.2);
+  --btn-sombra-hover:0 18px 40px -14px rgba(97,218,251,.7),
+    inset 0 1px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(3,34,46,.2);
+  --vidro:linear-gradient(180deg,rgba(28,39,64,.72),rgba(15,21,37,.72));
+  --vidro-borda:rgba(140,170,215,.3);
+}
+
+/* barra fixa translúcida */
+header.topo{
+  background:rgba(7,10,17,.74);
+  -webkit-backdrop-filter:blur(16px) saturate(1.45);
+  backdrop-filter:blur(16px) saturate(1.45);
+  border-bottom:1px solid rgba(97,218,251,.14);
+  box-shadow:0 16px 36px -28px rgba(0,0,0,.9);
+}
+.marca{min-width:0}
+.marca span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* par Voltar / Exercícios: mesma altura, mesmo raio, ícone em círculo */
+.voltar-topo,.exercicios-topo{
+  min-height:46px;border-radius:999px;gap:9px;font-size:14.5px;
+  letter-spacing:.01em;line-height:1;white-space:nowrap;
+  transition:transform .18s ease,background-color .18s ease,
+    border-color .18s ease,box-shadow .18s ease,color .18s ease;
+}
+.voltar-topo{
+  background:var(--vidro);border:1px solid var(--vidro-borda);color:var(--texto);
+  padding:6px 18px 6px 6px;font-weight:700;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 24px -18px rgba(0,0,0,.9);
+}
+.exercicios-topo{
+  background:var(--btn-grad);border:1px solid rgba(165,236,255,.7);color:var(--btn-ink);
+  padding:6px 6px 6px 18px;font-weight:800;box-shadow:var(--btn-sombra);
+}
+.btn-icone{
+  flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;
+  font-size:15px;font-weight:800;line-height:1;
+  transition:transform .18s ease,background-color .18s ease,color .18s ease;
+}
+.voltar-topo .btn-icone{
+  background:rgba(97,218,251,.13);border:1px solid rgba(97,218,251,.38);color:var(--azul);
+}
+.exercicios-topo .btn-icone{
+  background:rgba(3,34,46,.16);border:1px solid rgba(3,34,46,.28);color:var(--btn-ink);
+}
+@media(hover:hover){
+  .voltar-topo:hover{
+    border-color:rgba(97,218,251,.65);color:#d9f6ff;
+    background:linear-gradient(180deg,rgba(30,48,76,.8),rgba(16,26,46,.8));
+    transform:translateY(-1px);
+  }
+  .voltar-topo:hover .btn-icone{background:var(--azul);color:var(--btn-ink);transform:translateX(-2px)}
+  .exercicios-topo:hover{background:var(--btn-grad-hover);transform:translateY(-1px);box-shadow:var(--btn-sombra-hover)}
+  .exercicios-topo:hover .btn-icone{transform:translateX(2px)}
+}
+.voltar-topo:active,.exercicios-topo:active{transform:translateY(0) scale(.97)}
+.voltar-topo:focus-visible,.exercicios-topo:focus-visible{
+  outline:none;box-shadow:0 0 0 3px #07090f,0 0 0 5.5px var(--azul);
+}
+
+/* botão voltar dentro da tela (teoria/exercício): mesmo fantasma */
+.voltar{
+  min-height:46px;border-radius:999px;padding:10px 19px;
+  background:var(--vidro);border:1px solid var(--vidro-borda);color:var(--texto);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+  transition:transform .18s ease,border-color .18s ease,color .18s ease,background-color .18s ease;
+}
+@media(hover:hover){
+  .voltar:hover{border-color:rgba(97,218,251,.65);color:#d9f6ff;transform:translateY(-1px)}
+}
+.voltar:active{transform:scale(.97)}
+.voltar:focus-visible{outline:none;box-shadow:0 0 0 3px #07090f,0 0 0 5.5px var(--azul)}
+
+/* ações principais: Testar, Ir para os exercícios, Continuar… */
+.btn{
+  border-radius:999px;min-height:50px;padding:12px 24px;line-height:1.3;
+  background:var(--btn-grad);border:1px solid rgba(165,236,255,.7);color:var(--btn-ink);
+  font-weight:800;letter-spacing:.01em;box-shadow:var(--btn-sombra);
+  transition:transform .18s ease,background-color .18s ease,
+    border-color .18s ease,box-shadow .18s ease,color .18s ease,filter .18s ease;
+}
+.btn.sec{
+  background:var(--vidro);border:1px solid var(--vidro-borda);color:var(--texto);
+  font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 24px -18px rgba(0,0,0,.9);
+}
+.btn.pequeno{min-height:44px;padding:9px 18px;border-radius:999px}
+.btn-exercicios{min-height:58px;font-size:16.5px;border-radius:999px}
+.hero-acoes .btn{min-height:54px;padding:13px 26px;font-size:15.5px}
+@media(hover:hover){
+  .btn:not(:disabled):hover{background:var(--btn-grad-hover);transform:translateY(-1px);box-shadow:var(--btn-sombra-hover)}
+  .btn.sec:not(:disabled):hover{
+    background:linear-gradient(180deg,rgba(30,48,76,.85),rgba(16,26,46,.85));
+    border-color:rgba(97,218,251,.6);color:#d9f6ff;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 14px 28px -18px rgba(0,0,0,.9);
+  }
+}
+.btn:not(:disabled):active{transform:translateY(0) scale(.98);box-shadow:var(--btn-sombra)}
+.btn.sec:not(:disabled):active{box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.btn:focus-visible{outline:none;box-shadow:0 0 0 3px #07090f,0 0 0 5.5px var(--azul)}
+.btn:disabled{opacity:.45;filter:saturate(.35);box-shadow:none;transform:none;cursor:not-allowed}
+
+/* abas do topo e alternador Exercício | Teoria: pílulas do mesmo sistema */
+nav.abas button{
+  border-radius:999px;min-height:46px;background:var(--vidro);
+  border:1px solid rgba(140,170,215,.22);font-weight:700;
+  transition:transform .18s ease,background-color .18s ease,
+    border-color .18s ease,color .18s ease,box-shadow .18s ease;
+}
+nav.abas button.ativa{
+  background:var(--btn-grad);border-color:rgba(165,236,255,.7);color:var(--btn-ink);
+  font-weight:800;box-shadow:var(--btn-sombra);
+}
+@media(hover:hover){
+  nav.abas button:not(.ativa):hover{border-color:rgba(97,218,251,.55);color:#d9f6ff;transform:translateY(-1px)}
+}
+nav.abas button:active{transform:scale(.97)}
+nav.abas button:focus-visible{outline:none;box-shadow:0 0 0 3px #07090f,0 0 0 5.5px var(--azul)}
+.alternador{
+  border-radius:999px;padding:5px;border-color:rgba(140,170,215,.28);
+  background:rgba(10,14,23,.82);
+  -webkit-backdrop-filter:blur(14px) saturate(1.4);
+  backdrop-filter:blur(14px) saturate(1.4);
+  box-shadow:0 18px 36px -24px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.05);
+}
+.alternador button{
+  border-radius:999px;min-height:46px;font-weight:700;
+  transition:background-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+.alternador button.ativa{
+  background:var(--btn-grad);color:var(--btn-ink);font-weight:800;box-shadow:var(--btn-sombra);
+}
+@media(hover:hover){
+  .alternador button:not(.ativa):hover{color:#d9f6ff;background:rgba(97,218,251,.08)}
+}
+.alternador button:active{transform:scale(.98)}
+.alternador button:focus-visible{outline:none;box-shadow:0 0 0 3px #07090f,0 0 0 5.5px var(--azul)}
+
+/* chips de navegação: índice da teoria e capítulos */
+.indice-teoria button,.cap-nav a{
+  background:var(--vidro);border:1px solid rgba(140,170,215,.26);color:var(--muted);
+  border-radius:999px;font-weight:600;
+  transition:transform .18s ease,border-color .18s ease,color .18s ease,background-color .18s ease;
+}
+@media(hover:hover){
+  .indice-teoria button:hover,.cap-nav a:hover{
+    border-color:rgba(97,218,251,.6);color:#d9f6ff;transform:translateY(-1px);
+    background:linear-gradient(180deg,rgba(30,48,76,.85),rgba(16,26,46,.85));
+  }
+}
+.indice-teoria button:active,.cap-nav a:active{transform:scale(.97)}
+.indice-teoria button:focus-visible,.cap-nav a:focus-visible{
+  outline:none;box-shadow:0 0 0 3px #07090f,0 0 0 5.5px var(--azul);
+}
+
+/* opções do diagnóstico e botões da prévia, no mesmo acabamento */
+.diag-opcao{
+  border-radius:16px;
+  transition:transform .18s ease,border-color .18s ease,color .18s ease,background-color .18s ease,box-shadow .18s ease;
+}
+@media(hover:hover){
+  .diag-opcao:hover{border-color:rgba(97,218,251,.5);transform:translateY(-1px);box-shadow:0 14px 28px -20px rgba(0,0,0,.9)}
+}
+.diag-opcao:active{transform:scale(.99)}
+.diag-opcao:focus-visible{outline:none;box-shadow:0 0 0 3px #07090f,0 0 0 5.5px var(--azul)}
+.previa .palco button{
+  background:var(--btn-grad);border:1px solid rgba(165,236,255,.7);color:var(--btn-ink);
+  border-radius:999px;min-height:44px;padding:9px 19px;font-weight:800;box-shadow:var(--btn-sombra);
+  transition:transform .18s ease,background-color .18s ease,box-shadow .18s ease;
+}
+.previa .palco button.sec2{
+  background:var(--vidro);border:1px solid var(--vidro-borda);color:#d9f6ff;box-shadow:none;
+}
+@media(hover:hover){.previa .palco button:not(:disabled):hover{transform:translateY(-1px)}}
+.previa .palco button:not(:disabled):active{transform:scale(.97)}
+.previa .palco button:disabled{opacity:.45;filter:saturate(.35);box-shadow:none;cursor:not-allowed}
+
+/* mobile: barra enxuta, marca truncando, nada estoura a largura */
+@media(max-width:600px){
+  .topo-in{gap:8px;padding:10px 12px}
+  .voltar-topo,.exercicios-topo{min-height:44px;font-size:14px;gap:7px}
+  .voltar-topo{padding:5px 15px 5px 5px}
+  .exercicios-topo{padding:5px 5px 5px 15px}
+  .btn-icone{width:30px;height:30px;font-size:14px}
+  .marca svg{width:30px;height:30px}
+  .acoes .btn{flex:1 1 auto}
+  .nav-cap .btn{min-width:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .btn,.voltar,.voltar-topo,.exercicios-topo,.btn-icone,
+  nav.abas button,.alternador button,.indice-teoria button,
+  .cap-nav a,.diag-opcao,.previa .palco button{transition:none}
+  .btn:hover,.voltar:hover,.voltar-topo:hover,.exercicios-topo:hover,
+  nav.abas button:hover,.indice-teoria button:hover,.cap-nav a:hover,
+  .diag-opcao:hover,.previa .palco button:hover{transform:none}
+}
 </style>
 </head>
 <body>
 <header class="topo">
   <div class="topo-in">
-    <button type="button" id="voltarTopo" class="voltar-topo" hidden aria-label="Voltar ao curso">← Voltar</button>
-    <button type="button" id="exerciciosTopo" class="exercicios-topo" hidden>Exercícios →</button>
+    <button type="button" id="voltarTopo" class="voltar-topo" hidden aria-label="Voltar ao curso"><span class="btn-icone" aria-hidden="true">←</span><span>Voltar</span></button>
+    <button type="button" id="exerciciosTopo" class="exercicios-topo" hidden><span>Exercícios</span><span class="btn-icone" aria-hidden="true">→</span></button>
     <a class="marca" href="#/" aria-label="Curso de React — página inicial">
       <svg width="34" height="34" viewBox="-50 -50 100 100" aria-hidden="true"><g fill="none" stroke="#61dafb" stroke-width="5"><ellipse rx="46" ry="18"/><ellipse rx="46" ry="18" transform="rotate(60)"/><ellipse rx="46" ry="18" transform="rotate(120)"/></g><circle r="8" fill="#61dafb"/></svg>
       <span>Curso de React<small>RUMO A MESTRE</small></span>

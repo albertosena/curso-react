@@ -773,6 +773,174 @@ nav.abas button:focus-visible{outline:none;box-shadow:0 0 0 3px #07090f,0 0 0 5.
   .secao-item,.exercicio-card{transition:none}
 }
 </style>
+<style>
+/* ---------- interface minimalista (feedback do aluno) ----------
+   Sem cards decorativos, sem brilho/gradiente: linhas, hairlines e
+   hierarquia tipográfica. Desktop largo (~1360px) com grades;
+   exercício em coluna única de ~1100px. Hover/focus visível com
+   borda azul React, elevação leve e seta. Só camada visual. */
+:root{--raio:10px;--largura:1360px}
+body::before{display:none}
+body{background:#07090f}
+.wrap,.topo-in,nav.abas{max-width:var(--largura);padding-left:clamp(16px,3vw,40px);padding-right:clamp(16px,3vw,40px)}
+.coluna{max-width:1100px;padding-left:clamp(16px,3vw,40px);padding-right:clamp(16px,3vw,40px)}
+
+/* topo enxuto */
+header.topo{background:rgba(7,9,15,.96);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid var(--borda);box-shadow:none}
+nav.abas button{background:transparent;border-color:transparent;color:var(--muted);border-radius:8px;box-shadow:none}
+nav.abas button.ativa{background:var(--azul);border-color:var(--azul);color:#04222e;box-shadow:none}
+@media(hover:hover){nav.abas button:not(.ativa):hover{border-color:var(--borda2);color:var(--texto);transform:none}}
+.xp-pill{background:transparent;border-color:var(--borda2)}
+
+/* botões planos */
+.btn{background:var(--azul);border:1px solid var(--azul);color:#04222e;border-radius:9px;box-shadow:none;font-weight:700}
+.btn.sec{background:transparent;border-color:var(--borda2);color:var(--texto);box-shadow:none}
+@media(hover:hover){
+  .btn:not(:disabled):hover{background:#8ce6fc;transform:none;box-shadow:none}
+  .btn.sec:not(:disabled):hover{background:rgba(97,218,251,.07);border-color:var(--azul2);color:var(--azul);transform:none;box-shadow:none}
+}
+.voltar,.voltar-topo{background:transparent;border:1px solid var(--borda2);border-radius:9px;box-shadow:none;padding:8px 14px}
+.voltar-topo .btn-icone,.exercicios-topo .btn-icone{background:none;border:0;width:auto;height:auto}
+.exercicios-topo{background:var(--azul);border:1px solid var(--azul);border-radius:9px;box-shadow:none;padding:8px 14px}
+@media(hover:hover){
+  .voltar:hover,.voltar-topo:hover{border-color:var(--azul);color:var(--azul);background:rgba(97,218,251,.06);transform:none}
+  .voltar-topo:hover .btn-icone{background:none;color:var(--azul);transform:none}
+  .exercicios-topo:hover{background:#8ce6fc;transform:none;box-shadow:none}
+  .exercicios-topo:hover .btn-icone{transform:none}
+}
+
+/* hero compacto, sem painel decorativo */
+.hero{display:block;padding:34px 0 4px}
+.selo{border:0;background:none;padding:0;color:var(--azul);letter-spacing:.08em}
+.hero h1{font-size:clamp(29px,4.2vw,43px);line-height:1.12;max-width:27ch;margin:12px 0 12px}
+.hero p.lead{font-size:16.5px;max-width:78ch;margin-bottom:16px}
+.chips{gap:0;margin-bottom:20px;font-size:14px;color:var(--muted)}
+.chip{border:0;background:none;padding:0;border-radius:0}
+.chip:not(:last-child)::after{content:"·";margin:0 10px;color:var(--fraco)}
+.hero-acoes .btn{min-height:48px;padding:11px 22px;font-size:15px}
+.cap-nav{gap:4px 16px;margin:20px 0 0}
+.cap-nav a{border:0;background:none;padding:6px 0;min-height:36px;border-radius:0;color:var(--muted);font-size:13.5px}
+@media(hover:hover){.cap-nav a:hover{color:var(--azul);background:none;transform:none;text-decoration:underline;text-underline-offset:3px}}
+.progresso-caixa{background:none;border:0;border-top:1px solid var(--borda);border-radius:0;box-shadow:none;padding:14px 0 2px;margin-top:22px}
+.barra{height:6px;background:#1a2438}
+.barra>i{background:var(--azul)}
+
+/* capítulos: sem card, só título + hairlines + grades largas */
+section.bloco{padding:34px 0 4px;border-top:1px solid var(--borda);margin-top:26px}
+.bloco>h2{font-size:clamp(21px,3vw,27px)}
+.bloco>.sub{max-width:85ch;margin-bottom:14px}
+.capitulo-card{background:none;border:0;border-radius:0;box-shadow:none;padding:0;margin:0}
+.capitulo-card .eyebrow-cap{font-size:12.5px;letter-spacing:.1em}
+.rotulo-lista{color:var(--fraco);font-weight:700;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;margin:20px 0 6px}
+.grade-secoes{gap:0 28px}
+@media(min-width:1150px){.grade-secoes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.lista-exercicios{gap:0 28px}
+@media(min-width:1024px){.lista-exercicios{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.roteiro{gap:0 28px}
+@media(min-width:1150px){.roteiro{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.lista{gap:0 28px}
+@media(min-width:1024px){.lista.duas{grid-template-columns:1fr 1fr}}
+
+/* linhas clicáveis planas com hover/focus claros e seta */
+.secao-item,.exercicio-card,.item{
+  background:none;border:0;border-bottom:1px solid var(--borda);border-radius:0;
+  box-shadow:none;cursor:pointer;position:relative;
+  transition:background-color .15s ease,border-color .15s ease;
+}
+.secao-item{padding:13px 30px 13px 10px;align-items:flex-start}
+.exercicio-card{padding:15px 34px 15px 10px;align-items:center}
+.item{padding:15px 34px 15px 10px;align-items:flex-start}
+.secao-item::after,.exercicio-card::after,button.item::after{
+  content:"→";position:absolute;right:10px;top:50%;transform:translate(-6px,-50%);
+  color:var(--azul);font-weight:800;font-size:17px;opacity:0;transition:opacity .15s ease,transform .15s ease;
+}
+.roteiro .item{opacity:1;cursor:default;padding-right:10px}
+.roteiro .item .num{background:none;border:0;width:auto;height:auto;color:var(--azul);font-size:16px;padding-top:2px}
+.item .num{background:none;border:0;width:auto;height:auto;min-width:34px;justify-items:start;color:var(--azul);padding-top:1px}
+.item.feito .num{background:none;border:0;color:var(--verde)}
+.exercicio-card .idx{color:var(--azul)}
+.exercicio-card.feito{border-bottom-color:var(--borda)}
+.exercicio-card.feito .idx{color:var(--verde)}
+.badge{background:none!important;box-shadow:none;padding:2px 0}
+.badge.dificil{color:#fbbf24}.badge.muito-dificil{color:#fda4af}
+.badge.especialista{color:var(--azul);background:none!important;box-shadow:none;text-shadow:none}.badge.projeto-final{color:var(--roxo);background:none!important;box-shadow:none;text-shadow:none}
+.badge.resolvido{color:var(--verde)}.badge.xp{color:var(--fraco)}
+.tag{border:0;background:none;padding:2px 0}
+.tag:not(:last-child)::after{content:"·";margin-left:8px;color:var(--fraco)}
+.tag.xp,.tag.esp,.tag.dif,.tag.ok{background:none;border:0}
+@media(hover:hover){
+  .secao-item:hover,.exercicio-card:hover,button.item:hover{
+    background:rgba(97,218,251,.07);border-bottom-color:var(--azul);transform:none;
+  }
+  .secao-item:hover::after,.exercicio-card:hover::after,button.item:hover::after{opacity:1;transform:translate(0,-50%)}
+  .exercicio-card:hover .t,.secao-item:hover b,button.item:hover .titulo{color:var(--azul)}
+}
+.secao-item:focus-visible,.exercicio-card:focus-visible,button.item:focus-visible{
+  outline:2px solid var(--azul);outline-offset:-2px;background:rgba(97,218,251,.07);
+}
+.secao-item:focus-visible::after,.exercicio-card:focus-visible::after,button.item:focus-visible::after{opacity:1;transform:translate(0,-50%)}
+.fase-titulo{margin:28px 0 4px;font-size:13.5px}
+.nota-sim{background:none;border:0;border-top:1px solid var(--borda);border-radius:0;padding:16px 0 0;color:var(--muted);font-size:13.5px;max-width:100ch}
+
+/* exercício/teoria: coluna única larga, texto com medida legível */
+.alternador{background:#0b101d;border:1px solid var(--borda2);border-radius:10px;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.alternador button{border-radius:7px}
+.alternador button.ativa{background:var(--azul);color:#04222e;box-shadow:none}
+.enunciado{background:none;border:0;border-bottom:1px solid var(--borda);border-radius:0;box-shadow:none;padding:2px 0 18px}
+.enunciado p,.enunciado ul,.enunciado ol{max-width:84ch}
+.teoria p,.teoria ul,.teoria ol,.teoria h2,.teoria h3,.teoria .destaque,.teoria .armadilha{max-width:84ch}
+.teoria .destaque,.teoria .armadilha{border:0;border-radius:0;padding:4px 0 4px 16px;background:none}
+.teoria .destaque{border-left:3px solid var(--azul2)}
+.teoria .armadilha{border-left:3px solid var(--vermelho)}
+.editor-caixa{border-radius:10px}
+.saida,.previa{border-radius:10px;background:#0b101d}
+.previa .palco{background:#0a0f1a}
+.previa .palco button{background:var(--azul);border:1px solid var(--azul);border-radius:8px;box-shadow:none}
+.previa .palco button.sec2{background:transparent;border-color:var(--borda2);color:var(--azul)}
+.teste{background:none;border:0;border-bottom:1px solid var(--borda);border-radius:0;box-shadow:none;padding:11px 2px}
+.teste.passou,.teste.falhou{border-bottom-color:var(--borda)}
+.vitoria,.dica{border:0;border-radius:0;padding:12px 0 12px 16px;background:none}
+.vitoria{border-left:3px solid var(--verde)}
+.dica{border-left:3px solid var(--amarelo)}
+.indice-teoria button{background:none;border:1px solid var(--borda2);border-radius:8px}
+@media(hover:hover){.indice-teoria button:hover{border-color:var(--azul);color:var(--azul);background:rgba(97,218,251,.06);transform:none}}
+pre{border-radius:10px;box-shadow:none}
+code{border:0;background:#141d30}
+
+/* continuar / ferramentas: seções planas, sem cards */
+.stats{gap:0 28px;border-top:1px solid var(--borda);border-bottom:1px solid var(--borda);padding:14px 0}
+.stat{background:none;border:0;border-radius:0;box-shadow:none;padding:6px 0}
+.stat .valor{font-size:24px}
+.ferramenta-card{background:none;border:0;border-top:1px solid var(--borda);border-radius:0;box-shadow:none;padding:22px 0 6px;margin:22px 0 0}
+.campo-busca,.campo,textarea.adr{border-radius:9px;background:#0b101d}
+.diag-opcao{background:none;border:1px solid var(--borda2);border-radius:9px}
+@media(hover:hover){.diag-opcao:hover{border-color:var(--azul2);transform:none;box-shadow:none}}
+.conquistas{gap:0 28px}
+@media(min-width:1150px){.conquistas{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.conquista{background:none;border:0;border-bottom:1px solid var(--borda);border-radius:0;padding:12px 2px}
+.dia{background:none;border:1px solid var(--borda);border-radius:8px}
+footer.rodape{margin-top:44px}
+@media(max-width:600px){
+  .hero{padding-top:22px}
+  .exercicio-card{padding:14px 30px 14px 4px}
+  .secao-item,.item{padding-left:4px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media(prefers-reduced-motion:reduce){
+  .secao-item,.exercicio-card,.item,.secao-item::after,.exercicio-card::after,button.item::after{transition:none}
+}
+
+@media(min-width:1024px){
+  .hero{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:8px 60px;align-items:start;padding-top:40px}
+  .hero h1{max-width:none}
+  .hero-lado .cap-nav{display:grid;grid-template-columns:1fr 1fr;gap:0 26px;margin:0}
+  .hero-lado .cap-nav a{border-bottom:1px solid var(--borda);padding:9px 2px;min-height:44px;align-items:center}
+}
+@media(min-width:560px) and (max-width:1023px){
+  .hero-lado .cap-nav{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}
+  .hero-lado .cap-nav a{border-bottom:1px solid var(--borda);padding:8px 2px}
+}
+</style>
 </head>
 <body>
 <header class="topo">
@@ -27834,7 +28002,7 @@ function telaCurso() {
   var abertos = CAPITULOS.filter(function (c) { return c.aberto; });
   var html =
     '<div class="wrap">' +
-      '<div class="hero"><div>' +
+      '<div class="hero"><div class="hero-main">' +
         '<span class="selo">Curso completo · 14 capítulos + projeto final de mestre</span>' +
         "<h1>React <span class=\"azul\">por dentro</span>: do modelo mental ao Next.js, ao React Native e ao produto completo</h1>" +
         '<p class="lead">Um curso para formar um mestre: prever o comportamento do React ' +
@@ -27859,7 +28027,8 @@ function telaCurso() {
             ? '<button type="button" class="btn sec" id="btnProximo">Exercício: cap. ' +
               proximo.capitulo + " · " + esc(proximo.titulo) + "</button>"
             : '<span class="chip"><b>Curso concluído.</b> Gere seu certificado de mestre na aba Ferramentas.</span>') +
-        "</div>" +
+        "</div></div>" +
+        '<div class="hero-lado"><div class="rotulo-lista" style="margin-top:6px">Capítulos</div>' +
         '<nav class="cap-nav" aria-label="Capítulos abertos">' +
           abertos.map(function (c) {
             return '<a href="#capitulo-' + c.numero + '">Capítulo ' + c.numero +
@@ -27867,18 +28036,6 @@ function telaCurso() {
           }).join("") +
         "</nav>" +
         caixaProgresso() +
-      "</div>" +
-      '<div class="painel-atomo" aria-hidden="true">' +
-        '<svg class="atomo" width="170" height="170" viewBox="-50 -50 100 100"><g fill="none" stroke="#61dafb" stroke-width="3.2">' +
-        '<ellipse rx="46" ry="18"/><ellipse rx="46" ry="18" transform="rotate(60)"/>' +
-        '<ellipse rx="46" ry="18" transform="rotate(120)"/></g><circle r="7" fill="#61dafb"/></svg>' +
-        "<pre>" + esc(
-          "type Estado<T> =\n" +
-          '  | { status: "carregando" }\n' +
-          '  | { status: "pronto"; dados: T }\n' +
-          '  | { status: "erro"; erro: Error };\n' +
-          "// estado impossível não compila"
-        ) + "</pre>" +
       "</div></div>";
 
   abertos.forEach(function (cap) {
@@ -27892,18 +28049,13 @@ function telaCurso() {
       '<section class="bloco" id="capitulo-' + cap.numero + '">' +
       "<h2>Capítulo " + cap.numero + " — " + esc(cap.titulo) + "</h2>" +
       '<p class="sub">' + esc(cap.desc) + "</p>" +
-      '<div class="capitulo-card">' +
-        '<div class="eyebrow-cap">Capítulo ' + cap.numero + " · teoria" +
+      '<div class="rotulo-lista">Teoria' +
         (feitosCap
           ? " · " + feitosCap + " de " + exsCap.length + " exercícios resolvidos"
           : "") +
         "</div>" +
-        "<h3>" + tituloCardTeoria(secoesCap.length) + "</h3>" +
-        "<p>Toque numa seção para abrir a teoria nela. Dentro de cada " +
-        "exercício, o alternador <b>Exercício | Teoria</b> traz o capítulo " +
-        "inteiro sem perder seu código.</p>" +
         '<div class="grade-secoes" id="listaSecoes-' + cap.numero + '"></div>' +
-      "</div>" +
+      '<div class="rotulo-lista">Exercícios</div>' +
       '<div class="lista-exercicios" id="exercicios-capitulo-' + cap.numero + '"></div>' +
       "</section>";
   });

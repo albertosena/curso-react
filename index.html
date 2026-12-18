@@ -6,15 +6,15 @@
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
 <title>Curso de React — rumo a mestre</title>
-<meta name="description" content="Curso avançado de React com HTML e CSS integrados, em 14 capítulos até o nível mestre. Capítulos 1 a 7 abertos: React por dentro, hooks, TypeScript, estado, dados, HTML/CSS avançados com design system e padrões avançados de componentes, com teoria profunda e exercícios executáveis no navegador." />
+<meta name="description" content="Curso avançado de React com HTML e CSS integrados, em 14 capítulos até o nível mestre. Capítulos 1 a 9 abertos: React por dentro, hooks, TypeScript, estado, dados, HTML/CSS avançados com design system, padrões avançados de componentes, performance medida e concorrência/internals, com teoria profunda e exercícios executáveis no navegador." />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Curso de React — nível especialista" />
-<meta property="og:description" content="Fases I a III abertas: modelo mental, estado e dados, HTML/CSS avançados, design system e padrões de componentes. Teoria profunda, exercícios difíceis executáveis e um desafio especialista por capítulo." />
+<meta property="og:description" content="Fases I a IV abertas: modelo mental, estado e dados, interface, performance medida e concorrência. Teoria profunda, exercícios difíceis executáveis e um desafio especialista por capítulo." />
 <meta property="og:image" content="https://albertosena.github.io/curso-react/og-image.png" />
 <meta property="og:url" content="https://albertosena.github.io/curso-react/" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Curso de React — nível especialista" />
-<meta name="twitter:description" content="Do modelo mental ao design system e ao combobox acessível: teoria profunda e exercícios executáveis no navegador, rumo ao nível mestre." />
+<meta name="twitter:description" content="Do modelo mental ao React Compiler, aos Core Web Vitals e ao scheduler: teoria profunda e exercícios executáveis no navegador, rumo ao nível mestre." />
 <meta name="twitter:image" content="https://albertosena.github.io/curso-react/og-image.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -279,7 +279,7 @@ footer.rodape .wrap{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-b
 
 <footer class="rodape">
   <div class="wrap">
-    <span>Curso de React · 14 capítulos rumo a mestre · Capítulos 1–7 abertos · HTML e CSS integrados</span>
+    <span>Curso de React · 14 capítulos rumo a mestre · Capítulos 1–9 abertos · HTML e CSS integrados</span>
     <span>Runtime de execução <strong>simulado</strong> no navegador — não é o React oficial.</span>
   </div>
 </footer>
@@ -14645,7 +14645,3293 @@ montar(h(App));`,
 }
 );
 
-/* Capítulos 1-7 abertos (Fases I-III); 8-14 entram em lotes, neste plano. */
+/* =====================================================================
+   CAPÍTULO 8 — Performance medida (Fase IV)
+   ===================================================================== */
+SECOES.push(
+{
+  id: "s8-1", capitulo: 8, numero: 1,
+  titulo: "Por que um componente re-renderiza (e quando isso não importa)",
+  desc: "Os quatro gatilhos de render, render × commit, bailout e a regra de medir antes de otimizar.",
+  teoria: `
+<p>Performance em React começa com uma pergunta precisa: <strong>o que fez este componente renderizar?</strong> Só existem quatro gatilhos: (1) o <strong>próprio estado</strong> mudou; (2) o <strong>pai renderizou</strong> e produziu um elemento novo para ele; (3) um <strong>contexto</strong> que ele consome mudou de valor; (4) uma <strong>store externa</strong> que ele assina notificou (capítulo 4). Não existe quinto gatilho — props "mudarem" é o gatilho 2 disfarçado: quem cria o elemento é o pai.</p>
+<h3>Render não é DOM</h3>
+<p>Renderizar é chamar a função e produzir uma árvore de elementos; o <strong>commit</strong> só toca o DOM onde a reconciliação achou diferença (capítulo 1). Um re-render de um componente barato — algumas dezenas de elementos, sem cálculo pesado — custa microssegundos e é <em>normal</em>. O problema nunca é "renderizou"; é "renderizou algo caro, com frequência, no caminho de uma interação". Otimizar render barato com <code>memo</code> em tudo adiciona custo de comparação, memória e complexidade para economizar nada.</p>
+<ul>
+<li><strong>Bailout por <code>Object.is</code>:</strong> se o setter recebe o mesmo valor (mesma referência), o React pode pular o render dos filhos. É o fundamento de toda a estabilidade referencial da seção 3.</li>
+<li><strong>Composição é o primeiro memo:</strong> se o pai renderiza mas os <code>children</code> vieram de um ancestral que não renderizou, são os mesmos objetos de elemento — o React pula aquela subárvore sem nenhum <code>memo</code>. "Levantar o conteúdo, não o estado": estado que muda rápido mora o mais baixo possível; conteúdo caro entra como <code>children</code>.</li>
+<li><strong>Contexto ignora memo:</strong> consumidor de contexto renderiza quando o valor muda, mesmo sob um ancestral memoizado. Por isso contexto com valor que muda toda hora (posição do mouse, tema + usuário + tudo junto) é uma bomba de renders — separe contextos por frequência de mudança (capítulo 4).</li>
+<li><strong>Estado no lugar errado</strong> é a causa nº 1 de render excessivo: um <code>useState</code> de campo de busca no topo da página faz a página inteira renderizar a cada tecla. Descer o estado resolve mais que dez <code>memo</code>.</li>
+</ul>
+<div class="destaque"><b>Regra de mestre:</b> meça, ache o componente caro no caminho quente, otimize esse. Profiling (seção 5) antes de memoização (seção 2) — sempre nessa ordem. Quem memoiza por superstição não sabe dizer o que economizou.</div>
+<p>No exemplo, um contador no pai re-renderiza um filho "caro" a cada clique; a versão com composição (<code>children</code> criados no avô) pula o filho sem memo nenhum. Observe os contadores.</p>`,
+  exemploTitulo: "Render do pai × composição: quem paga a conta",
+  exemplo: String.raw`let rendersFilho = 0;
+let rendersComposicao = 0;
+let elementoDoAvo = null;
+
+function FilhoCaro(props) {
+  rendersFilho++;
+  return h("p", { style: { margin: "6px 0" } },
+    "Filho direto renderizou ", h("strong", null, rendersFilho),
+    "× (recebeu rotulo=", props.rotulo, ")");
+}
+// No React real, o avô não re-renderiza e o elemento children é o
+// mesmo objeto — o React pula a subárvore. O runtime do curso
+// re-renderiza da raiz, então simulamos guardando o elemento.
+function conteudoDoAvo() {
+  if (!elementoDoAvo) {
+    rendersComposicao++;
+    elementoDoAvo = h("p", { style: { margin: "6px 0" } },
+      "Conteúdo via children renderizou ",
+      h("strong", null, rendersComposicao), "×");
+  }
+  return elementoDoAvo;
+}
+
+// O estado mora aqui; children foram criados no App (avô).
+function Painel(props) {
+  const [cliques, setCliques] = useState(0);
+  return h("div", { style: { border: "1px solid #1e4a5a",
+      borderRadius: 12, padding: 16 } },
+    h("button", { onClick: function () { setCliques(cliques + 1); } },
+      "Cliques no painel: " + cliques),
+    h(FilhoCaro, { rotulo: "fixo" }),
+    props.children);
+}
+
+function App() {
+  return h("div", null,
+    h(Painel, null, conteudoDoAvo()),
+    h("p", { style: { color: "#9db4bb", fontSize: 14 } },
+      "O filho direto re-renderiza com o pai. O conteúdo passado ",
+      "como children foi criado uma vez — mesmo objeto de elemento, ",
+      "subárvore pulada. Composição antes de memo."));
+}
+montar(h(App));`
+},
+{
+  id: "s8-2", capitulo: 8, numero: 2,
+  titulo: "memo, useMemo e useCallback com critério",
+  desc: "Comparação rasa de props, quando memoizar economiza, quando atrapalha e o comparador customizado.",
+  teoria: `
+<p><code>React.memo</code> envolve um componente: se as props novas são <strong>rasamente iguais</strong> às anteriores (cada chave comparada com <code>Object.is</code>), o React reutiliza o resultado anterior e pula o render. <code>useMemo</code> cacheia um <em>valor</em> entre renders enquanto as dependências não mudam; <code>useCallback</code> é o mesmo para <em>funções</em> — <code>useCallback(fn, deps)</code> ≡ <code>useMemo(() =&gt; fn, deps)</code>. Os três são a mesma ideia: <strong>trocar memória e comparação por trabalho evitado</strong>.</p>
+<h3>Quando economiza de verdade</h3>
+<ul>
+<li>Componente <strong>caro</strong> (lista grande, gráfico, cálculo pesado) sob um pai que renderiza com frequência, com props <strong>estáveis</strong> (primitivos ou referências memoizadas).</li>
+<li>Valor caro derivado de dados grandes: filtrar/ordenar 10 mil itens a cada tecla sem <code>useMemo</code> é desperdício; com ele, só quando os dados ou o filtro mudam.</li>
+<li>Identidade que alimenta outro memo ou um efeito: callback estável para um filho memoizado não quebrar à toa; objeto estável para não disparar efeito (capítulo 2).</li>
+</ul>
+<h3>Quando atrapalha</h3>
+<ul>
+<li><strong>Props sempre novas:</strong> <code>&lt;Filho estilo={{ cor: "red" }} aoClicar={() =&gt; ...} /&gt;</code> cria objeto e função novos a cada render do pai — o memo compara, conclui "mudou" e renderiza igual, pagando a comparação. Memo sem estabilidade referencial (seção 3) é teatro.</li>
+<li><strong>Componente barato:</strong> comparar 12 props pode custar mais que renderizar um <code>&lt;span&gt;</code>. Memo em folha da árvore quase nunca paga.</li>
+<li><strong><code>useMemo</code> como garantia semântica:</strong> a documentação é explícita — o React <em>pode descartar</em> o cache (por exemplo, para liberar memória fora da tela). Código que quebra se o valor for recalculado está errado; <code>useMemo</code> é otimização, não contrato. Para identidade garantida, <code>useRef</code> com inicialização preguiçosa.</li>
+<li><strong>Comparador customizado</strong> (<code>memo(C, (antes, depois) =&gt; ...)</code>): retorna <code>true</code> para <em>pular</em> — o inverso do que a intuição sugere. Comparador que ignora uma prop que afeta a saída congela a UI com dado velho: é a forma mais rápida de criar um bug que ninguém reproduz. Use só para ignorar função instável conhecida, e documente.</li>
+</ul>
+<pre><code>const Linha = memo(function Linha({ item, aoSelecionar }) {
+  return &lt;li onClick={() =&gt; aoSelecionar(item.id)}&gt;{item.nome}&lt;/li&gt;;
+});
+// pai: const aoSelecionar = useCallback((id) =&gt; ..., []);
+// item precisa ser o mesmo objeto entre renders (dados normalizados, cap. 4)</code></pre>
+<div class="armadilha"><b>Armadilha:</b> memoizar o pai e não os filhos, ou os filhos sem estabilizar as props. A cadeia quebra no elo mais fraco: um único objeto inline no caminho anula todos os memos abaixo dele.</div>
+<p>O runtime do curso não tem <code>memo</code>; o exemplo implementa um <code>memoSimulado</code> com a mesma comparação rasa (o exercício 1 pede essa comparação) e mostra o filho caro pulando renders — até uma prop inline quebrar tudo.</p>`,
+  exemploTitulo: "memo simulado: comparação rasa e a prop inline que quebra",
+  exemplo: String.raw`// memo simulado e rotulado: mesma comparação rasa do React.memo
+function propsIguais(a, b) {
+  const chaves = Object.keys(a).concat(Object.keys(b));
+  return chaves.every(function (k) { return Object.is(a[k], b[k]); });
+}
+function memoSimulado(Componente) {
+  let ultimoElemento = null;
+  let ultimasProps = null;
+  return function (props) {
+    if (ultimasProps && propsIguais(ultimasProps, props)) {
+      return ultimoElemento; // mesmo elemento: runtime pula a subárvore
+    }
+    ultimasProps = props;
+    ultimoElemento = Componente(props);
+    return ultimoElemento;
+  };
+}
+
+let renders = 0;
+// O trabalho caro é uma função comum: o memo simulado só a chama
+// quando a comparação rasa diz que algo mudou.
+function grafico(props) {
+  renders++;
+  return h("p", { style: { margin: "8px 0" } },
+    "Gráfico (caro) renderizou ", h("strong", null, renders),
+    "× — série: ", props.serie);
+}
+const GraficoMemo = memoSimulado(grafico);
+
+function App() {
+  const [cliques, setCliques] = useState(0);
+  const [inline, setInline] = useState(false);
+  const opcoesEstaveis = useMemo(function () {
+    return { animar: true };
+  }, []);
+  return h("div", null,
+    h("div", { style: { display: "flex", gap: 10, flexWrap: "wrap" } },
+      h("button", { onClick: function () { setCliques(cliques + 1); } },
+        "Render do pai: " + cliques),
+      h("button", { className: "sec2",
+        onClick: function () { setInline(!inline); } },
+        inline ? "Usar opções estáveis" : "Usar objeto inline")),
+    h(GraficoMemo, { serie: "receita",
+      opcoes: inline ? { animar: true } : opcoesEstaveis }),
+    h("p", { style: { color: "#9db4bb", fontSize: 14 } },
+      inline
+        ? "Objeto inline: referência nova a cada render — memo compara e perde."
+        : "Props estáveis: o pai renderiza, o gráfico não."));
+}
+montar(h(App));`
+},
+{
+  id: "s8-3", capitulo: 8, numero: 3,
+  titulo: "Estabilidade referencial: o desenho por trás do memo",
+  desc: "Identidade como contrato, descer o estado, partir componentes e derivar sem duplicar.",
+  teoria: `
+<p>Memoização é a ponta visível de um desenho maior: <strong>identidade estável</strong>. No React, "mudou?" significa <code>Object.is(antes, depois)</code> — para objetos, arrays e funções, isso é identidade, não conteúdo. Quem domina performance projeta o fluxo de dados para que <em>o que não mudou mantenha a mesma referência</em>, e aí memo, bailout e efeitos se comportam sozinhos.</p>
+<h3>As técnicas, em ordem de preferência</h3>
+<ul>
+<li><strong>Descer o estado:</strong> estado que muda rápido (texto digitado, hover, scroll) mora no menor componente que o usa. O resto da árvore nem fica sabendo. É a otimização com melhor custo-benefício do React.</li>
+<li><strong>Partir o componente:</strong> separar a parte que muda da parte cara. Um formulário com um gráfico ao lado: o gráfico vira irmão memoizado, não filho do estado do formulário.</li>
+<li><strong>Composição (children):</strong> conteúdo criado por quem não renderiza é pulado de graça (seção 1).</li>
+<li><strong>Derivar sem duplicar:</strong> valor calculado no render a partir de props/estado; <code>useMemo</code> só se o cálculo for caro <em>e</em> a identidade importar para baixo. Duplicar em estado (capítulo 2) cria renders e dessincronia.</li>
+<li><strong>Dados normalizados e atualizações cirúrgicas</strong> (capítulo 4): editar um item cria um objeto novo <em>só para ele</em>; os outros 999 mantêm a referência e os memos das linhas seguram. <code>map</code> que recria todos os objetos destrói isso silenciosamente.</li>
+<li><strong>Constantes fora do componente:</strong> objeto/array de configuração que nunca muda não nasce dentro do render — mora no módulo. O erro clássico é <code>const opcoes = {...}</code> no corpo passado para filho memoizado.</li>
+<li><strong>Callbacks com updater funcional:</strong> <code>useCallback(() =&gt; setTotal(t =&gt; t + 1), [])</code> não depende de nada e é estável para sempre; a versão que lê <code>total</code> muda a cada render ou vira closure obsoleta (capítulo 2).</li>
+</ul>
+<h3>O custo escondido</h3>
+<p>Estabilidade também tem preço: caches seguram memória, dependências erradas geram valor velho, e código cheio de <code>useMemo</code>/<code>useCallback</code> fica mais difícil de ler e de revisar. A pergunta de mestre não é "posso memoizar?" e sim "<strong>este render é caro, frequente e medido?</strong>". Se não, a referência nova é inofensiva — o DOM nem muda.</p>
+<div class="destaque"><b>Teste de desenho:</b> se você precisa de memo em todo lugar, o estado provavelmente mora alto demais. Corrija a arquitetura e metade dos memos vira desnecessária — a outra metade, o compilador da próxima seção faz por você.</div>
+<p>No exemplo, uma lista filtrada com <code>useMemo</code> mantém a identidade enquanto o filtro não muda; um contador vizinho prova que o cálculo não roda à toa.</p>`,
+  exemploTitulo: "useMemo com identidade: filtrar 5.000 itens sem refazer à toa",
+  exemplo: String.raw`const ITENS = [];
+for (let i = 0; i < 5000; i++) {
+  ITENS.push({ id: i, nome: "item-" + i, preco: (i * 37) % 500 });
+}
+let calculos = 0;
+
+function App() {
+  const [busca, setBusca] = useState("item-49");
+  const [cliques, setCliques] = useState(0);
+  const filtrados = useMemo(function () {
+    calculos++;
+    return ITENS.filter(function (item) {
+      return item.nome.indexOf(busca) !== -1;
+    });
+  }, [busca]);
+  const aoClicar = useCallback(function () {
+    setCliques(function (c) { return c + 1; });
+  }, []);
+  return h("div", null,
+    h("label", { style: { display: "block", marginBottom: 10 } },
+      "Buscar: ",
+      h("input", { value: busca, style: { padding: "8px 10px",
+          borderRadius: 8, border: "1px solid #2a3f47",
+          background: "#0b1114", color: "#e8f4f7" },
+        onChange: function (e) { setBusca(e.target.value); } })),
+    h("button", { className: "sec2", onClick: aoClicar },
+      "Render vizinho: " + cliques),
+    h("p", null, filtrados.length, " itens encontrados · filtro ",
+      "executou ", h("strong", null, calculos), "×"),
+    h("ul", { style: { color: "#9db4bb", fontSize: 14 } },
+      filtrados.slice(0, 5).map(function (item) {
+        return h("li", { key: item.id },
+          item.nome + " — R$ " + item.preco);
+      })),
+    h("p", { style: { color: "#9db4bb", fontSize: 14 } },
+      "Clique no botão vizinho: o pai renderiza, mas a identidade ",
+      "de filtrados se mantém e o cálculo não repete. Digite: ",
+      "a dependência muda e recalcula uma vez."));
+}
+montar(h(App));`
+},
+{
+  id: "s8-4", capitulo: 8, numero: 4,
+  titulo: "React Compiler: o fim da memoização manual",
+  desc: "Memoização automática por análise estática, regras que o compilador exige e o que continua manual.",
+  teoria: `
+<p>O <strong>React Compiler</strong> é um compilador (plugin de Babel/build) que analisa seus componentes e insere memoização automaticamente: valores, objetos, arrays e callbacks ganham cache com as dependências certas, e subárvores que não mudaram são puladas — sem você escrever <code>memo</code>, <code>useMemo</code> ou <code>useCallback</code>. Ele entende o fluxo de dados melhor que um humano cansado: sabe exatamente quais valores cada expressão lê.</p>
+<h3>Como ele pensa</h3>
+<p>Para cada componente, o compilador gera um <strong>cache de slots</strong> (<code>$[0]</code>, <code>$[1]</code>, …) e guardas de igualdade: se as entradas de um bloco são as mesmas do render anterior, reutiliza a saída cacheada — inclusive elementos JSX inteiros. É o mesmo modelo mental das seções 2–3, aplicado mecanicamente e sem esquecer nenhum elo da cadeia.</p>
+<pre><code>// você escreve:
+function Lista({ itens, filtro }) {
+  const visiveis = itens.filter(i =&gt; i.nome.includes(filtro));
+  return &lt;ul&gt;{visiveis.map(i =&gt; &lt;Item key={i.id} item={i} /&gt;)}&lt;/ul&gt;;
+}
+// o compilador cacheia visiveis e a árvore, com guardas por itens/filtro</code></pre>
+<h3>O contrato que ele exige</h3>
+<ul>
+<li><strong>Componentes puros e regras dos hooks</strong> (capítulos 1–2) deixam de ser recomendação e viram pré-requisito: mutar props/estado, ler ref durante o render ou chamar hook condicionalmente faz o compilador <em>pular</em> o componente (com diagnóstico do lint) — ele não compila o que não consegue provar seguro.</li>
+<li><strong>Mutação local é ok</strong> quando o compilador prova que o objeto não escapa antes de pronto; mutar algo que veio de fora, nunca.</li>
+<li>A adoção é <strong>incremental</strong>: dá para compilar por diretório/componente, medir e expandir. Bibliotecas publicadas compiladas funcionam em apps sem compilador.</li>
+</ul>
+<h3>O que continua sendo seu trabalho</h3>
+<p>O compilador não conserta arquitetura: estado no topo continua renderizando a árvore (só que pulando subárvores inalteradas), cálculo algoritmicamente ruim continua ruim, bundle inchado e imagem sem dimensão continuam custando (seções 6–8). E <code>useMemo</code> manual continua válido onde você quer controlar <em>quando</em> algo recalcula por semântica — mas a recomendação moderna é: escreva código simples e puro, deixe o compilador memoizar, meça o resultado.</p>
+<div class="destaque"><b>Mudança de mentalidade:</b> memoização deixa de ser uma habilidade de escrita e vira uma propriedade do código bem-formado. O especialista de 2026 escreve componentes puros, com estado no lugar certo — e sabe ler o diagnóstico quando o compilador se recusa a compilar.</div>
+<p>No exemplo, um cache de slots simulado mostra as guardas: mude só o contador e a lista cacheada é reutilizada; mude o filtro e ela recalcula.</p>`,
+  exemploTitulo: "Cache de slots do compilador, simulado à mão",
+  exemplo: String.raw`// Simulação rotulada do código que o React Compiler gera:
+// slots de cache + guardas de igualdade por dependência.
+let calculos = 0;
+const cache = { filtro: null, lista: null, elemento: null };
+
+function ListaCompilada(props) {
+  // guarda do slot 0: visiveis depende de props.filtro
+  if (cache.filtro !== props.filtro) {
+    calculos++;
+    cache.filtro = props.filtro;
+    cache.lista = ["ana", "bia", "caio", "duda"].filter(
+      function (nome) { return nome.indexOf(props.filtro) !== -1; });
+    cache.elemento = h("ul", { style: { color: "#9db4bb" } },
+      cache.lista.map(function (nome) {
+        return h("li", { key: nome }, nome);
+      }));
+  }
+  return cache.elemento;
+}
+
+function App() {
+  const [filtro, setFiltro] = useState("a");
+  const [cliques, setCliques] = useState(0);
+  return h("div", null,
+    h("div", { style: { display: "flex", gap: 10, flexWrap: "wrap" } },
+      h("button", { onClick: function () { setCliques(cliques + 1); } },
+        "Render do pai: " + cliques),
+      h("button", { className: "sec2",
+        onClick: function () {
+          setFiltro(filtro === "a" ? "i" : "a");
+        } }, "Filtro: \"" + filtro + "\"")),
+    h(ListaCompilada, { filtro: filtro }),
+    h("p", { style: { color: "#9db4bb", fontSize: 14 } },
+      "O bloco da lista executou ", h("strong", null, calculos),
+      "×. Render do pai sem mudar o filtro reutiliza o slot — ",
+      "é isso que o compilador insere por você."));
+}
+montar(h(App));`
+}
+);
+
+SECOES.push(
+{
+  id: "s8-5", capitulo: 8, numero: 5,
+  titulo: "Profiling: React DevTools, flamegraphs e commits",
+  desc: "Medir com Profiler, ler a árvore de commits, actual × base duration e o método de investigação.",
+  teoria: `
+<p>Performance sem medição é opinião. O React oferece duas lentes: o <strong>Profiler do React DevTools</strong> (grava uma sessão e mostra cada commit como uma árvore de barras — o flamegraph) e o componente <code>&lt;Profiler&gt;</code> (mede em código, inclusive em produção com build de profiling). A aba Performance do navegador completa o quadro com layout, pintura e rede.</p>
+<h3>Lendo um flamegraph</h3>
+<ul>
+<li>Cada <strong>commit</strong> é uma barra na linha do tempo; dentro dele, cada componente é uma barra cuja <strong>largura é o tempo total da subárvore</strong> (ele + filhos). O tempo <em>próprio</em> (self time) é a largura menos a dos filhos — é ali que mora o gargalo de verdade.</li>
+<li><strong>Actual duration × base duration:</strong> actual é quanto o commit custou; base é quanto custaria sem nenhuma memoização. Se actual ≈ base num commit que deveria ser barato, seus memos não estão segurando (props instáveis, seção 3). Se actual é pequeno, pare de otimizar render e olhe rede/layout.</li>
+<li>Cor quente = tempo relativo alto <em>naquele commit</em>. Componente cinza foi pulado (memo/bailout) — é a prova visual de que a otimização funcionou.</li>
+<li>"Why did this render?" (DevTools) lista o motivo: props que mudaram (com antes/depois), estado, contexto, pai. É o gatilho da seção 1 com nome e sobrenome.</li>
+</ul>
+<h3>O método</h3>
+<ol>
+<li><strong>Reproduza</strong> a interação lenta com CPU throttling (4–6×) e rede lenta — seu Mac rápido mente; o celular do usuário, não.</li>
+<li><strong>Ache o commit caro</strong> e desça pelo caminho mais largo até o maior self time. Não otimize o que aparece muito; otimize o que custa muito.</li>
+<li><strong>Classifique o custo:</strong> render (JS do componente), layout/paint (DOM/CSS), rede (espera), ou tarefa longa de terceiros. Cada um tem uma seção neste capítulo.</li>
+<li><strong>Mude uma coisa, meça de novo</strong> na mesma condição. Sem antes/depois, você não otimizou — você mexeu.</li>
+</ol>
+<pre><code>&lt;Profiler id="Lista" onRender={(id, fase, actual, base) =&gt;
+  registrar({ id, fase, actual, base })}&gt;
+  &lt;Lista /&gt;
+&lt;/Profiler&gt;</code></pre>
+<div class="armadilha"><b>Armadilha:</b> medir em desenvolvimento sem throttling e concluir que está rápido. O build de dev é mais lento no JS do React, mas sua máquina é muito mais rápida que o aparelho mediano — os dois erros não se cancelam, eles escondem o problema.</div>
+<p>O exercício 3 pede a análise de um flamegraph como função pura: tempo total, caminho mais quente e gargalos acima de um limiar. No exemplo, um Profiler simulado registra commits de uma lista e mostra actual × base.</p>`,
+  exemploTitulo: "Profiler simulado: commits, actual × base",
+  exemplo: String.raw`// Profiler simulado e rotulado: no React real, <Profiler onRender>
+// entrega (id, fase, actualDuration, baseDuration) a cada commit.
+const commits = [];
+let rendersLista = 0;
+
+function Lista(props) {
+  rendersLista++;
+  const inicio = performance.now();
+  let soma = 0;
+  for (let i = 0; i < props.tamanho * 2000; i++) soma += i % 7;
+  const duracao = performance.now() - inicio;
+  commits.push({ fase: rendersLista === 1 ? "mount" : "update",
+    actual: duracao, base: duracao * 1.4, soma: soma });
+  return h("p", { style: { margin: "8px 0" } },
+    "Lista de ", props.tamanho, " itens renderizou ",
+    h("strong", null, rendersLista), "×");
+}
+
+function App() {
+  const [tamanho, setTamanho] = useState(50);
+  const ultimos = commits.slice(-4);
+  return h("div", null,
+    h("div", { style: { display: "flex", gap: 10 } },
+      h("button", { onClick: function () { setTamanho(tamanho + 50); } },
+        "Crescer a lista (" + tamanho + ")"),
+      h("button", { className: "sec2",
+        onClick: function () { setTamanho(50); } }, "Resetar")),
+    h(Lista, { tamanho: tamanho }),
+    h("ul", { style: { color: "#9db4bb", fontSize: 14,
+        fontFamily: "monospace" } },
+      ultimos.map(function (c, i) {
+        return h("li", { key: i },
+          c.fase + " · actual " + c.actual.toFixed(2) +
+          "ms · base " + c.base.toFixed(2) + "ms");
+      })),
+    h("p", { style: { color: "#9db4bb", fontSize: 14 } },
+      "Actual perto de base = memo não segurando. Commit caro ",
+      "com self time concentrado = gargalo com endereço."));
+}
+montar(h(App));`
+},
+{
+  id: "s8-6", capitulo: 8, numero: 6,
+  titulo: "Code splitting, lazy e análise de bundle",
+  desc: "Dividir por rota e por interação, chunk compartilhado, preload/prefetch e orçamento de bytes.",
+  teoria: `
+<p>O bundle inicial é o imposto que todo visitante paga antes de ver qualquer coisa: baixar, parsear e executar JavaScript. <strong>Code splitting</strong> é a arte de não cobrar esse imposto por código que a tela atual não usa. As fronteiras naturais são <strong>rotas</strong> (cada página, seu chunk), <strong>interações</strong> (modal, editor, gráfico só quando abertos) e <strong>bibliotecas pesadas</strong> usadas num canto só do app.</p>
+<pre><code>const Grafico = lazy(() =&gt; import("./Grafico"));
+// com Suspense em volta (capítulo 7): fallback enquanto o chunk baixa
+&lt;Suspense fallback={&lt;EsqueletoGrafico /&gt;}&gt;&lt;Grafico /&gt;&lt;/Suspense&gt;</code></pre>
+<h3>Como o bundler pensa</h3>
+<ul>
+<li>Módulos alcançáveis a partir de <strong>duas ou mais rotas</strong> vão para um <strong>chunk compartilhado</strong>: baixado uma vez, reutilizado. Sem essa extração, o mesmo código é duplicado em cada rota — o exercício 4 calcula exatamente essa economia.</li>
+<li><strong>Tree shaking</strong> remove exportações não usadas — mas só com ESM estático e sem efeitos colaterais no módulo. Importar a biblioteca inteira por uma função (<code>import _ from "lodash"</code>) derrota isso; importe o caminho específico ou use a versão ESM.</li>
+<li><strong>Preload × prefetch:</strong> preload = "preciso agora, prioridade alta" (recurso da tela atual); prefetch = "provavelmente vou precisar, baixa no ócio" (próxima rota provável). Prefetch agressivo de tudo volta a ser bundle grande, só que escondido.</li>
+<li>Dividir demais também custa: centenas de chunks minúsculos pagam latência e overhead de requisição. A unidade certa é a rota/feature, não o componente.</li>
+</ul>
+<h3>Analisar antes de cortar</h3>
+<p>Ferramentas de análise (bundle analyzer do seu bundler) mostram o mapa de bytes por módulo. A pergunta de mestre diante do mapa: <em>"o que está no chunk inicial que a primeira tela não executa?"</em> — editor de texto na landing page, biblioteca de datas inteira por um formato, gráfico da página de relatórios. Cada achado vira um <code>lazy</code> ou uma troca de dependência.</p>
+<div class="destaque"><b>Orçamento de bundle:</b> defina um teto (ex.: 200 KB gzip de JS inicial) e faça o CI falhar quando estourar. Performance que depende de vigilância humana regrede; performance com orçamento vira contrato (seção 8).</div>
+<p>No exemplo, um módulo pesado simulado só "baixa" quando você pede o gráfico — com fallback no caminho, como o <code>lazy</code> + Suspense reais.</p>`,
+  exemploTitulo: "lazy simulado: o chunk só vem quando chamado",
+  exemplo: String.raw`// lazy simulado e rotulado: import() dinâmico de verdade baixa um
+// chunk; aqui uma promessa com atraso faz o papel da rede.
+const modulos = {
+  grafico: function () {
+    return new Promise(function (resolve) {
+      setTimeout(function () {
+        resolve(function Grafico() {
+          return h("div", { style: { display: "flex", gap: 6,
+              alignItems: "flex-end", height: 90 } },
+            [40, 65, 30, 80, 55].map(function (altura, i) {
+              return h("div", { key: i, style: { width: 34,
+                height: altura, background: "#2ea9c9",
+                borderRadius: "6px 6px 0 0" } });
+            }));
+        });
+      }, 700);
+    });
+  }
+};
+
+function App() {
+  const [estado, setEstado] = useState("ocioso");
+  const [Grafico, setGrafico] = useState(null);
+  function abrir() {
+    if (Grafico) { setEstado("pronto"); return; }
+    setEstado("baixando");
+    modulos.grafico().then(function (Componente) {
+      setGrafico(function () { return Componente; });
+      setEstado("pronto");
+    });
+  }
+  return h("div", null,
+    h("button", { onClick: abrir },
+      estado === "pronto" ? "Gráfico aberto" : "Abrir gráfico (lazy)"),
+    h("div", { style: { marginTop: 16, minHeight: 96 } },
+      estado === "ocioso"
+        ? h("p", { style: { color: "#9db4bb" } },
+            "Nenhum byte do gráfico foi baixado ainda.")
+        : estado === "baixando"
+          ? h("p", { style: { color: "#9db4bb" } },
+              "Baixando chunk… (aqui entra o fallback do Suspense)")
+          : h(Grafico)),
+    h("p", { style: { color: "#9db4bb", fontSize: 14 } },
+      "Quem nunca abre o gráfico nunca paga por ele. ",
+      "Na segunda abertura, o chunk já está em cache."));
+}
+montar(h(App));`
+},
+{
+  id: "s8-7", capitulo: 8, numero: 7,
+  titulo: "Imagens, fontes e o HTML que ajuda",
+  desc: "srcset/sizes, fetchpriority, preload com critério, aspect-ratio e font-display.",
+  teoria: `
+<p>Metade da performance percebida não é React: é <strong>HTML bem escrito</strong>. Imagem é o maior recurso da maioria das páginas e a fonte errada atrasa o texto — e os dois se resolvem com atributos, não com biblioteca.</p>
+<h3>Imagens responsivas de verdade</h3>
+<pre><code>&lt;img src="foto-800.jpg"
+     srcset="foto-400.jpg 400w, foto-800.jpg 800w, foto-1600.jpg 1600w"
+     sizes="(max-width: 600px) 100vw, 50vw"
+     width="800" height="450" alt="…"
+     fetchpriority="high" decoding="async"&gt;</code></pre>
+<ul>
+<li><code>srcset</code> oferece candidatos; <code>sizes</code> diz quanto da tela a imagem ocupa <em>antes</em> do layout. O navegador multiplica pelo DPR e escolhe o menor candidato que cobre a necessidade — o exercício 5 implementa essa escolha. Sem <code>sizes</code>, ele assume <code>100vw</code> e baixa grande demais.</li>
+<li><code>width</code>/<code>height</code> (ou <code>aspect-ratio</code> no CSS) reservam o espaço: a página não pula quando a imagem chega. Isso é CLS evitado por atributo (seção 8).</li>
+<li><code>fetchpriority="high"</code> só na imagem do LCP (a maior da primeira tela); <code>loading="lazy"</code> em tudo que está abaixo da dobra — e <strong>nunca</strong> na imagem principal, que lazy atrasa justamente o LCP.</li>
+<li>Formatos modernos (AVIF/WebP) com <code>&lt;picture&gt;</code> de fallback cortam 30–50% dos bytes sem mudar um pixel percebido.</li>
+</ul>
+<h3>Fontes sem bloquear o texto</h3>
+<ul>
+<li><code>font-display: swap</code> mostra texto com fonte reserva e troca quando a fonte chega — texto legível cedo vence texto bonito tarde. Para títulos, <code>optional</code> evita a troca tardia que desloca layout.</li>
+<li><strong>Subset</strong> da fonte (só os caracteres usados) e <code>woff2</code> são o básico; variável (variable font) substitui vários arquivos por um.</li>
+<li><code>preload</code> de fonte/imagem é uma faca: acelera o recurso certo e <strong>rouba banda</strong> dos outros. Preload de tudo = prioridade para nada. O exercício 6 é exatamente essa decisão sob orçamento: escolher o conjunto de maior benefício que cabe.</li>
+</ul>
+<div class="armadilha"><b>Armadilha:</b> preload da imagem hero <em>e</em> <code>loading="lazy"</code> nela, ou preload de fonte que só aparece no rodapé. Prioridade é um recurso escasso: declare a do LCP e deixe o navegador cuidar do resto.</div>
+<p>No exemplo, você muda largura de exibição e DPR e vê qual candidato o navegador escolheria — e o HTML gerado com <code>renderToString</code>.</p>`,
+  exemploTitulo: "Qual candidato o navegador escolhe? (srcset × DPR)",
+  exemplo: String.raw`const CANDIDATAS = [
+  { url: "foto-400.jpg", largura: 400, bytes: 38000 },
+  { url: "foto-800.jpg", largura: 800, bytes: 92000 },
+  { url: "foto-1200.jpg", largura: 1200, bytes: 165000 },
+  { url: "foto-1600.jpg", largura: 1600, bytes: 240000 }
+];
+function escolher(exibicao, dpr) {
+  const necessaria = Math.ceil(exibicao * dpr);
+  const ordenadas = CANDIDATAS.slice().sort(function (a, b) {
+    return a.largura - b.largura;
+  });
+  for (let i = 0; i < ordenadas.length; i++) {
+    if (ordenadas[i].largura >= necessaria) return ordenadas[i];
+  }
+  return ordenadas[ordenadas.length - 1];
+}
+
+function App() {
+  const [exibicao, setExibicao] = useState(380);
+  const [dpr, setDpr] = useState(2);
+  const escolhida = escolher(exibicao, dpr);
+  const html = renderToString(h("img", {
+    src: "foto-800.jpg",
+    srcSet: CANDIDATAS.map(function (c) {
+      return c.url + " " + c.largura + "w";
+    }).join(", "),
+    sizes: "(max-width: 600px) 100vw, 50vw",
+    width: 800, height: 450, fetchpriority: "high",
+    alt: "Foto principal"
+  }));
+  return h("div", null,
+    h("div", { style: { display: "flex", gap: 10, flexWrap: "wrap" } },
+      [320, 380, 600, 900].map(function (l) {
+        return h("button", { key: l,
+          className: exibicao === l ? "" : "sec2",
+          onClick: function () { setExibicao(l); } }, l + "px");
+      }),
+      [1, 2, 3].map(function (d) {
+        return h("button", { key: "d" + d,
+          className: dpr === d ? "" : "sec2",
+          onClick: function () { setDpr(d); } }, "DPR " + d);
+      })),
+    h("p", null, "Exibição ", exibicao, "px × DPR ", dpr,
+      " = precisa de ", Math.ceil(exibicao * dpr), "px → ",
+      h("strong", null, escolhida.url), " (",
+      Math.round(escolhida.bytes / 1000), " KB)"),
+    h("pre", { style: { whiteSpace: "pre-wrap", fontSize: 12 } }, html),
+    h("p", { style: { color: "#9db4bb", fontSize: 14 } },
+      "width/height reservam o espaço (sem CLS); fetchpriority ",
+      "marca o LCP; o navegador faz a conta do srcset sozinho."));
+}
+montar(h(App));`
+},
+{
+  id: "s8-8", capitulo: 8, numero: 8,
+  titulo: "Core Web Vitals e orçamentos de performance",
+  desc: "LCP, CLS e INP: o que medem, limiares, diagnóstico de cada um e orçamento que o CI defende.",
+  teoria: `
+<p>Os <strong>Core Web Vitals</strong> são as três métricas de experiência real (usuários de verdade, percentil 75) que resumem "o site é rápido?": carregamento, estabilidade visual e responsividade. Mestre não decora os números — sabe <strong>diagnosticar cada um</strong> e montar um orçamento que impeça regressão.</p>
+<table>
+<tr><th>Métrica</th><th>Mede</th><th>Bom</th><th>Ruim</th></tr>
+<tr><td><strong>LCP</strong></td><td>Quando o maior conteúdo da tela aparece</td><td>≤ 2,5s</td><td>&gt; 4s</td></tr>
+<tr><td><strong>CLS</strong></td><td>Quanto o layout pula sem o usuário pedir</td><td>≤ 0,1</td><td>&gt; 0,25</td></tr>
+<tr><td><strong>INP</strong></td><td>Latência da interação até a próxima pintura</td><td>≤ 200ms</td><td>&gt; 500ms</td></tr>
+</table>
+<h3>Diagnosticar cada um</h3>
+<ul>
+<li><strong>LCP ruim:</strong> descubra <em>qual elemento</em> é o LCP (DevTools/Lighthouse dizem). Quase sempre é imagem hero ou título. Causas: imagem grande/lazy demais (seção 7), CSS/JS bloqueando a renderização, servidor lento (TTFB), fonte atrasando o texto. Correções: preload + fetchpriority no elemento certo, HTML inicial com o conteúdo (SSR/streaming, capítulos 12–13), menos JS antes da primeira pintura.</li>
+<li><strong>CLS ruim:</strong> algo entra sem espaço reservado — imagem sem dimensões, anúncio/embed, fonte trocando, conteúdo injetado acima do que o usuário lê. O CLS soma <strong>janelas de sessão</strong>: deslocamentos agrupados com menos de 1s entre si (janela máxima de 5s); vale a pior janela — o exercício 7 implementa essa conta. Correção é quase sempre reservar espaço: dimensões, <code>aspect-ratio</code>, esqueleto do tamanho final.</li>
+<li><strong>INP ruim:</strong> a interação espera a thread principal. Causas: handler que faz trabalho pesado síncrono, render gigante após o clique, tarefas longas de terceiros. Correções: quebrar o trabalho (transitions e concorrência, capítulo 9), virtualizar lista (capítulo 7), adiar o não urgente, menos JS no caminho do clique. O INP é aproximadamente o <strong>percentil 98</strong> das interações — uma interação ruim isolada não condena, um padrão condena (exercício 8).</li>
+</ul>
+<h3>Orçamento: performance como contrato</h3>
+<p>Orçamento é um teto medido no CI: JS inicial ≤ X KB gzip, LCP de laboratório ≤ Y, CLS ≤ 0,1, imagem hero ≤ Z KB. Estourou, o build falha e a conversa acontece <em>antes</em> do merge, com números. O especialista do capítulo é essa ideia em forma de algoritmo: dado um app lento e um orçamento de render, escolher o menor conjunto de memos que bate a meta.</p>
+<div class="destaque"><b>Laboratório × campo:</b> Lighthouse é laboratório (uma máquina, uma rede simulada) — ótimo para diagnosticar. Vitals de campo são usuários reais — é onde a nota vale. Otimize no laboratório, confirme no campo, e nunca confunda os dois.</div>
+<p>No exemplo, adicione deslocamentos de layout e veja as janelas de sessão formarem o CLS; classifique valores de LCP/INP/CLS nos limiares oficiais.</p>`,
+  exemploTitulo: "CLS por janelas de sessão, ao vivo",
+  exemplo: String.raw`function calcularCLS(deslocamentos) {
+  const ordenados = deslocamentos
+    .filter(function (d) { return !d.aposEntrada; })
+    .slice().sort(function (a, b) { return a.tempo - b.tempo; });
+  let maior = 0, soma = 0, inicio = null, anterior = null;
+  ordenados.forEach(function (d) {
+    if (anterior === null || d.tempo - anterior > 1000 ||
+        d.tempo - inicio >= 5000) {
+      soma = 0; inicio = d.tempo;
+    }
+    soma += d.valor;
+    anterior = d.tempo;
+    if (soma > maior) maior = soma;
+  });
+  return maior;
+}
+function classe(nome, valor) {
+  const limiares = { lcp: [2500, 4000], inp: [200, 500],
+    cls: [0.1, 0.25] }[nome];
+  return valor <= limiares[0] ? "bom"
+    : valor <= limiares[1] ? "precisa melhorar" : "ruim";
+}
+
+function App() {
+  const [deslocamentos, setDeslocamentos] = useState([
+    { tempo: 400, valor: 0.04 }, { tempo: 900, valor: 0.05 }
+  ]);
+  const cls = calcularCLS(deslocamentos);
+  function adicionar(msDepois, valor) {
+    const ultimo = deslocamentos.length
+      ? deslocamentos[deslocamentos.length - 1].tempo : 0;
+    setDeslocamentos(deslocamentos.concat([
+      { tempo: ultimo + msDepois, valor: valor }]));
+  }
+  return h("div", null,
+    h("div", { style: { display: "flex", gap: 10, flexWrap: "wrap" } },
+      h("button", { onClick: function () { adicionar(300, 0.05); } },
+        "Pulo +0,05 em 300ms"),
+      h("button", { className: "sec2",
+        onClick: function () { adicionar(2000, 0.05); } },
+        "Pulo +0,05 após 2s (nova sessão)"),
+      h("button", { className: "sec2",
+        onClick: function () { setDeslocamentos([]); } }, "Limpar")),
+    h("p", null, deslocamentos.length, " deslocamentos · CLS = ",
+      h("strong", null, cls.toFixed(3)), " (", classe("cls", cls), ")"),
+    h("p", { style: { color: "#9db4bb", fontSize: 14 } },
+      "Pulos próximos somam na mesma janela de sessão; ",
+      "um pulo isolado depois de 1s abre janela nova e o CLS ",
+      "é a pior janela — não a soma de tudo."));
+}
+montar(h(App));`
+}
+);
+
+EXERCICIOS.push(
+{
+  id: "e8-1", capitulo: 8, numero: 1, xp: 35, dificuldade: "Difícil", secao: "Seção 2",
+  titulo: "A comparação rasa do memo, com diagnóstico",
+  desc: "compararProps(antes, depois, comparador?): iguais ou não — e quais chaves mudaram.",
+  enunciado: `
+<p>Implemente a comparação que o <code>React.memo</code> faz, devolvendo também o diagnóstico que o DevTools mostra em "why did this render":</p>
+<pre><code>compararProps({ nome: "Ana", idade: 30 }, { nome: "Ana", idade: 30 });
+// { iguais: true, mudaram: [] }
+compararProps({ nome: "Ana" }, { nome: "Bia", extra: 1 });
+// { iguais: false, mudaram: ["extra", "nome"] }</code></pre>
+<ul>
+<li>Comparação <strong>rasa</strong>: cada chave da união dos dois objetos é comparada com <code>Object.is</code> — <code>NaN</code> é igual a <code>NaN</code>, <code>0</code> é diferente de <code>-0</code>, objeto novo com mesmo conteúdo é diferente.</li>
+<li>Chave presente num lado e ausente no outro conta como mudança, mesmo se o valor for <code>undefined</code>.</li>
+<li><code>mudaram</code> vem ordenado alfabeticamente. <code>null</code>/<code>undefined</code> valem como <code>{}</code>; outro tipo não-objeto lança <code>TypeError</code>.</li>
+<li>Com <code>comparador(antes, depois)</code> customizado: se ele retornar <code>true</code>, o resultado é <code>{ iguais: true, mudaram: [] }</code> (pular o render, como no memo); se retornar <code>false</code>, <code>iguais</code> é <code>false</code> e <code>mudaram</code> traz o diagnóstico raso mesmo assim.</li>
+</ul>`,
+  starter: String.raw`function compararProps(anteriores, novas, comparador) {
+  // -> { iguais: boolean, mudaram: string[] ordenado }
+}`,
+  exporta: ["compararProps"],
+  dicas: [
+    "Normalize null/undefined para {} e valide o tipo antes de tudo.",
+    "A união de chaves: Object.keys dos dois lados num Set.",
+    "Presença se testa com hasOwnProperty — valor undefined presente ≠ ausente.",
+    "O comparador customizado tem a palavra final sobre iguais; mudaram é diagnóstico."
+  ],
+  solucao: String.raw`function compararProps(anteriores, novas, comparador) {
+  function normalizar(p) {
+    if (p === null || p === undefined) return {};
+    if (typeof p !== "object") {
+      throw new TypeError("props devem ser objeto, null ou undefined");
+    }
+    return p;
+  }
+  const antes = normalizar(anteriores);
+  const depois = normalizar(novas);
+  const chaves = new Set(Object.keys(antes).concat(Object.keys(depois)));
+  const mudaram = [];
+  chaves.forEach(function (chave) {
+    const temAntes = Object.prototype.hasOwnProperty.call(antes, chave);
+    const temDepois = Object.prototype.hasOwnProperty.call(depois, chave);
+    if (!temAntes || !temDepois || !Object.is(antes[chave], depois[chave])) {
+      mudaram.push(chave);
+    }
+  });
+  mudaram.sort();
+  if (typeof comparador === "function") {
+    if (comparador(antes, depois)) return { iguais: true, mudaram: [] };
+    return { iguais: false, mudaram: mudaram };
+  }
+  return { iguais: mudaram.length === 0, mudaram: mudaram };
+}`,
+  testes: [
+    { nome: "iguais rasos e mudanças ordenadas", fn: function (api, t) {
+      t.eqProfundo(api.compararProps({ nome: "Ana", idade: 30 },
+        { nome: "Ana", idade: 30 }), { iguais: true, mudaram: [] });
+      t.eqProfundo(api.compararProps({ nome: "Ana" },
+        { nome: "Bia", extra: 1 }),
+        { iguais: false, mudaram: ["extra", "nome"] });
+      t.eqProfundo(api.compararProps(null, undefined),
+        { iguais: true, mudaram: [] });
+      t.eqProfundo(api.compararProps({ a: undefined }, {}),
+        { iguais: false, mudaram: ["a"] },
+        "presente com undefined ≠ ausente");
+    }},
+    { nome: "Object.is: NaN, -0 e identidade", fn: function (api, t) {
+      t.eq(api.compararProps({ v: NaN }, { v: NaN }).iguais, true);
+      t.eqProfundo(api.compararProps({ v: 0 }, { v: -0 }).mudaram, ["v"]);
+      const estilo = { cor: "red" };
+      t.eq(api.compararProps({ estilo: estilo },
+        { estilo: estilo }).iguais, true, "mesma referência");
+      t.eq(api.compararProps({ estilo: { cor: "red" } },
+        { estilo: { cor: "red" } }).iguais, false,
+        "objeto inline novo quebra o memo");
+      const fn = function () {};
+      t.eq(api.compararProps({ aoClicar: fn },
+        { aoClicar: function () {} }).iguais, false);
+    }},
+    { nome: "comparador customizado e validação", fn: function (api, t) {
+      const ignorarCallback = function (a, b) {
+        return a.nome === b.nome;
+      };
+      t.eqProfundo(api.compararProps(
+        { nome: "Ana", aoClicar: function () {} },
+        { nome: "Ana", aoClicar: function () {} }, ignorarCallback),
+        { iguais: true, mudaram: [] });
+      const r = api.compararProps({ nome: "Ana" }, { nome: "Bia" },
+        ignorarCallback);
+      t.eq(r.iguais, false);
+      t.eqProfundo(r.mudaram, ["nome"], "diagnóstico mesmo com comparador");
+      t.lanca(function () { api.compararProps("x", {}); }, TypeError);
+      t.lanca(function () { api.compararProps({}, 42); }, TypeError);
+    }}
+  ]
+},
+{
+  id: "e8-2", capitulo: 8, numero: 2, xp: 35, dificuldade: "Muito difícil", secao: "Seção 3",
+  titulo: "Cache memoizado com LRU e estatísticas",
+  desc: "criarCacheMemo(fn, { capacidade, gerarChave }): acertos, despejo do menos recente e limpeza.",
+  enunciado: `
+<p>Implemente o cache por trás de um <code>useMemo</code> de verdade — com limite de memória e despejo <strong>LRU</strong> (least recently used):</p>
+<pre><code>let chamadas = 0;
+const dobrar = criarCacheMemo((n) =&gt; { chamadas++; return n * 2; },
+  { capacidade: 2 });
+dobrar(2); dobrar(3); dobrar(2);   // chamadas === 2 (2 foi acerto)
+dobrar(4);                          // despeja o 3 (menos recente)
+dobrar(3);                          // chamadas === 4 (recalculou)
+dobrar.estatisticas();              // { acertos: 1, erros: 4, tamanho: 2 }</code></pre>
+<ul>
+<li>A função retornada chama <code>fn</code> só em caso de erro de cache; resultado <code>undefined</code> também é cacheado.</li>
+<li>Chave padrão: <code>JSON.stringify</code> dos argumentos. <code>gerarChave(...args)</code> customizada pode devolver qualquer valor usável como chave de <code>Map</code>.</li>
+<li>Acerto <strong>promove</strong> a entrada a mais recente. Ao passar da <code>capacidade</code> (padrão: sem limite), despeja a menos recente. Capacidade menor que 1 lança <code>RangeError</code>.</li>
+<li><code>estatisticas()</code> devolve <code>{ acertos, erros, tamanho }</code>; <code>limpar()</code> esvazia o cache e zera as estatísticas.</li>
+</ul>`,
+  starter: String.raw`function criarCacheMemo(fn, opcoes) {
+  // opcoes: { capacidade, gerarChave }
+  // -> função memoizada com .estatisticas() e .limpar()
+}`,
+  exporta: ["criarCacheMemo"],
+  dicas: [
+    "Map preserva ordem de inserção: a primeira chave é a menos recente.",
+    "Promover = delete + set da mesma chave, movendo-a para o fim.",
+    "Use cache.has(chave), não o valor, para cachear undefined.",
+    "Estatísticas contam cada chamada: acerto ou erro, nunca os dois."
+  ],
+  solucao: String.raw`function criarCacheMemo(fn, opcoes) {
+  opcoes = opcoes || {};
+  const capacidade = opcoes.capacidade === undefined
+    ? Infinity : opcoes.capacidade;
+  if (!(capacidade >= 1)) {
+    throw new RangeError("capacidade deve ser pelo menos 1");
+  }
+  const gerarChave = opcoes.gerarChave || function () {
+    return JSON.stringify(Array.prototype.slice.call(arguments));
+  };
+  const cache = new Map();
+  let acertos = 0;
+  let erros = 0;
+  function memoizada() {
+    const chave = gerarChave.apply(null, arguments);
+    if (cache.has(chave)) {
+      acertos++;
+      const valor = cache.get(chave);
+      cache.delete(chave);
+      cache.set(chave, valor);
+      return valor;
+    }
+    erros++;
+    const valor = fn.apply(null, arguments);
+    cache.set(chave, valor);
+    while (cache.size > capacidade) {
+      cache.delete(cache.keys().next().value);
+    }
+    return valor;
+  }
+  memoizada.estatisticas = function () {
+    return { acertos: acertos, erros: erros, tamanho: cache.size };
+  };
+  memoizada.limpar = function () {
+    cache.clear();
+    acertos = 0;
+    erros = 0;
+  };
+  return memoizada;
+}`,
+  testes: [
+    { nome: "acerto não recalcula e promove no LRU", fn: function (api, t) {
+      let chamadas = 0;
+      const dobrar = api.criarCacheMemo(function (n) {
+        chamadas++; return n * 2;
+      }, { capacidade: 2 });
+      t.eq(dobrar(2), 4);
+      t.eq(dobrar(3), 6);
+      t.eq(dobrar(2), 4);
+      t.eq(chamadas, 2, "segundo dobrar(2) foi acerto");
+      t.eq(dobrar(4), 8);
+      t.eq(dobrar(3), 6);
+      t.eq(chamadas, 4, "3 foi despejado: era o menos recente");
+      t.eqProfundo(dobrar.estatisticas(),
+        { acertos: 1, erros: 4, tamanho: 2 });
+    }},
+    { nome: "chave customizada, undefined e limpar", fn: function (api, t) {
+      let chamadas = 0;
+      const porId = api.criarCacheMemo(function (item) {
+        chamadas++;
+        return item.nome.toUpperCase();
+      }, { gerarChave: function (item) { return item.id; } });
+      t.eq(porId({ id: 1, nome: "ana" }), "ANA");
+      t.eq(porId({ id: 1, nome: "outra" }), "ANA",
+        "mesma chave, objeto diferente: acerto");
+      t.eq(chamadas, 1);
+      let vazias = 0;
+      const nada = api.criarCacheMemo(function () { vazias++; });
+      nada(); nada();
+      t.eq(vazias, 1, "undefined também é cacheado");
+      porId.limpar();
+      t.eqProfundo(porId.estatisticas(),
+        { acertos: 0, erros: 0, tamanho: 0 });
+      porId({ id: 1, nome: "ana" });
+      t.eq(chamadas, 2, "depois de limpar, recalcula");
+    }},
+    { nome: "sem limite por padrão e capacidade inválida", fn: function (api, t) {
+      const f = api.criarCacheMemo(function (n) { return n; });
+      for (let i = 0; i < 50; i++) f(i);
+      t.eq(f.estatisticas().tamanho, 50);
+      t.lanca(function () {
+        api.criarCacheMemo(function () {}, { capacidade: 0 });
+      }, RangeError);
+    }}
+  ]
+},
+{
+  id: "e8-3", capitulo: 8, numero: 3, xp: 35, dificuldade: "Muito difícil", secao: "Seção 5",
+  titulo: "Analisar um flamegraph: caminho quente e gargalos",
+  desc: "analisarFlamegraph(raiz, limiar): total, caminho mais quente e nós acima do limiar.",
+  enunciado: `
+<p>Um commit do Profiler é uma árvore onde cada nó tem o tempo <strong>próprio</strong> (<code>proprio</code>, em ms) e filhos. Analise:</p>
+<pre><code>analisarFlamegraph({
+  nome: "App", proprio: 2, filhos: [
+    { nome: "Cabecalho", proprio: 1, filhos: [
+      { nome: "Menu", proprio: 3 } ] },
+    { nome: "Lista", proprio: 4, filhos: [
+      { nome: "ItemA", proprio: 10 }, { nome: "ItemB", proprio: 6 } ] },
+    { nome: "Rodape", proprio: 1 }
+  ]
+}, 10);
+// { total: 27,
+//   caminhoMaisQuente: ["App", "Lista", "ItemA"],
+//   gargalos: [ { nome: "Lista", caminho: "App &gt; Lista", total: 20, percentual: 74.1 }, … ] }</code></pre>
+<ul>
+<li>O <code>total</code> de um nó é <code>proprio</code> + total dos filhos. <code>filhos</code> ausente vale lista vazia.</li>
+<li><code>caminhoMaisQuente</code>: da raiz até a folha, sempre descendo pelo filho de maior total (empate: o primeiro).</li>
+<li><code>gargalos</code>: nós <strong>exceto a raiz</strong> cujo total é pelo menos <code>limiarPercentual</code>% (padrão 10) do total da raiz, ordenados por total decrescente (empate: caminho alfabético). <code>percentual</code> arredondado a 1 casa decimal; <code>caminho</code> junta os nomes com <code>" &gt; "</code>.</li>
+<li>Árvore com total 0: <code>caminhoMaisQuente</code> é só a raiz e <code>gargalos</code> é vazio (sem divisão por zero).</li>
+</ul>`,
+  starter: String.raw`function analisarFlamegraph(raiz, limiarPercentual) {
+  // -> { total, caminhoMaisQuente: string[],
+  //      gargalos: [{ nome, caminho, total, percentual }] }
+}`,
+  exporta: ["analisarFlamegraph"],
+  dicas: [
+    "Uma passada recursiva calcula o total de cada nó e já registra caminho e total numa lista.",
+    "O caminho mais quente desce escolhendo o filho de maior total a cada nível.",
+    "Percentual: Math.round(x * 10) / 10, calculado sobre o total da raiz.",
+    "Ordene gargalos por total desc e desempate pelo caminho."
+  ],
+  solucao: String.raw`function analisarFlamegraph(raiz, limiarPercentual) {
+  const limiar = limiarPercentual === undefined ? 10 : limiarPercentual;
+  const registros = [];
+  function medir(no, caminho) {
+    let total = no.proprio || 0;
+    (no.filhos || []).forEach(function (filho) {
+      total += medir(filho, caminho.concat(filho.nome));
+    });
+    registros.push({ nome: no.nome, caminho: caminho, total: total, no: no });
+    return total;
+  }
+  const totalRaiz = medir(raiz, [raiz.nome]);
+  const totalPorNo = new Map();
+  registros.forEach(function (r) { totalPorNo.set(r.no, r.total); });
+  const caminhoMaisQuente = [raiz.nome];
+  if (totalRaiz > 0) {
+    let atual = raiz;
+    while (atual.filhos && atual.filhos.length) {
+      let melhor = atual.filhos[0];
+      atual.filhos.forEach(function (filho) {
+        if (totalPorNo.get(filho) > totalPorNo.get(melhor)) melhor = filho;
+      });
+      caminhoMaisQuente.push(melhor.nome);
+      atual = melhor;
+    }
+  }
+  const gargalos = totalRaiz === 0 ? [] : registros
+    .filter(function (r) {
+      return r.no !== raiz && (r.total / totalRaiz) * 100 >= limiar;
+    })
+    .map(function (r) {
+      return {
+        nome: r.nome,
+        caminho: r.caminho.join(" > "),
+        total: r.total,
+        percentual: Math.round((r.total / totalRaiz) * 1000) / 10
+      };
+    })
+    .sort(function (a, b) {
+      if (b.total !== a.total) return b.total - a.total;
+      return a.caminho < b.caminho ? -1 : 1;
+    });
+  return { total: totalRaiz, caminhoMaisQuente: caminhoMaisQuente,
+    gargalos: gargalos };
+}`,
+  testes: [
+    { nome: "total, caminho quente e gargalos ordenados", fn: function (api, t) {
+      const arvore = {
+        nome: "App", proprio: 2, filhos: [
+          { nome: "Cabecalho", proprio: 1, filhos: [
+            { nome: "Menu", proprio: 3 } ] },
+          { nome: "Lista", proprio: 4, filhos: [
+            { nome: "ItemA", proprio: 10 },
+            { nome: "ItemB", proprio: 6 } ] },
+          { nome: "Rodape", proprio: 1 }
+        ]
+      };
+      const r = api.analisarFlamegraph(arvore, 10);
+      t.eq(r.total, 27);
+      t.eqProfundo(r.caminhoMaisQuente, ["App", "Lista", "ItemA"]);
+      t.eqProfundo(r.gargalos.map(function (g) { return g.nome; }),
+        ["Lista", "ItemA", "ItemB", "Cabecalho", "Menu"]);
+      t.eqProfundo(r.gargalos[0], { nome: "Lista",
+        caminho: "App > Lista", total: 20, percentual: 74.1 });
+      t.eq(r.gargalos[1].percentual, 37);
+      t.eq(r.gargalos[4].caminho, "App > Cabecalho > Menu");
+    }},
+    { nome: "limiar alto filtra e padrão é 10", fn: function (api, t) {
+      const arvore = { nome: "App", proprio: 0, filhos: [
+        { nome: "Pesado", proprio: 90 },
+        { nome: "Leve", proprio: 10 } ] };
+      t.eqProfundo(api.analisarFlamegraph(arvore, 50).gargalos
+        .map(function (g) { return g.nome; }), ["Pesado"]);
+      t.eqProfundo(api.analisarFlamegraph(arvore).gargalos
+        .map(function (g) { return g.nome; }), ["Pesado", "Leve"],
+        "10% exato entra no limiar padrão");
+    }},
+    { nome: "total zero não divide por zero", fn: function (api, t) {
+      const r = api.analisarFlamegraph(
+        { nome: "App", proprio: 0, filhos: [{ nome: "Filho", proprio: 0 }] });
+      t.eq(r.total, 0);
+      t.eqProfundo(r.caminhoMaisQuente, ["App"]);
+      t.eqProfundo(r.gargalos, []);
+    }}
+  ]
+},
+{
+  id: "e8-4", capitulo: 8, numero: 4, xp: 35, dificuldade: "Muito difícil", secao: "Seção 6",
+  titulo: "Code splitting: chunk compartilhado e economia",
+  desc: "analisarBundle(modulos, rotas): alcançáveis por rota, compartilhado e bytes economizados.",
+  enunciado: `
+<p>Modele o que o bundler faz ao dividir por rota:</p>
+<pre><code>analisarBundle(
+  [ { id: "app-home", tamanho: 10, deps: ["react", "ui"] },
+    { id: "app-loja", tamanho: 12, deps: ["react", "ui", "grafico"] },
+    { id: "react", tamanho: 40, deps: [] },
+    { id: "ui", tamanho: 15, deps: ["react"] },
+    { id: "grafico", tamanho: 60, deps: ["react"] } ],
+  [ { nome: "home", entrada: "app-home" },
+    { nome: "loja", entrada: "app-loja" } ]);
+// home: total 65 (proprio 10 + compartilhado 55)
+// loja: total 127 (proprio 72 + compartilhado 55)
+// compartilhado: react + ui = 55 · economia: 55</code></pre>
+<ul>
+<li>Os módulos de uma rota são os <strong>alcançáveis</strong> a partir da entrada, seguindo <code>deps</code> transitivamente. Ciclos são permitidos e não podem travar nem contar duas vezes.</li>
+<li>Módulo alcançável por <strong>duas ou mais rotas</strong> vai para o chunk compartilhado; o resto é <code>proprio</code> da rota.</li>
+<li>Retorne <code>{ rotas, compartilhado, semDivisao, comDivisao, economia }</code>: <code>rotas</code> é um objeto por nome com <code>{ total, proprio, compartilhado, modulos }</code> (ids ordenados); <code>compartilhado</code> é <code>{ modulos, tamanho }</code>; <code>semDivisao</code> soma os totais das rotas (compartilhado contado em cada uma); <code>comDivisao</code> conta o compartilhado uma vez só; <code>economia = semDivisao - comDivisao</code>.</li>
+<li>Entrada ou dependência inexistente lança <code>Error</code>. Módulo não alcançável por nenhuma rota é ignorado (tree shaking).</li>
+</ul>`,
+  starter: String.raw`function analisarBundle(modulos, rotas) {
+  // modulos: [{ id, tamanho, deps }] · rotas: [{ nome, entrada }]
+  // -> { rotas, compartilhado, semDivisao, comDivisao, economia }
+}`,
+  exporta: ["analisarBundle"],
+  dicas: [
+    "Indexe módulos por id num Map; valide entrada e cada dep ao visitar.",
+    "Alcançáveis por rota: DFS/BFS com Set de visitados (ciclo não trava).",
+    "Conte em quantas rotas cada módulo aparece: >= 2 vai para o compartilhado.",
+    "proprio da rota = total dela menos a parte compartilhada que ela usa."
+  ],
+  solucao: String.raw`function analisarBundle(modulos, rotas) {
+  const porId = new Map();
+  modulos.forEach(function (m) { porId.set(m.id, m); });
+  function alcancaveis(entrada) {
+    if (!porId.has(entrada)) {
+      throw new Error("entrada inexistente: " + entrada);
+    }
+    const visitados = new Set();
+    const pilha = [entrada];
+    while (pilha.length) {
+      const id = pilha.pop();
+      if (visitados.has(id)) continue;
+      const modulo = porId.get(id);
+      if (!modulo) throw new Error("dependência inexistente: " + id);
+      visitados.add(id);
+      (modulo.deps || []).forEach(function (dep) { pilha.push(dep); });
+    }
+    return visitados;
+  }
+  const conjuntos = rotas.map(function (rota) {
+    return { nome: rota.nome, modulos: alcancaveis(rota.entrada) };
+  });
+  const contagem = new Map();
+  conjuntos.forEach(function (c) {
+    c.modulos.forEach(function (id) {
+      contagem.set(id, (contagem.get(id) || 0) + 1);
+    });
+  });
+  const compartilhados = [];
+  contagem.forEach(function (vezes, id) {
+    if (vezes >= 2) compartilhados.push(id);
+  });
+  compartilhados.sort();
+  const conjuntoCompartilhado = new Set(compartilhados);
+  function somar(ids) {
+    let soma = 0;
+    ids.forEach(function (id) { soma += porId.get(id).tamanho; });
+    return soma;
+  }
+  const tamanhoCompartilhado = somar(compartilhados);
+  const rotasSaida = {};
+  let semDivisao = 0;
+  let somaProprio = 0;
+  conjuntos.forEach(function (c) {
+    const ids = Array.from(c.modulos).sort();
+    const total = somar(ids);
+    const parteCompartilhada = somar(ids.filter(function (id) {
+      return conjuntoCompartilhado.has(id);
+    }));
+    rotasSaida[c.nome] = {
+      total: total,
+      proprio: total - parteCompartilhada,
+      compartilhado: parteCompartilhada,
+      modulos: ids
+    };
+    semDivisao += total;
+    somaProprio += total - parteCompartilhada;
+  });
+  const comDivisao = somaProprio + tamanhoCompartilhado;
+  return {
+    rotas: rotasSaida,
+    compartilhado: { modulos: compartilhados,
+      tamanho: tamanhoCompartilhado },
+    semDivisao: semDivisao,
+    comDivisao: comDivisao,
+    economia: semDivisao - comDivisao
+  };
+}`,
+  testes: [
+    { nome: "compartilhado extraído uma vez só", fn: function (api, t) {
+      const r = api.analisarBundle(
+        [ { id: "app-home", tamanho: 10, deps: ["react", "ui"] },
+          { id: "app-loja", tamanho: 12, deps: ["react", "ui", "grafico"] },
+          { id: "react", tamanho: 40, deps: [] },
+          { id: "ui", tamanho: 15, deps: ["react"] },
+          { id: "grafico", tamanho: 60, deps: ["react"] },
+          { id: "morto", tamanho: 999, deps: [] } ],
+        [ { nome: "home", entrada: "app-home" },
+          { nome: "loja", entrada: "app-loja" } ]);
+      t.eqProfundo(r.rotas.home, { total: 65, proprio: 10,
+        compartilhado: 55, modulos: ["app-home", "react", "ui"] });
+      t.eqProfundo(r.rotas.loja, { total: 127, proprio: 72,
+        compartilhado: 55,
+        modulos: ["app-loja", "grafico", "react", "ui"] });
+      t.eqProfundo(r.compartilhado,
+        { modulos: ["react", "ui"], tamanho: 55 });
+      t.eq(r.semDivisao, 192);
+      t.eq(r.comDivisao, 137);
+      t.eq(r.economia, 55);
+    }},
+    { nome: "ciclo não trava nem duplica", fn: function (api, t) {
+      const r = api.analisarBundle(
+        [ { id: "a", tamanho: 10, deps: ["b"] },
+          { id: "b", tamanho: 20, deps: ["a"] } ],
+        [ { nome: "unica", entrada: "a" } ]);
+      t.eq(r.rotas.unica.total, 30);
+      t.eqProfundo(r.compartilhado, { modulos: [], tamanho: 0 });
+      t.eq(r.economia, 0, "uma rota só: nada a compartilhar");
+    }},
+    { nome: "entrada e dependência inexistentes", fn: function (api, t) {
+      t.lanca(function () {
+        api.analisarBundle([], [{ nome: "x", entrada: "nada" }]);
+      }, Error);
+      t.lanca(function () {
+        api.analisarBundle(
+          [{ id: "a", tamanho: 1, deps: ["fantasma"] }],
+          [{ nome: "x", entrada: "a" }]);
+      }, Error);
+    }}
+  ]
+}
+);
+
+EXERCICIOS.push(
+{
+  id: "e8-5", capitulo: 8, numero: 5, xp: 35, dificuldade: "Difícil", secao: "Seção 7",
+  titulo: "Escolher a imagem do srcset como o navegador",
+  desc: "escolherImagem(candidatas, { larguraExibicao, dpr, formatos }): o menor candidato que cobre.",
+  enunciado: `
+<p>Implemente a escolha que o navegador faz diante de um <code>srcset</code>:</p>
+<pre><code>escolherImagem(
+  [ { url: "f-400.jpg", largura: 400, bytes: 38000, formato: "jpg" },
+    { url: "f-800.jpg", largura: 800, bytes: 92000, formato: "jpg" },
+    { url: "f-800.avif", largura: 800, bytes: 54000, formato: "avif" } ],
+  { larguraExibicao: 380, dpr: 2 });
+// precisa de 760px -> { url: "f-800.avif", largura: 800,
+//   bytes: 54000, necessaria: 760, suficiente: true }</code></pre>
+<ul>
+<li><code>necessaria = ceil(larguraExibicao × dpr)</code> (<code>dpr</code> padrão 1). Se <code>formatos</code> for dado, só candidatas nesses formatos concorrem.</li>
+<li>Vence a <strong>menor largura que cobre</strong> a necessidade; empate de largura, menos <code>bytes</code>; novo empate, <code>url</code> alfabeticamente menor.</li>
+<li>Se nenhuma cobre, vence a maior largura (mesmos desempates) e <code>suficiente</code> é <code>false</code> — o navegador amplia a maior que tem.</li>
+<li>Sem candidatas (ou nenhuma no formato suportado): <code>Error</code>.</li>
+</ul>`,
+  starter: String.raw`function escolherImagem(candidatas, opcoes) {
+  // -> { url, largura, bytes, necessaria, suficiente }
+}`,
+  exporta: ["escolherImagem"],
+  dicas: [
+    "Filtre por formato antes de qualquer conta.",
+    "Ordene por largura, bytes, url — e pegue a primeira que cobre.",
+    "Se nenhuma cobre, a vencedora é a última da ordenação por largura (com desempates).",
+    "Cuidado: entre as maiores, o desempate continua sendo menos bytes."
+  ],
+  solucao: String.raw`function escolherImagem(candidatas, opcoes) {
+  opcoes = opcoes || {};
+  const dpr = opcoes.dpr === undefined ? 1 : opcoes.dpr;
+  const necessaria = Math.ceil(opcoes.larguraExibicao * dpr);
+  let pool = candidatas.slice();
+  if (opcoes.formatos) {
+    pool = pool.filter(function (c) {
+      return opcoes.formatos.indexOf(c.formato) !== -1;
+    });
+  }
+  if (!pool.length) throw new Error("nenhuma candidata utilizável");
+  function comparar(a, b) {
+    if (a.largura !== b.largura) return a.largura - b.largura;
+    if (a.bytes !== b.bytes) return a.bytes - b.bytes;
+    return a.url < b.url ? -1 : 1;
+  }
+  pool.sort(comparar);
+  let escolhida = null;
+  for (let i = 0; i < pool.length; i++) {
+    if (pool[i].largura >= necessaria) { escolhida = pool[i]; break; }
+  }
+  const suficiente = escolhida !== null;
+  if (!escolhida) {
+    const maiorLargura = pool[pool.length - 1].largura;
+    escolhida = pool.filter(function (c) {
+      return c.largura === maiorLargura;
+    })[0];
+  }
+  return { url: escolhida.url, largura: escolhida.largura,
+    bytes: escolhida.bytes, necessaria: necessaria,
+    suficiente: suficiente };
+}`,
+  testes: [
+    { nome: "menor que cobre, com desempate por bytes", fn: function (api, t) {
+      const candidatas = [
+        { url: "f-400.jpg", largura: 400, bytes: 38000, formato: "jpg" },
+        { url: "f-800.jpg", largura: 800, bytes: 92000, formato: "jpg" },
+        { url: "f-800.avif", largura: 800, bytes: 54000, formato: "avif" },
+        { url: "f-1600.jpg", largura: 1600, bytes: 240000, formato: "jpg" }
+      ];
+      t.eqProfundo(api.escolherImagem(candidatas,
+        { larguraExibicao: 380, dpr: 2 }),
+        { url: "f-800.avif", largura: 800, bytes: 54000,
+          necessaria: 760, suficiente: true });
+      t.eq(api.escolherImagem(candidatas,
+        { larguraExibicao: 380, dpr: 2, formatos: ["jpg"] }).url,
+        "f-800.jpg", "sem AVIF, cai para o JPG");
+      t.eq(api.escolherImagem(candidatas,
+        { larguraExibicao: 320 }).url, "f-400.jpg", "dpr padrão 1");
+      t.eq(api.escolherImagem(candidatas,
+        { larguraExibicao: 401 }).necessaria, 401);
+    }},
+    { nome: "nenhuma cobre: maior disponível, insuficiente", fn: function (api, t) {
+      const r = api.escolherImagem(
+        [ { url: "a.jpg", largura: 400, bytes: 100, formato: "jpg" },
+          { url: "b.jpg", largura: 800, bytes: 300, formato: "jpg" },
+          { url: "c.jpg", largura: 800, bytes: 200, formato: "jpg" } ],
+        { larguraExibicao: 1000, dpr: 2 });
+      t.eqProfundo(r, { url: "c.jpg", largura: 800, bytes: 200,
+        necessaria: 2000, suficiente: false });
+    }},
+    { nome: "sem candidata utilizável lança", fn: function (api, t) {
+      t.lanca(function () {
+        api.escolherImagem([], { larguraExibicao: 100 });
+      }, Error);
+      t.lanca(function () {
+        api.escolherImagem(
+          [{ url: "a.avif", largura: 400, bytes: 1, formato: "avif" }],
+          { larguraExibicao: 100, formatos: ["jpg"] });
+      }, Error);
+    }}
+  ]
+},
+{
+  id: "e8-6", capitulo: 8, numero: 6, xp: 35, dificuldade: "Muito difícil", secao: "Seção 7",
+  titulo: "Planejar preload sob orçamento (mochila)",
+  desc: "planejarPreload(recursos, orcamentoKB): máximo benefício que cabe, com desempates determinísticos.",
+  enunciado: `
+<p>Preload é prioridade escassa (seção 7): dado um orçamento de KB para a primeira tela, escolha o conjunto de recursos de <strong>maior benefício total</strong> que cabe — é o problema da mochila, e ganância por densidade não resolve:</p>
+<pre><code>planejarPreload([
+  { id: "hero-img", tamanhoKB: 120, beneficio: 90 },
+  { id: "fonte", tamanhoKB: 40, beneficio: 50 },
+  { id: "css-critico", tamanhoKB: 30, beneficio: 45 },
+  { id: "js-rota", tamanhoKB: 200, beneficio: 70 }
+], 190);
+// { ids: ["css-critico", "fonte", "hero-img"],
+//   tamanhoTotal: 190, beneficioTotal: 185 }</code></pre>
+<ul>
+<li>Cada recurso entra no máximo uma vez; <code>tamanhoKB</code> e <code>orcamentoKB</code> são inteiros (<code>tamanhoKB &gt; 0</code>, orçamento <code>&gt;= 0</code>), senão <code>RangeError</code>.</li>
+<li>Desempates, nesta ordem: maior benefício; <strong>menor</strong> tamanho total; lista de ids (ordenada) lexicograficamente menor.</li>
+<li><code>ids</code> retorna ordenado alfabeticamente. Orçamento 0 ou lista vazia: conjunto vazio.</li>
+</ul>`,
+  starter: String.raw`function planejarPreload(recursos, orcamentoKB) {
+  // recursos: [{ id, tamanhoKB, beneficio }]
+  // -> { ids: string[], tamanhoTotal, beneficioTotal }
+}`,
+  exporta: ["planejarPreload"],
+  dicas: [
+    "Programação dinâmica sobre a capacidade: dp[c] = melhor conjunto usando até c KB.",
+    "Processe os recursos em ordem de id para os ids saírem ordenados.",
+    "Compare candidatos por benefício desc, tamanho asc, ids lexicográfico asc.",
+    "Itere a capacidade de trás para frente para não reusar o mesmo recurso."
+  ],
+  solucao: String.raw`function planejarPreload(recursos, orcamentoKB) {
+  if (!Number.isInteger(orcamentoKB) || orcamentoKB < 0) {
+    throw new RangeError("orcamentoKB deve ser inteiro >= 0");
+  }
+  recursos.forEach(function (r) {
+    if (!Number.isInteger(r.tamanhoKB) || r.tamanhoKB <= 0) {
+      throw new RangeError("tamanhoKB deve ser inteiro > 0: " + r.id);
+    }
+  });
+  const ordenados = recursos.slice().sort(function (a, b) {
+    return a.id < b.id ? -1 : 1;
+  });
+  function melhor(a, b) {
+    if (a.beneficioTotal !== b.beneficioTotal) {
+      return a.beneficioTotal > b.beneficioTotal ? a : b;
+    }
+    if (a.tamanhoTotal !== b.tamanhoTotal) {
+      return a.tamanhoTotal < b.tamanhoTotal ? a : b;
+    }
+    return a.ids.join(",") <= b.ids.join(",") ? a : b;
+  }
+  const vazio = { ids: [], tamanhoTotal: 0, beneficioTotal: 0 };
+  const dp = [];
+  for (let c = 0; c <= orcamentoKB; c++) dp.push(vazio);
+  ordenados.forEach(function (r) {
+    for (let c = orcamentoKB; c >= r.tamanhoKB; c--) {
+      const base = dp[c - r.tamanhoKB];
+      const candidato = {
+        ids: base.ids.concat(r.id),
+        tamanhoTotal: base.tamanhoTotal + r.tamanhoKB,
+        beneficioTotal: base.beneficioTotal + r.beneficio
+      };
+      dp[c] = melhor(dp[c], candidato);
+    }
+  });
+  const resultado = dp[orcamentoKB];
+  return { ids: resultado.ids.slice().sort(),
+    tamanhoTotal: resultado.tamanhoTotal,
+    beneficioTotal: resultado.beneficioTotal };
+}`,
+  testes: [
+    { nome: "ótimo global, não ganância por densidade", fn: function (api, t) {
+      t.eqProfundo(api.planejarPreload([
+        { id: "hero-img", tamanhoKB: 120, beneficio: 90 },
+        { id: "fonte", tamanhoKB: 40, beneficio: 50 },
+        { id: "css-critico", tamanhoKB: 30, beneficio: 45 },
+        { id: "js-rota", tamanhoKB: 200, beneficio: 70 },
+        { id: "icone", tamanhoKB: 10, beneficio: 8 }
+      ], 190), { ids: ["css-critico", "fonte", "hero-img"],
+        tamanhoTotal: 190, beneficioTotal: 185 });
+    }},
+    { nome: "desempates: tamanho menor, depois lexicográfico", fn: function (api, t) {
+      t.eqProfundo(api.planejarPreload([
+        { id: "a", tamanhoKB: 10, beneficio: 10 },
+        { id: "b", tamanhoKB: 5, beneficio: 10 }
+      ], 10).ids, ["b"], "mesmo benefício, menor tamanho");
+      t.eqProfundo(api.planejarPreload([
+        { id: "c", tamanhoKB: 20, beneficio: 20 },
+        { id: "a", tamanhoKB: 10, beneficio: 10 },
+        { id: "b", tamanhoKB: 10, beneficio: 10 }
+      ], 20).ids, ["a", "b"], "empate total: ids lexicograficamente menores");
+    }},
+    { nome: "bordas e validação", fn: function (api, t) {
+      t.eqProfundo(api.planejarPreload(
+        [{ id: "a", tamanhoKB: 10, beneficio: 5 }], 0),
+        { ids: [], tamanhoTotal: 0, beneficioTotal: 0 });
+      t.eqProfundo(api.planejarPreload([], 100),
+        { ids: [], tamanhoTotal: 0, beneficioTotal: 0 });
+      t.lanca(function () {
+        api.planejarPreload([{ id: "a", tamanhoKB: 0, beneficio: 1 }], 10);
+      }, RangeError);
+      t.lanca(function () {
+        api.planejarPreload([{ id: "a", tamanhoKB: 2.5, beneficio: 1 }], 10);
+      }, RangeError);
+      t.lanca(function () { api.planejarPreload([], -1); }, RangeError);
+    }}
+  ]
+},
+{
+  id: "e8-7", capitulo: 8, numero: 7, xp: 35, dificuldade: "Muito difícil", secao: "Seção 8",
+  titulo: "CLS de verdade: janelas de sessão",
+  desc: "calcularCLS(deslocamentos): agrupar por sessão, excluir pós-entrada e achar a pior janela.",
+  enunciado: `
+<p>Implemente o cálculo oficial do CLS (seção 8):</p>
+<pre><code>calcularCLS([
+  { tempo: 0, valor: 0.05 }, { tempo: 500, valor: 0.04 },
+  { tempo: 1200, valor: 0.03 },          // mesma sessão: 0.12
+  { tempo: 3000, valor: 0.06 }, { tempo: 3400, valor: 0.02 }
+]);                                       // nova sessão: 0.08
+// { cls: 0.12, sessoes: 2,
+//   maiorSessao: { inicio: 0, fim: 1200, valor: 0.12 } }</code></pre>
+<ul>
+<li>Deslocamentos com <code>aposEntrada: true</code> (logo depois de um toque/clique do usuário) são <strong>excluídos</strong> — pulo que o usuário causou não conta.</li>
+<li>Ordene por <code>tempo</code>. Nova sessão começa quando o intervalo desde o deslocamento anterior é <strong>maior que 1000ms</strong> ou quando a janela atual já dura <strong>5000ms ou mais</strong> (<code>tempo - inicioDaSessao &gt;= 5000</code>).</li>
+<li><code>cls</code> é a soma da pior sessão, arredondada a 4 casas decimais (o <code>valor</code> da maior sessão também). Empate de soma: vale a sessão mais antiga.</li>
+<li>Sem deslocamentos válidos: <code>{ cls: 0, sessoes: 0, maiorSessao: null }</code>.</li>
+</ul>`,
+  starter: String.raw`function calcularCLS(deslocamentos) {
+  // deslocamentos: [{ tempo, valor, aposEntrada? }]
+  // -> { cls, sessoes, maiorSessao: { inicio, fim, valor } | null }
+}`,
+  exporta: ["calcularCLS"],
+  dicas: [
+    "Filtre aposEntrada, ordene por tempo e percorra uma vez mantendo a sessão atual.",
+    "Guarde inicio, fim, soma e tempo do anterior para decidir a quebra de sessão.",
+    "Arredonde só na saída: Math.round(x * 10000) / 10000.",
+    "Compare sessões pela soma bruta; empate mantém a mais antiga."
+  ],
+  solucao: String.raw`function calcularCLS(deslocamentos) {
+  const validos = deslocamentos
+    .filter(function (d) { return !d.aposEntrada; })
+    .slice()
+    .sort(function (a, b) { return a.tempo - b.tempo; });
+  if (!validos.length) return { cls: 0, sessoes: 0, maiorSessao: null };
+  function arredondar(x) { return Math.round(x * 10000) / 10000; }
+  let sessoes = 1;
+  let inicio = validos[0].tempo;
+  let fim = validos[0].tempo;
+  let soma = validos[0].valor;
+  let anterior = validos[0].tempo;
+  let maior = { inicio: inicio, fim: fim, soma: soma };
+  function fecharSessao() {
+    if (soma > maior.soma) maior = { inicio: inicio, fim: fim, soma: soma };
+  }
+  for (let i = 1; i < validos.length; i++) {
+    const d = validos[i];
+    if (d.tempo - anterior > 1000 || d.tempo - inicio >= 5000) {
+      fecharSessao();
+      sessoes++;
+      inicio = d.tempo;
+      soma = 0;
+    }
+    soma += d.valor;
+    fim = d.tempo;
+    anterior = d.tempo;
+    if (i === validos.length - 1) fecharSessao();
+  }
+  if (validos.length === 1) maior = { inicio: inicio, fim: fim, soma: soma };
+  return {
+    cls: arredondar(maior.soma),
+    sessoes: sessoes,
+    maiorSessao: { inicio: maior.inicio, fim: maior.fim,
+      valor: arredondar(maior.soma) }
+  };
+}`,
+  testes: [
+    { nome: "sessões separadas por mais de 1s", fn: function (api, t) {
+      t.eqProfundo(api.calcularCLS([
+        { tempo: 1200, valor: 0.03 }, { tempo: 0, valor: 0.05 },
+        { tempo: 3400, valor: 0.02 }, { tempo: 500, valor: 0.04 },
+        { tempo: 3000, valor: 0.06 }
+      ]), { cls: 0.12, sessoes: 2,
+        maiorSessao: { inicio: 0, fim: 1200, valor: 0.12 } },
+        "entrada fora de ordem é ordenada");
+    }},
+    { nome: "janela máxima de 5s e pós-entrada excluído", fn: function (api, t) {
+      const deslocamentos = [];
+      for (let i = 0; i <= 6; i++) {
+        deslocamentos.push({ tempo: i * 900, valor: 0.02 });
+      }
+      const r = api.calcularCLS(deslocamentos);
+      t.eq(r.sessoes, 2, "5400ms abre janela nova apesar do ritmo");
+      t.eq(r.cls, 0.12, "seis pulos de 0,02 na primeira janela");
+      t.eqProfundo(api.calcularCLS([
+        { tempo: 100, valor: 0.5, aposEntrada: true },
+        { tempo: 200, valor: 0.03 }
+      ]), { cls: 0.03, sessoes: 1,
+        maiorSessao: { inicio: 200, fim: 200, valor: 0.03 } });
+    }},
+    { nome: "vazio, único e arredondamento", fn: function (api, t) {
+      t.eqProfundo(api.calcularCLS([]),
+        { cls: 0, sessoes: 0, maiorSessao: null });
+      t.eqProfundo(api.calcularCLS([
+        { tempo: 50, valor: 0.5, aposEntrada: true }]),
+        { cls: 0, sessoes: 0, maiorSessao: null });
+      const r = api.calcularCLS([
+        { tempo: 0, valor: 0.1 }, { tempo: 100, valor: 0.2 }]);
+      t.eq(r.cls, 0.3, "sem poeira de ponto flutuante");
+      t.eq(r.maiorSessao.fim, 100);
+    }}
+  ]
+},
+{
+  id: "e8-8", capitulo: 8, numero: 8, xp: 35, dificuldade: "Difícil", secao: "Seção 8",
+  titulo: "INP por percentil e classificação dos vitals",
+  desc: "calcularINP(duracoes), classificarVital(nome, valor) e avaliarVitals(medicoes).",
+  enunciado: `
+<p>Implemente as três peças da seção 8:</p>
+<pre><code>calcularINP([120, 90, 600, 110]);       // 600 (poucas interações: a pior)
+classificarVital("lcp", 2400);          // "bom"
+classificarVital("cls", 0.18);          // "precisa-melhorar"
+avaliarVitals({ lcp: 2400, inp: 180, cls: 0.18 });
+// { lcp: { valor: 2400, classe: "bom" },
+//   inp: { valor: 180, classe: "bom" },
+//   cls: { valor: 0.18, classe: "precisa-melhorar" },
+//   aprovado: false }</code></pre>
+<ul>
+<li><code>calcularINP</code>: ordene as durações da maior para a menor e <strong>ignore uma a cada 50 interações</strong> (<code>Math.floor(n / 50)</code> piores ignoradas) — é a aproximação do percentil 98. Lista vazia devolve <code>null</code>.</li>
+<li><code>classificarVital</code>: limiares da tabela da seção 8 (LCP 2500/4000ms, INP 200/500ms, CLS 0,1/0,25), com o limiar pertencendo à classe melhor. Nome desconhecido lança <code>Error</code>.</li>
+<li><code>avaliarVitals</code>: classifica as métricas presentes (pelo menos uma) e <code>aprovado</code> só é <code>true</code> se <strong>todas</strong> forem <code>"bom"</code>.</li>
+</ul>`,
+  starter: String.raw`function calcularINP(duracoes) { /* ms ou null */ }
+function classificarVital(nome, valor) { /* "bom" | "precisa-melhorar" | "ruim" */ }
+function avaliarVitals(medicoes) { /* { lcp?, inp?, cls?, aprovado } */ }`,
+  exporta: ["calcularINP", "classificarVital", "avaliarVitals"],
+  dicas: [
+    "INP: copie, ordene decrescente e indexe em Math.floor(n / 50).",
+    "Limiares num objeto { lcp: [2500, 4000], inp: [200, 500], cls: [0.1, 0.25] }.",
+    "valor <= limiar bom é bom; <= limiar ruim é precisa-melhorar; senão ruim.",
+    "avaliarVitals percorre as chaves presentes e acumula o aprovado."
+  ],
+  solucao: String.raw`function calcularINP(duracoes) {
+  if (!duracoes.length) return null;
+  const ordenadas = duracoes.slice().sort(function (a, b) { return b - a; });
+  const ignorar = Math.floor(ordenadas.length / 50);
+  return ordenadas[ignorar];
+}
+function classificarVital(nome, valor) {
+  const limiares = { lcp: [2500, 4000], inp: [200, 500],
+    cls: [0.1, 0.25] }[nome];
+  if (!limiares) throw new Error("vital desconhecido: " + nome);
+  if (valor <= limiares[0]) return "bom";
+  if (valor <= limiares[1]) return "precisa-melhorar";
+  return "ruim";
+}
+function avaliarVitals(medicoes) {
+  const resultado = {};
+  let aprovado = true;
+  let alguma = false;
+  ["lcp", "inp", "cls"].forEach(function (nome) {
+    if (medicoes[nome] === undefined) return;
+    alguma = true;
+    const classe = classificarVital(nome, medicoes[nome]);
+    resultado[nome] = { valor: medicoes[nome], classe: classe };
+    if (classe !== "bom") aprovado = false;
+  });
+  if (!alguma) throw new Error("nenhuma métrica informada");
+  resultado.aprovado = aprovado;
+  return resultado;
+}`,
+  testes: [
+    { nome: "INP ignora uma pior a cada 50", fn: function (api, t) {
+      t.eq(api.calcularINP([120, 90, 600, 110]), 600);
+      t.eq(api.calcularINP([]), null);
+      const cinquenta = [];
+      for (let i = 0; i < 48; i++) cinquenta.push(100);
+      cinquenta.push(600, 400);
+      t.eq(api.calcularINP(cinquenta), 400,
+        "50 interações: a pior é ignorada");
+      const cem = cinquenta.concat(cinquenta);
+      t.eq(api.calcularINP(cem), 400,
+        "100 interações: duas piores ignoradas, sobra o 400");
+      const quarentaENove = cinquenta.slice(0, 49);
+      t.eq(api.calcularINP(quarentaENove), 600,
+        "49 interações: a pior conta");
+    }},
+    { nome: "limiares pertencem à classe melhor", fn: function (api, t) {
+      t.eq(api.classificarVital("lcp", 2500), "bom");
+      t.eq(api.classificarVital("lcp", 2501), "precisa-melhorar");
+      t.eq(api.classificarVital("lcp", 4000), "precisa-melhorar");
+      t.eq(api.classificarVital("lcp", 4001), "ruim");
+      t.eq(api.classificarVital("inp", 200), "bom");
+      t.eq(api.classificarVital("inp", 501), "ruim");
+      t.eq(api.classificarVital("cls", 0.1), "bom");
+      t.eq(api.classificarVital("cls", 0.25), "precisa-melhorar");
+      t.eq(api.classificarVital("cls", 0.26), "ruim");
+      t.lanca(function () { api.classificarVital("fid", 10); }, Error);
+    }},
+    { nome: "avaliarVitals parcial e aprovado", fn: function (api, t) {
+      t.eqProfundo(api.avaliarVitals({ lcp: 2400, inp: 180, cls: 0.18 }), {
+        lcp: { valor: 2400, classe: "bom" },
+        inp: { valor: 180, classe: "bom" },
+        cls: { valor: 0.18, classe: "precisa-melhorar" },
+        aprovado: false
+      });
+      t.eqProfundo(api.avaliarVitals({ inp: 150 }),
+        { inp: { valor: 150, classe: "bom" }, aprovado: true });
+      t.lanca(function () { api.avaliarVitals({}); }, Error);
+    }}
+  ]
+},
+{
+  id: "esp8", capitulo: 8, numero: 9, xp: 70, dificuldade: "Especialista", secao: "Capítulo inteiro",
+  titulo: "Desafio especialista: otimizar o app até bater o orçamento",
+  desc: "otimizarRenders(arvore, { origem, orcamento }): o menor conjunto de memos que cumpre a meta.",
+  enunciado: `
+<p>Você mediu (seção 5), achou os custos e tem um orçamento de render para a interação. Escolha <strong>onde memoizar</strong>:</p>
+<pre><code>otimizarRenders({
+  id: "App", custo: 2, filhos: [
+    { id: "Cabecalho", custo: 3, memoizavel: true, propsEstaveis: true },
+    { id: "Lista", custo: 4, memoizavel: true, propsEstaveis: true,
+      filhos: [
+        { id: "Item", custo: 20, memoizavel: true, propsEstaveis: true },
+        { id: "RodapeLista", custo: 2 } ] },
+    { id: "Painel", custo: 5, memoizavel: true, propsEstaveis: false,
+      filhos: [
+        { id: "Grafico", custo: 30, memoizavel: true, propsEstaveis: true } ] }
+  ]
+}, { origem: "Item", orcamento: 28 });
+// { possivel: true, memoizar: ["Cabecalho", "Grafico", "Lista"],
+//   custoTotal: 27, custoSemMemo: 66,
+//   renders: ["App", "Item", "Painel"] }</code></pre>
+<ul>
+<li><strong>Modelo de render:</strong> a raiz sempre renderiza (estado no topo). Um filho renderiza se o pai renderizou — exceto se ele for memoizado <em>e</em> tiver <code>propsEstaveis</code>, caso em que ele e a subárvore são pulados. <code>origem</code> é o nó que consome um contexto que mudou: ele e seus descendentes <strong>sempre renderizam</strong>, mesmo sob ancestral memoizado (os ancestrais pulados continuam pulados). Memoizar a própria origem não a poupa.</li>
+<li>Só nós com <code>memoizavel: true</code> e <code>propsEstaveis: true</code> são candidatos úteis — memo com props instáveis nunca pula (seção 2) e nunca deve ser escolhido. A raiz não é candidata.</li>
+<li>Escolha o conjunto que cumpre <code>custoTotal &lt;= orcamento</code> com: <strong>menos memos</strong>; desempate por menor custo; depois ids (ordenados) lexicograficamente menores. Se já cumpre sem memo, <code>memoizar</code> é vazio.</li>
+<li>Se nem memoizando todos os candidatos o orçamento é atingido: <code>possivel: false</code>, <code>memoizar</code> com todos os candidatos (ordenados) e <code>custoTotal</code>/<code>renders</code> desse cenário. <code>origem</code> inexistente lança <code>Error</code>.</li>
+<li><code>renders</code> lista os ids que renderizam, em ordem de travessia (pai antes dos filhos, filhos na ordem dada). <code>custoSemMemo</code> é o custo sem nenhum memo.</li>
+</ul>`,
+  starter: String.raw`function otimizarRenders(arvore, opcoes) {
+  // arvore: { id, custo, filhos?, memoizavel?, propsEstaveis? }
+  // opcoes: { origem, orcamento }
+  // -> { possivel, memoizar, custoTotal, custoSemMemo, renders }
+}`,
+  exporta: ["otimizarRenders"],
+  dicas: [
+    "Primeiro valide a origem e colete os candidatos úteis (memoizavel + propsEstaveis, sem a raiz).",
+    "Escreva custoCom(conjunto): DFS com flags paiRenderizou e forcado (origem ou descendente dela).",
+    "Busque em subconjuntos por tamanho crescente: o primeiro tamanho com solução vence; dentro dele, menor custo e ids lexicográficos.",
+    "Se nenhum subconjunto cumpre, o cenário é memoizar todos os candidatos."
+  ],
+  solucao: String.raw`function otimizarRenders(arvore, opcoes) {
+  const origem = opcoes.origem;
+  const orcamento = opcoes.orcamento;
+  let achouOrigem = false;
+  const candidatos = [];
+  (function coletar(no, ehRaiz) {
+    if (no.id === origem) achouOrigem = true;
+    if (!ehRaiz && no.memoizavel && no.propsEstaveis) {
+      candidatos.push(no.id);
+    }
+    (no.filhos || []).forEach(function (f) { coletar(f, false); });
+  })(arvore, true);
+  if (!achouOrigem) throw new Error("origem inexistente: " + origem);
+  candidatos.sort();
+
+  function simular(conjunto) {
+    const renders = [];
+    let custoTotal = 0;
+    (function andar(no, paiRenderizou, forcado, ehRaiz) {
+      const forcadoAqui = forcado || no.id === origem;
+      const pulado = !ehRaiz && !forcadoAqui && paiRenderizou &&
+        conjunto.has(no.id);
+      const renderiza = ehRaiz || forcadoAqui ||
+        (paiRenderizou && !pulado);
+      if (renderiza) {
+        renders.push(no.id);
+        custoTotal += no.custo;
+      }
+      (no.filhos || []).forEach(function (filho) {
+        andar(filho, renderiza, forcadoAqui, false);
+      });
+    })(arvore, true, false, true);
+    return { custoTotal: custoTotal, renders: renders };
+  }
+
+  const semMemo = simular(new Set());
+  let melhor = null;
+  const total = candidatos.length;
+  for (let mascara = 0; mascara < (1 << total); mascara++) {
+    const escolhidos = candidatos.filter(function (_, i) {
+      return (mascara >> i) & 1;
+    });
+    const resultado = simular(new Set(escolhidos));
+    if (resultado.custoTotal > orcamento) continue;
+    const candidato = { memoizar: escolhidos,
+      custoTotal: resultado.custoTotal, renders: resultado.renders };
+    if (!melhor ||
+        candidato.memoizar.length < melhor.memoizar.length ||
+        (candidato.memoizar.length === melhor.memoizar.length &&
+          (candidato.custoTotal < melhor.custoTotal ||
+            (candidato.custoTotal === melhor.custoTotal &&
+              candidato.memoizar.join(",") < melhor.memoizar.join(","))))) {
+      melhor = candidato;
+    }
+  }
+  if (melhor) {
+    return { possivel: true, memoizar: melhor.memoizar,
+      custoTotal: melhor.custoTotal, custoSemMemo: semMemo.custoTotal,
+      renders: melhor.renders };
+  }
+  const todos = simular(new Set(candidatos));
+  return { possivel: false, memoizar: candidatos.slice(),
+    custoTotal: todos.custoTotal, custoSemMemo: semMemo.custoTotal,
+    renders: todos.renders };
+}`,
+  testes: [
+    { nome: "menor conjunto que bate o orçamento", fn: function (api, t) {
+      const arvore = {
+        id: "App", custo: 2, filhos: [
+          { id: "Cabecalho", custo: 3, memoizavel: true, propsEstaveis: true },
+          { id: "Lista", custo: 4, memoizavel: true, propsEstaveis: true,
+            filhos: [
+              { id: "Item", custo: 20, memoizavel: true, propsEstaveis: true },
+              { id: "RodapeLista", custo: 2 } ] },
+          { id: "Painel", custo: 5, memoizavel: true, propsEstaveis: false,
+            filhos: [
+              { id: "Grafico", custo: 30, memoizavel: true, propsEstaveis: true } ] }
+        ]
+      };
+      t.eqProfundo(api.otimizarRenders(arvore,
+        { origem: "Item", orcamento: 28 }), {
+        possivel: true,
+        memoizar: ["Cabecalho", "Grafico", "Lista"],
+        custoTotal: 27, custoSemMemo: 66,
+        renders: ["App", "Item", "Painel"]
+      }, "Item renderiza sob a Lista pulada: é o consumidor do contexto");
+      const folgado = api.otimizarRenders(arvore,
+        { origem: "Item", orcamento: 66 });
+      t.eqProfundo(folgado.memoizar, [], "já cumpre sem memo nenhum");
+      t.eq(folgado.custoTotal, 66);
+    }},
+    { nome: "impossível: memoiza tudo que é útil", fn: function (api, t) {
+      const arvore = {
+        id: "App", custo: 2, filhos: [
+          { id: "Cabecalho", custo: 3, memoizavel: true, propsEstaveis: true },
+          { id: "Lista", custo: 4, memoizavel: true, propsEstaveis: true,
+            filhos: [
+              { id: "Item", custo: 20, memoizavel: true, propsEstaveis: true },
+              { id: "RodapeLista", custo: 2 } ] },
+          { id: "Painel", custo: 5, memoizavel: true, propsEstaveis: false,
+            filhos: [
+              { id: "Grafico", custo: 30, memoizavel: true, propsEstaveis: true } ] }
+        ]
+      };
+      const r = api.otimizarRenders(arvore,
+        { origem: "Item", orcamento: 10 });
+      t.eq(r.possivel, false);
+      t.eqProfundo(r.memoizar,
+        ["Cabecalho", "Grafico", "Item", "Lista"],
+        "Painel fica fora: props instáveis, memo inútil");
+      t.eq(r.custoTotal, 27);
+      t.eqProfundo(r.renders, ["App", "Item", "Painel"]);
+    }},
+    { nome: "desempate lexicográfico e origem inválida", fn: function (api, t) {
+      const arvore = { id: "App", custo: 1, filhos: [
+        { id: "A", custo: 10, memoizavel: true, propsEstaveis: true },
+        { id: "B", custo: 10, memoizavel: true, propsEstaveis: true },
+        { id: "C", custo: 0 } ] };
+      const r = api.otimizarRenders(arvore,
+        { origem: "C", orcamento: 11 });
+      t.eqProfundo(r.memoizar, ["A"],
+        "um memo basta; A e B empatam, vence o lexicográfico");
+      t.eq(r.custoTotal, 11);
+      t.eqProfundo(r.renders, ["App", "B", "C"]);
+      t.lanca(function () {
+        api.otimizarRenders(arvore, { origem: "Z", orcamento: 1 });
+      }, Error);
+    }}
+  ]
+}
+);
+
+/* =====================================================================
+   CAPÍTULO 9 — Concorrência e internals (Fase IV)
+   ===================================================================== */
+SECOES.push(
+{
+  id: "s9-1", capitulo: 9, numero: 1,
+  titulo: "Fiber: a árvore de trabalho por trás do React",
+  desc: "Unidades de trabalho, current × work-in-progress, ponteiros child/sibling/return e lanes.",
+  teoria: `
+<p>Por trás de cada componente existe um objeto <strong>Fiber</strong>: a unidade de trabalho do React. O elemento que você cria é a <em>descrição</em>; o fiber é a <em>instância de trabalho</em> que guarda estado, hooks, fila de atualizações, efeitos pendentes e os ponteiros para navegar a árvore. Entender fiber é entender por que o React consegue pausar, retomar e descartar renderizações.</p>
+<h3>Uma árvore ligada, não um array</h3>
+<p>Cada fiber aponta para <code>child</code> (primeiro filho), <code>sibling</code> (próximo irmão) e <code>return</code> (pai). Com esses três ponteiros, o React percorre a árvore inteira <strong>sem recursão e sem pilha própria</strong>: desce pelo filho, anda pelos irmãos, sobe pelo return. É essa travessia que permite parar no meio ("acabou meu orçamento de tempo, continuo depois") e retomar exatamente de onde parou — uma chamada recursiva comum não pode ser pausada.</p>
+<ul>
+<li><strong>beginWork</strong> desce: chama o componente, reconcilia os filhos, decide o que mudou. <strong>completeWork</strong> sobe: monta/atualiza o nó do hospedeiro e coleta efeitos. O exercício 8 simula essa ordem.</li>
+<li><strong>Árvore dupla:</strong> existem duas árvores — <code>current</code> (o que está na tela) e <code>workInProgress</code> (o rascunho sendo construído), ligadas pelo ponteiro <code>alternate</code>. O render trabalha no rascunho; o commit troca o ponteiro da raiz e o rascunho vira current. Se o render for interrompido ou descartado, a tela nunca viu o rascunho — é por isso que render precisa ser puro (capítulo 1): ele pode acontecer e ser jogado fora.</li>
+<li><strong>Flags de efeito:</strong> durante o render, fibers marcam o que o commit precisa fazer (inserir, atualizar, deletar, rodar efeito). O commit é uma segunda passada, síncrona e não interrompível, que aplica tudo de uma vez.</li>
+</ul>
+<h3>Lanes: prioridades em bits</h3>
+<p>Cada atualização recebe uma <strong>lane</strong> — um bit num inteiro de 31 bits que representa sua prioridade: síncrona (clique, digitação) nas lanes baixas, transições no meio, idle no fim. Conjuntos de lanes se combinam com OR e se testam com AND; a maior prioridade é o bit menos significativo aceso. O exercício 1 implementa essa aritmética. Lanes são a razão de uma digitação urgente poder <em>furar a fila</em> de uma transição pesada em andamento: o React abandona o rascunho da transição, renderiza o urgente e depois recomeça a transição do zero.</p>
+<div class="destaque"><b>Modelo mental:</b> elemento é receita, fiber é a bancada de trabalho, current é o prato servido, work-in-progress é o prato sendo montado. Concorrência é poder largar um prato pela metade para atender um pedido urgente — sem que o cliente veja a cozinha.</div>
+<p>No exemplo, você avança a travessia fiber passo a passo — descer, irmão, subir — e vê beginWork e completeWork em ordem.</p>`,
+  exemploTitulo: "Travessia fiber passo a passo (child/sibling/return)",
+  exemplo: String.raw`const ARVORE = { id: "App", filhos: [
+  { id: "Cabecalho", filhos: [{ id: "Menu", filhos: [] }] },
+  { id: "Lista", filhos: [
+    { id: "ItemA", filhos: [] }, { id: "ItemB", filhos: [] } ] },
+  { id: "Rodape", filhos: [] }
+]};
+// Gera os passos begin/complete seguindo child -> sibling -> return
+function passos(raiz) {
+  const saida = [];
+  (function andar(no) {
+    saida.push("beginWork " + no.id);
+    no.filhos.forEach(andar);
+    saida.push("completeWork " + no.id);
+  })(raiz);
+  return saida;
+}
+const TODOS = passos(ARVORE);
+
+function App() {
+  const [feitos, setFeitos] = useState(0);
+  return h("div", null,
+    h("div", { style: { display: "flex", gap: 10 } },
+      h("button", { onClick: function () {
+          setFeitos(Math.min(TODOS.length, feitos + 1));
+        } }, "Avançar uma unidade"),
+      h("button", { className: "sec2",
+        onClick: function () { setFeitos(0); } }, "Reiniciar")),
+    h("ol", { style: { fontFamily: "monospace", fontSize: 14,
+        color: "#9db4bb" } },
+      TODOS.slice(0, feitos).map(function (passo, i) {
+        return h("li", { key: i, style: {
+          color: passo.indexOf("begin") === 0 ? "#61dafb" : "#4ade80"
+        } }, passo);
+      })),
+    h("p", { style: { color: "#9db4bb", fontSize: 14 } },
+      feitos, " de ", TODOS.length, " unidades. Como a travessia ",
+      "usa ponteiros (não recursão), o React pode pausar entre ",
+      "unidades e retomar depois — é a base da concorrência."));
+}
+montar(h(App));`
+},
+{
+  id: "s9-2", capitulo: 9, numero: 2,
+  titulo: "Renderização interrompível e prioridades",
+  desc: "Urgente × transição, ceder a thread, expiração anti-starvation e o que nunca é interrompido.",
+  teoria: `
+<p>Antes do React 18, render era tudo-ou-nada: uma atualização pesada bloqueava a thread principal até terminar, e cliques e teclas esperavam na fila do navegador. A <strong>renderização concorrente</strong> muda o contrato: renders de baixa prioridade trabalham em fatias, <strong>cedem a thread</strong> periodicamente (para o navegador pintar e processar entrada) e podem ser <strong>interrompidos</strong> por trabalho urgente — o rascunho é descartado e refeito depois.</p>
+<h3>A escala de prioridades</h3>
+<ul>
+<li><strong>Síncrona/discreta:</strong> clique, tecla, toque — o usuário espera resposta imediata; renderiza já, sem fatiar.</li>
+<li><strong>Contínua:</strong> scroll, arrastar, hover — urgente, mas pode agrupar.</li>
+<li><strong>Transição:</strong> navegação, filtro pesado, troca de aba — pode esperar e ser interrompida (seção 3).</li>
+<li><strong>Idle:</strong> pré-renderização, trabalho especulativo — só no ócio.</li>
+</ul>
+<h3>Expiração: ninguém espera para sempre</h3>
+<p>Prioridade pura causaria <em>starvation</em>: transições adiadas eternamente por trabalho urgente. Cada lane tem um <strong>tempo de expiração</strong>; vencido o prazo, a atualização é promovida e roda de forma síncrona até o fim. O scheduler (o especialista do capítulo) implementa exatamente isso: expirado fura a fila, mas continua cedendo entre unidades se estourar o orçamento.</p>
+<h3>O que nunca é interrompido</h3>
+<ul>
+<li>O <strong>commit</strong>: aplicar mudanças ao DOM e rodar layout effects é síncrono — a tela nunca mostra meia árvore.</li>
+<li>Atualizações síncronas (<code>flushSync</code>) e o render inicial de uma interação discreta.</li>
+<li>Efeitos passivos (<code>useEffect</code>) rodam depois da pintura, mas uma vez começados, rodam até o fim — efeito pesado também bloqueia; quebre o trabalho dentro dele.</li>
+</ul>
+<div class="armadilha"><b>Armadilha:</b> concorrência não torna trabalho pesado barato — torna ele <em>interrompível</em>. Filtrar 100 mil itens continua custando o mesmo total de CPU; a diferença é que a digitação responde no meio. Quem precisa de menos CPU volta ao capítulo 8: memoizar, virtualizar, mover para worker.</div>
+<p>No exemplo, uma fila simulada processa unidades de trabalho: dispare a transição pesada e depois um clique urgente — ele fura a fila e a transição retoma.</p>`,
+  exemploTitulo: "Fila de prioridades: o urgente fura a transição",
+  exemplo: String.raw`// Scheduler simulado e rotulado: fatias de trabalho com prioridade
+function App() {
+  const [log, setLog] = useState([]);
+  const [restante, setRestante] = useState(0);
+
+  function dispararTransicao() {
+    setRestante(6);
+    setLog(log.concat(["transição enfileirada (6 unidades)"]));
+  }
+  function cliqueUrgente() {
+    setLog(log.concat(["clique urgente processado AGORA"]));
+  }
+  function avancar() {
+    if (restante <= 0) return;
+    const novo = restante - 1;
+    setRestante(novo);
+    setLog(log.concat([novo === 0
+      ? "transição concluída e commitada"
+      : "fatia da transição feita, cede a thread (" +
+        novo + " restantes)"]));
+  }
+  return h("div", null,
+    h("div", { style: { display: "flex", gap: 10, flexWrap: "wrap" } },
+      h("button", { onClick: dispararTransicao },
+        "Disparar transição pesada"),
+      h("button", { className: "sec2", onClick: avancar },
+        "Rodar uma fatia"),
+      h("button", { className: "sec2", onClick: cliqueUrgente },
+        "Clique urgente")),
+    h("ol", { style: { fontFamily: "monospace", fontSize: 14,
+        color: "#9db4bb" } },
+      log.slice(-7).map(function (linha, i) {
+        return h("li", { key: i }, linha);
+      })),
+    h("p", { style: { color: "#9db4bb", fontSize: 14 } },
+      "Intercale: transição, fatia, clique urgente, fatias. ",
+      "O urgente nunca espera a transição terminar — e a tela ",
+      "só muda no commit, no fim."));
+}
+montar(h(App));`
+},
+{
+  id: "s9-3", capitulo: 9, numero: 3,
+  titulo: "startTransition e useTransition: urgência declarada",
+  desc: "Marcar atualização como interrompível, isPending, o input que não pode ser transição e navegação suave.",
+  teoria: `
+<p><code>startTransition</code> é você dizendo ao React: <em>"esta atualização pode esperar"</em>. Tudo que é setado dentro do callback vira lane de transição — renderiza em fatias, pode ser interrompido por digitação e, crucialmente, <strong>não derruba a tela atual</strong>: enquanto a transição não commita, a UI antiga continua visível e interativa. <code>useTransition</code> devolve também <code>isPending</code> para mostrar progresso sutil sem trocar a tela.</p>
+<pre><code>const [pendente, startTransition] = useTransition();
+function aoDigitar(e) {
+  setBusca(e.target.value);            // urgente: o input responde já
+  startTransition(() =&gt; {
+    setFiltro(e.target.value);         // transição: a lista pesada espera
+  });
+}</code></pre>
+<h3>As regras do jogo</h3>
+<ul>
+<li><strong>O input nunca é transição.</strong> Campo controlado cuja atualização é transição parece travado: a tecla não aparece até o render pesado terminar. Urgente é o que o usuário está tocando; transição é a consequência cara.</li>
+<li><strong>Transição não é debounce:</strong> ela não atrasa o início — começa já, em baixa prioridade, e cada nova tecla <em>reinicia</em> o render da transição com o valor mais novo, descartando o rascunho. Não há espera artificial nem valor velho commitado no meio.</li>
+<li><strong><code>isPending</code> é para feedback discreto:</strong> esmaecer a lista antiga, um spinner pequeno no canto. Trocar a tela inteira por loading anula o benefício — para isso já existia o estado de carregamento.</li>
+<li>Atualizações assíncronas dentro da transição (após <code>await</code>) precisam de novo <code>startTransition</code> no trecho síncrono que seta o estado — a marcação vale para o callback, não para o futuro.</li>
+<li>Navegação entre rotas é o caso clássico: a página atual fica até a próxima estar pronta (com Suspense, seção 5), em vez de piscar um esqueleto a cada clique.</li>
+</ul>
+<div class="destaque"><b>Pergunta de desenho:</b> diante de cada setState caro, pergunte "o usuário está esperando <em>isto</em> ou esperando <em>resposta ao toque</em>?". Resposta ao toque é urgente; o resto é candidato a transição.</div>
+<p>O runtime não tem transitions; o exemplo simula com um valor urgente (o input) e um valor de transição que só commita depois de fatias de trabalho — digite rápido e veja o input nunca travar.</p>`,
+  exemploTitulo: "Input urgente, lista em transição (simulado)",
+  exemplo: String.raw`// Transição simulada e rotulada: o valor urgente atualiza já;
+// o de transição commita depois, descartando rascunhos velhos.
+const NOMES = [];
+for (let i = 0; i < 3000; i++) NOMES.push("produto-" + i);
+
+function App() {
+  const [busca, setBusca] = useState("");
+  const [filtro, setFiltro] = useState("");
+  const [pendente, setPendente] = useState(false);
+  const temporizador = useRef(null);
+
+  function aoDigitar(e) {
+    const valor = e.target.value;
+    setBusca(valor); // urgente
+    setPendente(true);
+    if (temporizador.current) clearTimeout(temporizador.current);
+    temporizador.current = setTimeout(function () {
+      setFiltro(valor); // transição commita com o valor mais novo
+      setPendente(false);
+    }, 450);
+  }
+  const resultados = NOMES.filter(function (nome) {
+    return nome.indexOf(filtro) !== -1;
+  });
+  return h("div", null,
+    h("label", { style: { display: "block", marginBottom: 10 } },
+      "Buscar: ",
+      h("input", { value: busca, onChange: aoDigitar,
+        placeholder: "produto-29",
+        style: { padding: "8px 10px", borderRadius: 8,
+          border: "1px solid #2a3f47", background: "#0b1114",
+          color: "#e8f4f7" } })),
+    h("p", { style: { opacity: pendente ? 0.45 : 1,
+        transition: "opacity .2s" } },
+      resultados.length, " resultados para \"", filtro, "\"",
+      pendente ? " (atualizando…)" : ""),
+    h("ul", { style: { color: "#9db4bb", fontSize: 14,
+        opacity: pendente ? 0.45 : 1 } },
+      resultados.slice(0, 5).map(function (nome) {
+        return h("li", { key: nome }, nome);
+      })),
+    h("p", { style: { color: "#9db4bb", fontSize: 14 } },
+      "O input responde na hora; a lista antiga fica visível ",
+      "esmaecida (isPending) até a transição commitar."));
+}
+montar(h(App));`
+},
+{
+  id: "s9-4", capitulo: 9, numero: 4,
+  titulo: "useDeferredValue: a UI velha como recurso",
+  desc: "Valor adiado, conteúdo obsoleto intencional, diferença para debounce e quando preferir cada um.",
+  teoria: `
+<p><code>useDeferredValue(valor)</code> devolve uma cópia do valor que <strong>fica para trás</strong> durante atualizações urgentes: o React renderiza primeiro com o valor antigo (rápido, tela responsiva) e depois re-renderiza em segundo plano com o novo. É a mesma maquinaria das transitions, mas aplicada a um <em>valor</em> em vez de a um <em>setState</em> — ideal quando o valor vem de props ou de um pai que você não controla.</p>
+<pre><code>function Lista({ busca }) {
+  const buscaAdiada = useDeferredValue(busca);
+  const obsoleto = busca !== buscaAdiada;
+  const itens = useMemo(() =&gt; filtrar(buscaAdiada), [buscaAdiada]);
+  return &lt;ul style={{ opacity: obsoleto ? 0.5 : 1 }}&gt;…&lt;/ul&gt;;
+}</code></pre>
+<h3>Deferred × transition × debounce</h3>
+<ul>
+<li><strong>Transition</strong> quando você controla o setState: marca a atualização na origem.</li>
+<li><strong>Deferred</strong> quando o valor chega pronto (prop, contexto, store): adia o <em>consumo</em> caro dele.</li>
+<li><strong>Debounce</strong> atrasa por tempo fixo e pode mostrar valor velho por mais tempo que o necessário; deferred não tem atraso artificial — ele acompanha assim que a thread libera, e em máquina rápida nem aparece. Debounce continua certo para <em>rede</em> (não disparar requisição a cada tecla, capítulo 5); deferred é para <em>render</em>.</li>
+</ul>
+<h3>Conteúdo obsoleto é um estado de UI</h3>
+<p>Mostrar dado velho sem avisar é bug; mostrar esmaecido com <code>aria-busy</code> é desenho. O padrão é comparar valor e adiado para saber que está obsoleto e comunicar: opacidade, indicador discreto, <code>aria-busy="true"</code> na região. E o componente caro que consome o valor adiado deve ser memoizado (capítulo 8) para o render urgente não pagá-lo duas vezes.</p>
+<div class="armadilha"><b>Armadilha:</b> adiar o valor que alimenta o próprio input ou um cálculo do qual o usuário depende para continuar digitando. Deferred é para a consequência cara, nunca para o controle na mão do usuário — mesma regra da seção 3, vista do outro lado.</div>
+<p>O exercício 3 implementa a máquina do valor adiado (urgente fura, intermediários são descartados). No exemplo, o adiado simulado atrasa em relação ao digitado e a lista sinaliza o estado obsoleto.</p>`,
+  exemploTitulo: "Valor adiado e o estado obsoleto sinalizado",
+  exemplo: String.raw`// useDeferredValue simulado e rotulado: o adiado acompanha depois
+function App() {
+  const [valor, setValor] = useState(20);
+  const [adiado, setAdiado] = useState(20);
+  const temporizador = useRef(null);
+  const obsoleto = valor !== adiado;
+
+  function aoMudar(e) {
+    const novo = Number(e.target.value);
+    setValor(novo);
+    if (temporizador.current) clearTimeout(temporizador.current);
+    temporizador.current = setTimeout(function () {
+      setAdiado(novo);
+    }, 500);
+  }
+  const barras = [];
+  for (let i = 0; i < adiado; i++) {
+    barras.push(h("div", { key: i, style: { width: 8,
+      height: 12 + (i * 37) % 60, background: "#2ea9c9",
+      borderRadius: 3 } }));
+  }
+  return h("div", null,
+    h("label", { style: { display: "block", marginBottom: 12 } },
+      "Quantidade: ", h("strong", null, valor),
+      h("input", { type: "range", min: 5, max: 60, value: valor,
+        onChange: aoMudar,
+        style: { display: "block", width: "100%", marginTop: 8 } })),
+    h("div", { "aria-busy": obsoleto, style: { display: "flex",
+        gap: 3, alignItems: "flex-end", minHeight: 76,
+        opacity: obsoleto ? 0.4 : 1, transition: "opacity .2s" } },
+      barras),
+    h("p", { style: { color: "#9db4bb", fontSize: 14 } },
+      obsoleto
+        ? "Gráfico obsoleto (mostra " + adiado + ") enquanto o " +
+          "valor novo (" + valor + ") renderiza em segundo plano."
+        : "Gráfico em dia com o valor " + valor + "."));
+}
+montar(h(App));`
+}
+);
+
+SECOES.push(
+{
+  id: "s9-5", capitulo: 9, numero: 5,
+  titulo: "Suspense para dados e o fim das waterfalls",
+  desc: "Fetch-on-render × render-as-you-fetch, preload, fronteiras e ordem de revelação.",
+  teoria: `
+<p>Suspense nasceu para código (lazy, capítulo 7) e virou o mecanismo de <strong>espera declarativa</strong> do React: um componente que ainda não tem o dado "suspende" lançando uma promessa, a fronteira mais próxima mostra o fallback, e quando a promessa resolve, o React re-renderiza. Frameworks e bibliotecas de query (capítulo 5) expõem isso; o desenho de onde suspender e onde colocar fronteiras é seu.</p>
+<h3>Waterfall: o inimigo silencioso</h3>
+<p>O padrão ingênuo — renderizar, buscar no efeito, renderizar o filho, buscar no efeito do filho — serializa esperas que poderiam ser paralelas: cada nível só descobre o que precisa depois que o anterior termina. É a <strong>waterfall</strong>: tempo total = soma dos tempos, quando poderia ser o máximo.</p>
+<ul>
+<li><strong>Fetch-on-render</strong> (efeito): simples, mas serializa e mostra loading em cascata.</li>
+<li><strong>Render-as-you-fetch:</strong> dispare as buscas <em>antes</em> de renderizar (no clique, no loader da rota, no preload) e renderize já com os recursos em andamento; cada fronteira revela quando seu dado chega. Tempo total ≈ o recurso mais lento.</li>
+<li><strong>Preload na intenção:</strong> hover/foco num link já dispara o chunk e os dados da próxima tela — quando o clique acontece, metade do caminho andou.</li>
+</ul>
+<p>O exercício 4 mede essa diferença como grafo de dependências: caminho crítico da cascata contra o paralelo ideal.</p>
+<h3>Fronteiras e ordem de revelação</h3>
+<ul>
+<li>Fronteira <strong>alta</strong> (página inteira): um dado lento apaga tudo. Fronteira <strong>baixa</strong> demais: pipoca de esqueletos aparecendo fora de ordem, layout pulando (CLS, capítulo 8).</li>
+<li>O desenho maduro agrupa por <strong>unidade de significado</strong>: cabeçalho revela junto, lista revela quando pronta, widget secundário por último — e esqueletos têm o tamanho final.</li>
+<li>Quando vários itens revelam, a <strong>ordem</strong> importa: revelar de cima para baixo (forwards) evita que conteúdo abaixo empurre o que o usuário já lê; revelar juntos (together) serve para grades; de baixo para cima (backwards) é raro. O exercício 5 implementa os três modos.</li>
+<li>Transição + Suspense: navegar dentro de <code>startTransition</code> mantém a tela atual até a nova estar pronta, em vez de mostrar fallback — fallback é para a primeira carga; transição é para as seguintes.</li>
+</ul>
+<div class="destaque"><b>Regra prática:</b> busque o mais cedo possível (preload/loader), suspenda o mais perto possível do dado, revele na ordem em que o olho lê. As três decisões juntas eliminam quase todo "loading" percebido.</div>
+<p>No exemplo, três recursos com tempos diferentes: no modo cascata eles somam; no modo paralelo, revelam conforme chegam.</p>`,
+  exemploTitulo: "Cascata × paralelo: o mesmo dado, outro desenho",
+  exemplo: String.raw`const RECURSOS = [
+  { id: "usuario", duracao: 600 },
+  { id: "pedidos", duracao: 900 },
+  { id: "recomendacoes", duracao: 500 }
+];
+
+function App() {
+  const [modo, setModo] = useState(null);
+  const [prontos, setProntos] = useState([]);
+  const temporizadores = useRef([]);
+
+  function limpar() {
+    temporizadores.current.forEach(clearTimeout);
+    temporizadores.current = [];
+  }
+  function disparar(novoModo) {
+    limpar();
+    setModo(novoModo);
+    setProntos([]);
+    let acumulado = 0;
+    RECURSOS.forEach(function (recurso) {
+      const espera = novoModo === "cascata"
+        ? (acumulado += recurso.duracao)
+        : recurso.duracao;
+      temporizadores.current.push(setTimeout(function () {
+        setProntos(function (antes) { return antes.concat(recurso.id); });
+      }, espera));
+    });
+  }
+  return h("div", null,
+    h("div", { style: { display: "flex", gap: 10 } },
+      h("button", { onClick: function () { disparar("cascata"); } },
+        "Fetch-on-render (cascata)"),
+      h("button", { className: "sec2",
+        onClick: function () { disparar("paralelo"); } },
+        "Render-as-you-fetch (paralelo)")),
+    h("ul", { style: { listStyle: "none", padding: 0 } },
+      RECURSOS.map(function (recurso) {
+        const pronto = prontos.indexOf(recurso.id) !== -1;
+        return h("li", { key: recurso.id, style: { padding: "8px 0",
+            color: pronto ? "#4ade80" : "#9db4bb" } },
+          (pronto ? "✓ " : "… ") + recurso.id +
+          " (" + recurso.duracao + "ms)" +
+          (pronto ? "" : " — fallback da fronteira"));
+      })),
+    h("p", { style: { color: "#9db4bb", fontSize: 14 } },
+      modo === "cascata"
+        ? "Cascata: 600 + 900 + 500 = 2000ms até o último."
+        : modo === "paralelo"
+          ? "Paralelo: tudo dispara junto; o último chega em 900ms."
+          : "Dispare os dois modos e compare o relógio."));
+}
+montar(h(App));`
+},
+{
+  id: "s9-6", capitulo: 9, numero: 6,
+  titulo: "Streaming e hidratação seletiva",
+  desc: "Shell primeiro, chunks fora de ordem, hidratar o que o usuário toca e o custo do JS inicial.",
+  teoria: `
+<p>Renderizar no servidor (SSR) tradicional é tudo-ou-nada: o servidor espera todos os dados, gera o HTML inteiro, o navegador baixa o JS inteiro, hidrata tudo — só então a página responde. <strong>Streaming</strong> quebra isso em pedaços: o servidor envia o <strong>shell</strong> (layout, cabeçalho, esqueletos) imediatamente e vai empurrando cada fronteira de Suspense conforme os dados chegam, <strong>fora de ordem</strong>, com um scriptzinho que encaixa cada pedaço no lugar.</p>
+<h3>Hidratação seletiva</h3>
+<p>Com o HTML chegando em pedaços, a hidratação também pode ser seletiva: cada fronteira hidrata quando seu código e dados estão prontos, sem esperar o resto. E o detalhe genial: se o usuário <strong>clica numa parte ainda não hidratada</strong>, o React prioriza hidratar aquela parte primeiro — a interação é capturada, a hidratação daquela fronteira fura a fila e o clique é reexecutado. O exercício 6 simula essa fila de prioridades.</p>
+<ul>
+<li><strong>TTFB e FCP</strong> melhoram porque o shell não espera o dado mais lento.</li>
+<li><strong>INP</strong> melhora porque hidratar tudo de uma vez é uma tarefa longa; em pedaços, a thread respira entre fronteiras.</li>
+<li>O custo: complexidade de servidor, cache por pedaço (capítulos 12–13) e a disciplina de fronteiras bem desenhadas (seção 5). Streaming com fronteira única é SSR com outro nome.</li>
+</ul>
+<h3>O HTML que chega já é a interface</h3>
+<p>Enquanto o JS não hidrata, o HTML do servidor já pinta, já é lido por buscadores e já mostra conteúdo — mas botões ainda não respondem. Por isso o desenho de mestre trata o período pré-hidratação: links funcionam como links (HTML semântico, capítulo 1), formulários podem submeter de verdade, e nada essencial depende de um clique nos primeiros milissegundos. É também por que <strong>reduzir o JS inicial</strong> (code splitting, capítulo 8; server components, capítulo 12) vale tanto: menos código para baixar, parsear e hidratar.</p>
+<div class="armadilha"><b>Armadilha:</b> hidratação que discorda do HTML do servidor (data/hora renderizada dos dois lados, <code>window</code> no render, ids aleatórios) força o React a descartar e re-renderizar no cliente — você paga SSR e CSR. Use <code>useId</code> (capítulo 2) e renderize o instável só depois de montar.</div>
+<p>No exemplo, uma página simulada chega em chunks e hidrata em fila; clique num chunk pendente para ele furar a fila, como na hidratação seletiva.</p>`,
+  exemploTitulo: "Chunks chegando e hidratação priorizada pelo clique",
+  exemplo: String.raw`const PARTES = [
+  { id: "cabecalho", chegaEm: 0 },
+  { id: "lista", chegaEm: 700 },
+  { id: "grafico", chegaEm: 1400 },
+  { id: "rodape", chegaEm: 2100 }
+];
+
+function App() {
+  const [chegaram, setChegaram] = useState(["cabecalho"]);
+  const [hidratadas, setHidratadas] = useState([]);
+  const [prioridade, setPrioridade] = useState(null);
+  const temporizadores = useRef([]);
+
+  function reiniciar() {
+    temporizadores.current.forEach(clearTimeout);
+    temporizadores.current = [];
+    setChegaram(["cabecalho"]);
+    setHidratadas([]);
+    setPrioridade(null);
+    PARTES.slice(1).forEach(function (parte) {
+      temporizadores.current.push(setTimeout(function () {
+        setChegaram(function (antes) { return antes.concat(parte.id); });
+      }, parte.chegaEm));
+    });
+    // fila de hidratação: uma parte a cada 900ms, na ordem —
+    // exceto a que o usuário tocou, que fura a fila
+    let ordem = PARTES.map(function (p) { return p.id; });
+    ordem.forEach(function (id, i) {
+      temporizadores.current.push(setTimeout(function () {
+        setHidratadas(function (antes) {
+          return antes.indexOf(id) === -1 ? antes.concat(id) : antes;
+        });
+      }, 900 * (i + 1)));
+    });
+  }
+  function tocar(id) {
+    setPrioridade(id);
+    setHidratadas(function (antes) {
+      return antes.indexOf(id) === -1 ? antes.concat(id) : antes;
+    });
+  }
+  return h("div", null,
+    h("button", { onClick: reiniciar }, "Carregar a página (streaming)"),
+    h("div", { style: { display: "grid", gap: 10, marginTop: 16 } },
+      PARTES.map(function (parte) {
+        const chegou = chegaram.indexOf(parte.id) !== -1;
+        const hidratada = hidratadas.indexOf(parte.id) !== -1;
+        return h("button", { key: parte.id, className: "sec2",
+          disabled: !chegou,
+          onClick: function () { tocar(parte.id); },
+          style: { textAlign: "left",
+            borderColor: hidratada ? "#4ade80" : undefined } },
+          parte.id + " — " + (!chegou ? "aguardando chunk…"
+            : hidratada ? "hidratada, interativa ✓"
+            : "HTML visível, aguardando hidratação (clique para priorizar)"));
+      })),
+    h("p", { style: { color: "#9db4bb", fontSize: 14 } },
+      prioridade
+        ? "Você tocou em \"" + prioridade + "\": ela furou a fila " +
+          "de hidratação, como faz o React de verdade."
+        : "O shell pinta já; cada fronteira chega e hidrata no seu ritmo."));
+}
+montar(h(App));`
+},
+{
+  id: "s9-7", capitulo: 9, numero: 7,
+  titulo: "Tearing, batching automático e StrictMode",
+  desc: "Leitura inconsistente de store externa, useSyncExternalStore como antídoto e efeitos duplos intencionais.",
+  teoria: `
+<p>Concorrência cria um problema novo: um render pode começar, ser pausado, e nesse intervalo uma <strong>store externa</strong> (Redux, Zustand, um objeto global) muda. Se metade dos componentes leu o valor antigo e a outra metade lê o novo, a tela mostra uma combinação que <strong>nunca existiu</strong> — isso é <em>tearing</em> (rasgo). Estado do próprio React não rasga, porque cada render trabalha sobre um snapshot consistente; o perigo é só com fontes externas lidas durante o render.</p>
+<h3>O antídoto: useSyncExternalStore</h3>
+<p>O hook (capítulos 2 e 4) resolve com três garantias: <code>getSnapshot</code> precisa devolver <strong>referência cacheada</strong> (mesmo valor, mesma identidade, senão loop infinito); o React confere o snapshot antes do commit e, se mudou durante o render, <strong>recomeça o render de forma síncrona</strong> com o valor novo; e a assinatura força atualização quando a store notifica. O exercício 7 implementa o guardião dessa consistência: capturar o snapshot no início do render e detectar a mudança no fim.</p>
+<h3>Batching automático</h3>
+<p>Desde o React 18, atualizações são agrupadas em <strong>qualquer contexto</strong> — evento, timeout, promise, listener nativo — num único render. Antes, fora de eventos do React cada setter renderizava separado. Consequências práticas: menos renders intermediários, mas também menos "telas de passagem" que código antigo assumia; quando você precisa do DOM atualizado <em>agora</em> (medir após expandir), <code>flushSync</code> força o commit síncrono — use com parcimônia, ele desliga a concorrência naquele trecho. O exercício 2 simula as regras de agrupamento e bailout.</p>
+<h3>StrictMode: o fiscal intencional</h3>
+<ul>
+<li>Em desenvolvimento, o StrictMode <strong>renderiza duas vezes</strong>, monta, desmonta e remonta efeitos (setup → cleanup → setup) e repete reducers/updaters — para expor impureza, efeito sem cleanup e estado que assume montagem única.</li>
+<li>Se seu efeito quebra no segundo setup, ele quebraria em produção numa remontagem real (navegação, Suspense revelando de novo). O conserto nunca é desligar o StrictMode: é cleanup correto e efeito idempotente (capítulo 2).</li>
+<li>Nada disso acontece no build de produção — o custo é zero para o usuário e alto para o bug, que é o ponto.</li>
+</ul>
+<div class="destaque"><b>Fio condutor:</b> tearing, batching e StrictMode são o mesmo tema — o React pode renderizar mais vezes, em outra ordem e com pausas. Código puro, snapshot consistente e cleanup correto sobrevivem a qualquer escalonamento; o resto é sorte.</div>
+<p>No exemplo, uma store externa muda no meio de um "render" simulado: sem guardião, os componentes leem versões diferentes; com snapshot capturado, a leitura é consistente e a mudança é detectada.</p>`,
+  exemploTitulo: "Tearing ao vivo: leitura rasgada × snapshot consistente",
+  exemplo: String.raw`// Store externa mutável, fora do React
+const store = { versao: 1, preco: 100 };
+
+function App() {
+  const [log, setLog] = useState([]);
+  function registrar(linhas) { setLog(linhas); }
+
+  function renderSemGuardiao() {
+    store.versao = 1; store.preco = 100;
+    const leituraA = store.preco;      // componente A lê
+    store.versao = 2; store.preco = 80; // store muda no meio
+    const leituraB = store.preco;      // componente B lê
+    registrar([
+      "A leu R$ " + leituraA + " (versão 1)",
+      "B leu R$ " + leituraB + " (versão 2)",
+      "Tela rasgada: total que nunca existiu = R$ " +
+        (leituraA + leituraB)
+    ]);
+  }
+  function renderComGuardiao() {
+    store.versao = 1; store.preco = 100;
+    const snapshot = store.preco;      // captura no início do render
+    store.versao = 2; store.preco = 80;
+    const consistente = Object.is(store.preco, snapshot);
+    registrar([
+      "Snapshot capturado: R$ " + snapshot,
+      "A e B leem o snapshot: R$ " + snapshot + " e R$ " + snapshot,
+      consistente
+        ? "Consistente: commit normal."
+        : "Store mudou durante o render: React recomeça " +
+          "síncrono com R$ " + store.preco + " (sem rasgo)."
+    ]);
+  }
+  return h("div", null,
+    h("div", { style: { display: "flex", gap: 10, flexWrap: "wrap" } },
+      h("button", { onClick: renderSemGuardiao },
+        "Render sem guardião"),
+      h("button", { className: "sec2", onClick: renderComGuardiao },
+        "Com snapshot (useSyncExternalStore)")),
+    h("ol", { style: { fontFamily: "monospace", fontSize: 14,
+        color: "#9db4bb" } },
+      log.map(function (linha, i) {
+        return h("li", { key: i }, linha);
+      })),
+    h("p", { style: { color: "#9db4bb", fontSize: 14 } },
+      "Tearing só acontece com fonte externa lida no render. ",
+      "Snapshot cacheado + conferência antes do commit eliminam o rasgo."));
+}
+montar(h(App));`
+},
+{
+  id: "s9-8", capitulo: 9, numero: 8,
+  titulo: "Ler o código-fonte do React sem medo",
+  desc: "Mapa dos pacotes, onde mora cada conceito do curso e um método para estudar o internals.",
+  teoria: `
+<p>O último degrau do mestre é abrir o repositório do React e se orientar. Não para decorar — para responder perguntas que a documentação não responde: "em que ordem exatamente os efeitos rodam?", "quando uma lane expira?", "o que o commit faz antes de pintar?". O código é grande, mas o mapa é pequeno.</p>
+<h3>O mapa dos pacotes</h3>
+<table>
+<tr><th>Pacote</th><th>O que mora lá</th><th>Capítulo do curso</th></tr>
+<tr><td><code>react</code></td><td>API pública: createElement, hooks (a fachada), memo, lazy</td><td>1, 2, 7, 8</td></tr>
+<tr><td><code>react-reconciler</code></td><td>O coração: fiber, work loop, lanes, commit, Suspense</td><td>1, 9</td></tr>
+<tr><td><code>react-dom</code></td><td>O renderizador do navegador: DOM, eventos, hidratação</td><td>1, 9</td></tr>
+<tr><td><code>scheduler</code></td><td>Fila de prioridades com expiração e ceder a thread</td><td>9</td></tr>
+<tr><td><code>react-server-dom-*</code></td><td>Protocolo dos server components</td><td>12</td></tr>
+</table>
+<h3>Arquivos que valem a visita</h3>
+<ul>
+<li><code>ReactFiberWorkLoop.js</code> — o laço principal: escolher lane, renderizar em fatias, commitar. É onde "interrompível" vira código.</li>
+<li><code>ReactFiberLane.js</code> — a aritmética de bits do exercício 1, com os tempos de expiração de cada lane.</li>
+<li><code>ReactFiberHooks.js</code> — cada hook como lista ligada no fiber; compare com o runtime simulado do curso e veja o que foi simplificado.</li>
+<li><code>ReactFiberCommitWork.js</code> — a passada síncrona: mutações, layout effects, e onde os efeitos passivos são agendados.</li>
+<li><code>Scheduler.js</code> — heap de tarefas por expiração, <code>shouldYield</code> e a conversa com o navegador via MessageChannel.</li>
+</ul>
+<h3>Método de leitura</h3>
+<ol>
+<li>Comece por uma <strong>pergunta</strong>, não pela primeira linha. Siga a chamada a partir da API pública até o reconciler.</li>
+<li>Ignore os ramos de <code>__DEV__</code> na primeira passada: são avisos, não comportamento.</li>
+<li>Leia os <strong>comentários de invariante</strong> — o time do React documenta o porquê onde o código é contraintuitivo. É a melhor aula de arquitetura do repositório.</li>
+<li>Confira sua hipótese com um experimento mínimo (um componente, um log) antes de acreditar nela.</li>
+</ol>
+<div class="destaque"><b>Por que isso importa:</b> quem leu o work loop não discute concorrência por slogan — sabe que commit é síncrono, que transição descartada não commita e que efeito passivo roda depois da pintura, porque viu onde cada coisa acontece. É a diferença entre usar o React e dominá-lo.</div>
+<p>No exemplo, um visualizador de lanes: ligue bits e veja qual prioridade vence — a mesma conta do exercício 1 e de <code>ReactFiberLane.js</code>.</p>`,
+  exemploTitulo: "Lanes em bits: qual prioridade vence?",
+  exemplo: String.raw`const LANES = [
+  { nome: "Sync", bit: 1 }, { nome: "InputContinuous", bit: 2 },
+  { nome: "Default", bit: 4 }, { nome: "Transition", bit: 8 },
+  { nome: "Idle", bit: 16 }
+];
+
+function App() {
+  const [ativas, setAtivas] = useState(1 | 8);
+  function alternar(bit) {
+    setAtivas(ativas ^ bit);
+  }
+  const vencedora = LANES.find(function (lane) {
+    return (ativas & lane.bit) !== 0;
+  });
+  return h("div", null,
+    h("div", { style: { display: "flex", gap: 10, flexWrap: "wrap" } },
+      LANES.map(function (lane) {
+        const ligada = (ativas & lane.bit) !== 0;
+        return h("button", { key: lane.nome,
+          className: ligada ? "" : "sec2",
+          onClick: function () { alternar(lane.bit); } },
+          lane.nome + " (" + lane.bit + ")");
+      })),
+    h("p", null, "Lanes ativas: ", h("strong", null, ativas),
+      " (binário ", ativas.toString(2).padStart(5, "0"), ")"),
+    h("p", { style: { color: "#9db4bb", fontSize: 14 } },
+      vencedora
+        ? "Maior prioridade = bit menos significativo aceso: " +
+          vencedora.nome + ". O work loop renderiza essa lane " +
+          "primeiro; o resto espera ou é refeito depois."
+        : "Nenhuma lane ativa: nada a renderizar."));
+}
+montar(h(App));`
+}
+);
+
+EXERCICIOS.push(
+{
+  id: "e9-1", capitulo: 9, numero: 1, xp: 35, dificuldade: "Difícil", secao: "Seção 1",
+  titulo: "Lanes: prioridades em aritmética de bits",
+  desc: "LANES e as operações do ReactFiberLane: incluir, remover, maior prioridade e ordenar a fila.",
+  enunciado: `
+<p>Implemente o núcleo da aritmética de lanes da seção 1:</p>
+<pre><code>LANES.Sync;                       // 1
+LANES.Transition;                 // 8
+let lanes = incluirLanes(LANES.Sync, LANES.Transition);  // 9
+contemLane(lanes, LANES.Transition);                     // true
+maiorPrioridade(lanes);           // 1 (bit menos significativo)
+nomeDaLane(1);                    // "Sync"
+lanes = removerLanes(lanes, LANES.Sync);                 // 8
+ordenarPorPrioridade([
+  { id: "filtro", lane: LANES.Transition },
+  { id: "tecla", lane: LANES.Sync },
+  { id: "hover", lane: LANES.InputContinuous },
+  { id: "outra-tecla", lane: LANES.Sync }
+]);                               // ["tecla", "outra-tecla", "hover", "filtro"]</code></pre>
+<ul>
+<li><code>LANES = { Sync: 1, InputContinuous: 2, Default: 4, Transition: 8, Idle: 16 }</code>.</li>
+<li><code>incluirLanes(a, b)</code> é a união; <code>removerLanes(a, b)</code> tira os bits de <code>b</code>; <code>contemLane(lanes, lane)</code> testa um bit.</li>
+<li><code>maiorPrioridade(lanes)</code> devolve o bit aceso menos significativo, ou <code>0</code> se nenhum. <code>nomeDaLane(lane)</code>: nome do bit único; <code>0</code> devolve <code>"Nenhuma"</code>; mais de um bit ou bit desconhecido lança <code>Error</code>.</li>
+<li><code>ordenarPorPrioridade(atualizacoes)</code> devolve os ids ordenados por prioridade (bit menor primeiro), estável para empates, sem mutar a entrada. Lane inválida em qualquer item lança <code>Error</code>.</li>
+</ul>`,
+  starter: String.raw`const LANES = { Sync: 1, InputContinuous: 2, Default: 4,
+  Transition: 8, Idle: 16 };
+function incluirLanes(a, b) { /* união */ }
+function removerLanes(a, b) { /* a sem os bits de b */ }
+function contemLane(lanes, lane) { /* boolean */ }
+function maiorPrioridade(lanes) { /* bit ou 0 */ }
+function nomeDaLane(lane) { /* nome, "Nenhuma" ou Error */ }
+function ordenarPorPrioridade(atualizacoes) { /* ids ordenados */ }`,
+  exporta: ["LANES", "incluirLanes", "removerLanes", "contemLane",
+    "maiorPrioridade", "nomeDaLane", "ordenarPorPrioridade"],
+  dicas: [
+    "União é OR, remover é AND com o complemento, conter é AND diferente de zero.",
+    "Bit menos significativo: lanes & -lanes (complemento de dois faz a mágica).",
+    "nomeDaLane valida: lane é potência de dois conhecida, ou zero.",
+    "Ordenação estável: decore com o índice original e desempate por ele."
+  ],
+  solucao: String.raw`const LANES = { Sync: 1, InputContinuous: 2, Default: 4,
+  Transition: 8, Idle: 16 };
+function incluirLanes(a, b) { return a | b; }
+function removerLanes(a, b) { return a & ~b; }
+function contemLane(lanes, lane) { return (lanes & lane) !== 0; }
+function maiorPrioridade(lanes) { return lanes & -lanes; }
+function nomeDaLane(lane) {
+  if (lane === 0) return "Nenhuma";
+  const nomes = Object.keys(LANES);
+  for (let i = 0; i < nomes.length; i++) {
+    if (LANES[nomes[i]] === lane) return nomes[i];
+  }
+  throw new Error("lane inválida: " + lane);
+}
+function ordenarPorPrioridade(atualizacoes) {
+  return atualizacoes
+    .map(function (atualizacao, indice) {
+      nomeDaLane(atualizacao.lane);
+      return { id: atualizacao.id, lane: atualizacao.lane,
+        indice: indice };
+    })
+    .sort(function (a, b) {
+      if (a.lane !== b.lane) return a.lane - b.lane;
+      return a.indice - b.indice;
+    })
+    .map(function (a) { return a.id; });
+}`,
+  testes: [
+    { nome: "união, remoção e contenção", fn: function (api, t) {
+      t.eq(api.LANES.Sync, 1);
+      t.eq(api.LANES.Transition, 8);
+      const lanes = api.incluirLanes(api.LANES.Sync, api.LANES.Transition);
+      t.eq(lanes, 9);
+      t.eq(api.contemLane(lanes, api.LANES.Transition), true);
+      t.eq(api.contemLane(lanes, api.LANES.Default), false);
+      t.eq(api.removerLanes(lanes, api.LANES.Sync), 8);
+      t.eq(api.incluirLanes(lanes, api.LANES.Sync), 9,
+        "incluir de novo não muda");
+    }},
+    { nome: "maior prioridade e nomes", fn: function (api, t) {
+      t.eq(api.maiorPrioridade(9), 1);
+      t.eq(api.maiorPrioridade(8 | 16), 8);
+      t.eq(api.maiorPrioridade(0), 0);
+      t.eq(api.nomeDaLane(1), "Sync");
+      t.eq(api.nomeDaLane(16), "Idle");
+      t.eq(api.nomeDaLane(0), "Nenhuma");
+      t.lanca(function () { api.nomeDaLane(9); }, Error);
+      t.lanca(function () { api.nomeDaLane(32); }, Error);
+    }},
+    { nome: "ordenar a fila com estabilidade", fn: function (api, t) {
+      const fila = [
+        { id: "filtro", lane: api.LANES.Transition },
+        { id: "tecla", lane: api.LANES.Sync },
+        { id: "hover", lane: api.LANES.InputContinuous },
+        { id: "outra-tecla", lane: api.LANES.Sync },
+        { id: "prefetch", lane: api.LANES.Idle }
+      ];
+      t.eqProfundo(api.ordenarPorPrioridade(fila),
+        ["tecla", "outra-tecla", "hover", "filtro", "prefetch"]);
+      t.eq(fila[0].id, "filtro", "entrada não é mutada");
+      t.lanca(function () {
+        api.ordenarPorPrioridade([{ id: "x", lane: 3 }]);
+      }, Error);
+    }}
+  ]
+},
+{
+  id: "e9-2", capitulo: 9, numero: 2, xp: 35, dificuldade: "Muito difícil", secao: "Seção 7",
+  titulo: "Batching automático, bailout e flushSync",
+  desc: "simularBatching(operacoes): quando cada contexto renderiza — e quando não renderiza nada.",
+  enunciado: `
+<p>Simule as regras de agrupamento da seção 7:</p>
+<pre><code>simularBatching([
+  { tipo: "evento", sets: [ { id: "contador", valor: 1 },
+                            { id: "nome", valor: "ana" } ] },
+  { tipo: "timeout", sets: [ { id: "contador", valor: 2 } ] },
+  { tipo: "set", id: "contador", valor: 2 }   // bailout: nada renderiza
+]);
+// { valores: { contador: 2, nome: "ana" },
+//   rendersPorComponente: { contador: 2, nome: 1 },
+//   totalRenders: 3, flushes: 2 }</code></pre>
+<ul>
+<li>Operações: <code>set</code> solto (aplica e faz flush imediato); <code>evento</code>, <code>timeout</code> e <code>promessa</code> com <code>sets</code> (batching automático: aplica todos, um flush no fim); <code>agendar</code> com <code>sets</code> (aplica sem flush, fica pendente); <code>flush</code> (descarrega pendentes); <code>flushSync</code> com <code>sets</code> (aplica e descarrega tudo, inclusive pendentes).</li>
+<li>Num flush, um componente renderiza <strong>uma vez</strong> se o valor atual for diferente (<code>Object.is</code>) do valor do último render — voltar ao valor renderizado dentro do mesmo batch é bailout, zero renders.</li>
+<li><code>flushes</code> conta só flushes que renderizaram pelo menos um componente. <code>valores</code> reflete todos os sets aplicados, mesmo pendentes sem flush. Tipo de operação desconhecido lança <code>Error</code>.</li>
+</ul>`,
+  starter: String.raw`function simularBatching(operacoes) {
+  // -> { valores, rendersPorComponente, totalRenders, flushes }
+}`,
+  exporta: ["simularBatching"],
+  dicas: [
+    "Guarde valores atuais, valores do último render e o conjunto de ids tocados.",
+    "Aplicar um set só muda o valor atual e marca o id como tocado.",
+    "Flush: para cada tocado, compare atual × renderizado com Object.is.",
+    "Evento/timeout/promessa/flushSync terminam em flush; agendar, não."
+  ],
+  solucao: String.raw`function simularBatching(operacoes) {
+  const valores = {};
+  const renderizados = {};
+  const rendersPorComponente = {};
+  const tocados = new Set();
+  let totalRenders = 0;
+  let flushes = 0;
+  function aplicar(sets) {
+    sets.forEach(function (set) {
+      valores[set.id] = set.valor;
+      tocados.add(set.id);
+    });
+  }
+  function flush() {
+    let renderizou = false;
+    tocados.forEach(function (id) {
+      if (!Object.is(valores[id], renderizados[id])) {
+        rendersPorComponente[id] = (rendersPorComponente[id] || 0) + 1;
+        renderizados[id] = valores[id];
+        totalRenders++;
+        renderizou = true;
+      }
+    });
+    tocados.clear();
+    if (renderizou) flushes++;
+  }
+  operacoes.forEach(function (op) {
+    if (op.tipo === "set") {
+      aplicar([{ id: op.id, valor: op.valor }]);
+      flush();
+    } else if (op.tipo === "evento" || op.tipo === "timeout" ||
+               op.tipo === "promessa" || op.tipo === "flushSync") {
+      aplicar(op.sets || []);
+      flush();
+    } else if (op.tipo === "agendar") {
+      aplicar(op.sets || []);
+    } else if (op.tipo === "flush") {
+      flush();
+    } else {
+      throw new Error("operação desconhecida: " + op.tipo);
+    }
+  });
+  return { valores: valores, rendersPorComponente: rendersPorComponente,
+    totalRenders: totalRenders, flushes: flushes };
+}`,
+  testes: [
+    { nome: "batching em evento e timeout, bailout no set igual", fn: function (api, t) {
+      t.eqProfundo(api.simularBatching([
+        { tipo: "evento", sets: [ { id: "contador", valor: 1 },
+                                  { id: "nome", valor: "ana" } ] },
+        { tipo: "timeout", sets: [ { id: "contador", valor: 2 } ] },
+        { tipo: "set", id: "contador", valor: 2 }
+      ]), { valores: { contador: 2, nome: "ana" },
+        rendersPorComponente: { contador: 2, nome: 1 },
+        totalRenders: 3, flushes: 2 });
+    }},
+    { nome: "agendar, flush, flushSync e volta ao valor", fn: function (api, t) {
+      const r = api.simularBatching([
+        { tipo: "evento", sets: [ { id: "contador", valor: 1 },
+                                  { id: "nome", valor: "ana" } ] },
+        { tipo: "agendar", sets: [ { id: "contador", valor: 3 } ] },
+        { tipo: "agendar", sets: [ { id: "nome", valor: "bia" } ] },
+        { tipo: "flush" },
+        { tipo: "flushSync", sets: [ { id: "contador", valor: 4 } ] },
+        { tipo: "evento", sets: [ { id: "contador", valor: 5 },
+                                  { id: "contador", valor: 4 } ] }
+      ]);
+      t.eqProfundo(r.valores, { contador: 4, nome: "bia" });
+      t.eqProfundo(r.rendersPorComponente, { contador: 3, nome: 2 });
+      t.eq(r.totalRenders, 5);
+      t.eq(r.flushes, 3, "o último evento voltou ao valor: bailout");
+    }},
+    { nome: "pendente sem flush e operação inválida", fn: function (api, t) {
+      const r = api.simularBatching([
+        { tipo: "agendar", sets: [ { id: "x", valor: 10 } ] }
+      ]);
+      t.eqProfundo(r.valores, { x: 10 }, "valor aplicado");
+      t.eq(r.totalRenders, 0, "mas nada renderizou ainda");
+      t.eq(r.flushes, 0);
+      t.lanca(function () {
+        api.simularBatching([{ tipo: "magia", sets: [] }]);
+      }, Error);
+    }}
+  ]
+},
+{
+  id: "e9-3", capitulo: 9, numero: 3, xp: 35, dificuldade: "Muito difícil", secao: "Seção 4",
+  titulo: "A máquina do useDeferredValue",
+  desc: "criarValorAdiado(inicial): pendente, descarte de intermediários e o urgente que fura.",
+  enunciado: `
+<p>Implemente a lógica do valor adiado da seção 4 como máquina testável:</p>
+<pre><code>const busca = criarValorAdiado("");
+busca.definir("r"); busca.definir("re"); busca.definir("rea");
+busca.estado();
+// { atual: "rea", exibido: "", pendente: true, descartados: 2 }
+busca.avancar();   // o render de fundo conclui
+busca.estado();
+// { atual: "rea", exibido: "rea", pendente: false, descartados: 2 }</code></pre>
+<ul>
+<li><code>definir(v)</code>: <code>atual</code> vira <code>v</code>; se <code>v</code> é <code>Object.is</code> igual ao <code>exibido</code>, não há pendência. Senão, fica <code>pendente</code> até <code>avancar()</code> (o render de fundo conclui e <code>exibido</code> acompanha).</li>
+<li>Definir um valor novo enquanto há pendência <strong>descarta</strong> o intermediário: <code>descartados</code> incrementa — inclusive ao voltar para o valor exibido (a pendência some, mas o intermediário foi descartado). Repetir o mesmo <code>atual</code> não descarta nada.</li>
+<li><code>definirUrgente(v)</code>: <code>atual</code> e <code>exibido</code> viram <code>v</code> na hora, pendência cancelada (contando o descarte, se havia pendência de outro valor).</li>
+<li><code>avancar()</code> sem pendência é no-op. <code>estado()</code> devolve cópia do estado.</li>
+</ul>`,
+  starter: String.raw`function criarValorAdiado(inicial) {
+  // -> { definir, definirUrgente, avancar, estado }
+}`,
+  exporta: ["criarValorAdiado"],
+  dicas: [
+    "Guarde atual, exibido, pendente (derivado de atual × exibido) e descartados.",
+    "Descarta quando: havia pendência e o novo valor difere do atual anterior.",
+    "definirUrgente com o mesmo valor pendente não descarta — ele só acelera.",
+    "pendente pode ser calculado: !Object.is(atual, exibido)."
+  ],
+  solucao: String.raw`function criarValorAdiado(inicial) {
+  let atual = inicial;
+  let exibido = inicial;
+  let descartados = 0;
+  function pendente() { return !Object.is(atual, exibido); }
+  return {
+    definir: function (valor) {
+      if (pendente() && !Object.is(valor, atual)) descartados++;
+      atual = valor;
+    },
+    definirUrgente: function (valor) {
+      if (pendente() && !Object.is(valor, atual)) descartados++;
+      atual = valor;
+      exibido = valor;
+    },
+    avancar: function () {
+      exibido = atual;
+    },
+    estado: function () {
+      return { atual: atual, exibido: exibido,
+        pendente: pendente(), descartados: descartados };
+    }
+  };
+}`,
+  testes: [
+    { nome: "intermediários descartados, exibido acompanha", fn: function (api, t) {
+      const busca = api.criarValorAdiado("");
+      busca.definir("r");
+      busca.definir("re");
+      busca.definir("rea");
+      t.eqProfundo(busca.estado(), { atual: "rea", exibido: "",
+        pendente: true, descartados: 2 });
+      busca.avancar();
+      t.eqProfundo(busca.estado(), { atual: "rea", exibido: "rea",
+        pendente: false, descartados: 2 });
+      busca.avancar();
+      t.eq(busca.estado().descartados, 2, "avancar sem pendência é no-op");
+    }},
+    { nome: "urgente fura e cancela a pendência", fn: function (api, t) {
+      const v = api.criarValorAdiado(0);
+      v.definir(1);
+      v.definirUrgente(2);
+      t.eqProfundo(v.estado(), { atual: 2, exibido: 2,
+        pendente: false, descartados: 1 });
+      v.definir(3);
+      v.definirUrgente(3);
+      t.eq(v.estado().descartados, 1,
+        "urgente com o valor pendente só acelera, não descarta");
+      t.eq(v.estado().exibido, 3);
+    }},
+    { nome: "voltar ao exibido limpa a pendência", fn: function (api, t) {
+      const v = api.criarValorAdiado("a");
+      v.definir("b");
+      v.definir("b");
+      t.eq(v.estado().descartados, 0, "repetir o atual não descarta");
+      v.definir("a");
+      t.eqProfundo(v.estado(), { atual: "a", exibido: "a",
+        pendente: false, descartados: 1 });
+      v.definir("a");
+      t.eq(v.estado().pendente, false);
+    }}
+  ]
+},
+{
+  id: "e9-4", capitulo: 9, numero: 4, xp: 35, dificuldade: "Muito difícil", secao: "Seção 5",
+  titulo: "Waterfall medida: caminho crítico da cascata",
+  desc: "analisarCascata(recursos): início/fim por dependência, caminho crítico e economia do paralelo.",
+  enunciado: `
+<p>Meça a waterfall da seção 5 como grafo de dependências:</p>
+<pre><code>analisarCascata([
+  { id: "usuario", duracao: 600, dependeDe: [] },
+  { id: "pedidos", duracao: 900, dependeDe: ["usuario"] },
+  { id: "recomendacoes", duracao: 500, dependeDe: ["usuario"] },
+  { id: "perfil", duracao: 300, dependeDe: [] }
+]);
+// cascata: tempoTotal 1500, caminhoCritico ["usuario", "pedidos"]
+// paralelo: tempoTotal 900 · economia 600 · gargalo "pedidos"</code></pre>
+<ul>
+<li>Na <strong>cascata</strong> (fetch-on-render), um recurso só começa quando <strong>todas</strong> as dependências terminam: <code>inicio = max(fim das dependências)</code> (0 sem dependências), <code>fim = inicio + duracao</code>.</li>
+<li>No <strong>paralelo</strong> (render-as-you-fetch com preload), tudo dispara em 0: <code>tempoTotal</code> é a maior duração. <code>economia = cascata - paralelo</code>.</li>
+<li><code>caminhoCritico</code>: do recurso que termina por último (empate: o primeiro na entrada) voltando pela dependência que terminou por último (mesmo desempate), na ordem de execução. <code>gargalo</code> é o recurso de maior duração <em>no caminho crítico</em> (empate: o primeiro do caminho).</li>
+<li>Dependência inexistente ou ciclo lançam <code>Error</code>. Lista vazia: totais 0, caminho vazio, <code>gargalo: null</code>.</li>
+</ul>`,
+  starter: String.raw`function analisarCascata(recursos) {
+  // recursos: [{ id, duracao, dependeDe }]
+  // -> { cascata: { tempoTotal, inicio, fim, caminhoCritico },
+  //      paralelo: { tempoTotal }, economia, gargalo }
+}`,
+  exporta: ["analisarCascata"],
+  dicas: [
+    "DFS memoizada calcula fim de cada recurso; pilha de visita detecta ciclo.",
+    "inicio é o maior fim entre as dependências; sem dependências, 0.",
+    "Caminho crítico: comece do maior fim e volte pela dependência de maior fim.",
+    "Desempates sempre pelo primeiro na ordem de entrada — guarde o índice."
+  ],
+  solucao: String.raw`function analisarCascata(recursos) {
+  const porId = new Map();
+  const indice = new Map();
+  recursos.forEach(function (r, i) {
+    porId.set(r.id, r);
+    indice.set(r.id, i);
+  });
+  const inicio = {};
+  const fim = {};
+  const visitando = new Set();
+  function calcular(id) {
+    if (fim[id] !== undefined) return fim[id];
+    const recurso = porId.get(id);
+    if (!recurso) throw new Error("dependência inexistente: " + id);
+    if (visitando.has(id)) throw new Error("ciclo de dependências: " + id);
+    visitando.add(id);
+    let comeco = 0;
+    (recurso.dependeDe || []).forEach(function (dep) {
+      comeco = Math.max(comeco, calcular(dep));
+    });
+    visitando.delete(id);
+    inicio[id] = comeco;
+    fim[id] = comeco + recurso.duracao;
+    return fim[id];
+  }
+  recursos.forEach(function (r) { calcular(r.id); });
+  if (!recursos.length) {
+    return { cascata: { tempoTotal: 0, inicio: {}, fim: {},
+        caminhoCritico: [] },
+      paralelo: { tempoTotal: 0 }, economia: 0, gargalo: null };
+  }
+  let ultimo = recursos[0];
+  recursos.forEach(function (r) {
+    if (fim[r.id] > fim[ultimo.id]) ultimo = r;
+  });
+  const caminho = [ultimo.id];
+  let atual = ultimo;
+  while ((atual.dependeDe || []).length) {
+    let proxima = null;
+    atual.dependeDe.forEach(function (dep) {
+      if (!proxima || fim[dep] > fim[proxima] ||
+          (fim[dep] === fim[proxima] &&
+            indice.get(dep) < indice.get(proxima))) {
+        proxima = dep;
+      }
+    });
+    caminho.unshift(proxima);
+    atual = porId.get(proxima);
+  }
+  let gargalo = caminho[0];
+  caminho.forEach(function (id) {
+    if (porId.get(id).duracao > porId.get(gargalo).duracao) gargalo = id;
+  });
+  const tempoParalelo = Math.max.apply(null,
+    recursos.map(function (r) { return r.duracao; }));
+  return {
+    cascata: { tempoTotal: fim[ultimo.id], inicio: inicio, fim: fim,
+      caminhoCritico: caminho },
+    paralelo: { tempoTotal: tempoParalelo },
+    economia: fim[ultimo.id] - tempoParalelo,
+    gargalo: gargalo
+  };
+}`,
+  testes: [
+    { nome: "caminho crítico e economia do paralelo", fn: function (api, t) {
+      const r = api.analisarCascata([
+        { id: "usuario", duracao: 600, dependeDe: [] },
+        { id: "pedidos", duracao: 900, dependeDe: ["usuario"] },
+        { id: "recomendacoes", duracao: 500, dependeDe: ["usuario"] },
+        { id: "perfil", duracao: 300, dependeDe: [] }
+      ]);
+      t.eq(r.cascata.tempoTotal, 1500);
+      t.eqProfundo(r.cascata.inicio, { usuario: 0, pedidos: 600,
+        recomendacoes: 600, perfil: 0 });
+      t.eqProfundo(r.cascata.fim, { usuario: 600, pedidos: 1500,
+        recomendacoes: 1100, perfil: 300 });
+      t.eqProfundo(r.cascata.caminhoCritico, ["usuario", "pedidos"]);
+      t.eq(r.paralelo.tempoTotal, 900);
+      t.eq(r.economia, 600);
+      t.eq(r.gargalo, "pedidos");
+    }},
+    { nome: "cadeia profunda e junção de dependências", fn: function (api, t) {
+      const r = api.analisarCascata([
+        { id: "a", duracao: 100, dependeDe: [] },
+        { id: "b", duracao: 200, dependeDe: ["a"] },
+        { id: "c", duracao: 50, dependeDe: ["a"] },
+        { id: "d", duracao: 10, dependeDe: ["b", "c"] }
+      ]);
+      t.eq(r.cascata.inicio.d, 300, "espera a dependência mais lenta");
+      t.eq(r.cascata.tempoTotal, 310);
+      t.eqProfundo(r.cascata.caminhoCritico, ["a", "b", "d"]);
+      t.eq(r.gargalo, "b");
+    }},
+    { nome: "ciclo, dependência fantasma e vazio", fn: function (api, t) {
+      t.lanca(function () {
+        api.analisarCascata([
+          { id: "a", duracao: 1, dependeDe: ["b"] },
+          { id: "b", duracao: 1, dependeDe: ["a"] } ]);
+      }, Error);
+      t.lanca(function () {
+        api.analisarCascata([
+          { id: "a", duracao: 1, dependeDe: ["fantasma"] } ]);
+      }, Error);
+      const r = api.analisarCascata([]);
+      t.eq(r.cascata.tempoTotal, 0);
+      t.eqProfundo(r.cascata.caminhoCritico, []);
+      t.eq(r.gargalo, null);
+      t.eq(r.economia, 0);
+    }}
+  ]
+}
+);
+
+EXERCICIOS.push(
+{
+  id: "e9-5", capitulo: 9, numero: 5, xp: 35, dificuldade: "Muito difícil", secao: "Seção 5",
+  titulo: "Ordem de revelação das fronteiras de Suspense",
+  desc: "ordemRevelacao(fronteiras, modo): juntos, paraFrente e paraTras com tempos de prontidão.",
+  enunciado: `
+<p>Implemente os três modos de revelação da seção 5:</p>
+<pre><code>const fronteiras = [
+  { id: "cabecalho", prontoEm: 100 },
+  { id: "lista", prontoEm: 500 },
+  { id: "rodape", prontoEm: 200 }
+];
+ordemRevelacao(fronteiras, "paraFrente");
+// revelacoes: cabecalho@100, lista@500, rodape@500 · tempoTotal 500
+ordemRevelacao(fronteiras, "paraTras");
+// revelacoes: cabecalho@500, lista@500, rodape@200 · tempoTotal 500
+ordemRevelacao(fronteiras, "juntos");
+// todas @500 · tempoTotal 500</code></pre>
+<ul>
+<li><code>juntos</code>: todas revelam quando a última fica pronta.</li>
+<li><code>paraFrente</code>: uma fronteira só revela depois da anterior (na ordem da tela) <strong>e</strong> de estar pronta — o olho lê de cima para baixo sem pulos.</li>
+<li><code>paraTras</code>: o espelho — uma fronteira só revela depois da seguinte e de estar pronta.</li>
+<li>Retorne <code>{ revelacoes: [{ id, em }] }</code> <strong>na ordem original</strong> e <code>tempoTotal</code> (o maior <code>em</code>, 0 se vazio). Modo desconhecido lança <code>Error</code>.</li>
+</ul>`,
+  starter: String.raw`function ordemRevelacao(fronteiras, modo) {
+  // fronteiras: [{ id, prontoEm }] · modo: "juntos" | "paraFrente" | "paraTras"
+  // -> { revelacoes: [{ id, em }], tempoTotal }
+}`,
+  exporta: ["ordemRevelacao"],
+  dicas: [
+    "paraFrente é um máximo acumulado da esquerda para a direita.",
+    "paraTras é o mesmo máximo acumulado da direita para a esquerda.",
+    "juntos é o máximo global aplicado a todas.",
+    "Monte o array de tempos e só no fim zip com os ids na ordem original."
+  ],
+  solucao: String.raw`function ordemRevelacao(fronteiras, modo) {
+  if (["juntos", "paraFrente", "paraTras"].indexOf(modo) === -1) {
+    throw new Error("modo desconhecido: " + modo);
+  }
+  const tempos = new Array(fronteiras.length);
+  if (modo === "juntos") {
+    let maior = 0;
+    fronteiras.forEach(function (f) {
+      maior = Math.max(maior, f.prontoEm);
+    });
+    fronteiras.forEach(function (_, i) { tempos[i] = maior; });
+  } else if (modo === "paraFrente") {
+    let acumulado = 0;
+    fronteiras.forEach(function (f, i) {
+      acumulado = Math.max(acumulado, f.prontoEm);
+      tempos[i] = acumulado;
+    });
+  } else {
+    let acumulado = 0;
+    for (let i = fronteiras.length - 1; i >= 0; i--) {
+      acumulado = Math.max(acumulado, fronteiras[i].prontoEm);
+      tempos[i] = acumulado;
+    }
+  }
+  let tempoTotal = 0;
+  const revelacoes = fronteiras.map(function (f, i) {
+    tempoTotal = Math.max(tempoTotal, tempos[i]);
+    return { id: f.id, em: tempos[i] };
+  });
+  return { revelacoes: revelacoes, tempoTotal: tempoTotal };
+}`,
+  testes: [
+    { nome: "os três modos sobre a mesma tela", fn: function (api, t) {
+      const fronteiras = [
+        { id: "cabecalho", prontoEm: 100 },
+        { id: "lista", prontoEm: 500 },
+        { id: "rodape", prontoEm: 200 }
+      ];
+      t.eqProfundo(api.ordemRevelacao(fronteiras, "paraFrente"), {
+        revelacoes: [ { id: "cabecalho", em: 100 },
+          { id: "lista", em: 500 }, { id: "rodape", em: 500 } ],
+        tempoTotal: 500 });
+      t.eqProfundo(api.ordemRevelacao(fronteiras, "paraTras"), {
+        revelacoes: [ { id: "cabecalho", em: 500 },
+          { id: "lista", em: 500 }, { id: "rodape", em: 200 } ],
+        tempoTotal: 500 });
+      t.eqProfundo(api.ordemRevelacao(fronteiras, "juntos"), {
+        revelacoes: [ { id: "cabecalho", em: 500 },
+          { id: "lista", em: 500 }, { id: "rodape", em: 500 } ],
+        tempoTotal: 500 });
+    }},
+    { nome: "já em ordem, nenhum modo atrasa", fn: function (api, t) {
+      const fronteiras = [
+        { id: "a", prontoEm: 100 }, { id: "b", prontoEm: 200 },
+        { id: "c", prontoEm: 300 } ];
+      t.eqProfundo(api.ordemRevelacao(fronteiras, "paraFrente")
+        .revelacoes.map(function (r) { return r.em; }), [100, 200, 300]);
+      t.eq(api.ordemRevelacao(fronteiras, "paraFrente").tempoTotal, 300);
+    }},
+    { nome: "vazio e modo inválido", fn: function (api, t) {
+      t.eqProfundo(api.ordemRevelacao([], "juntos"),
+        { revelacoes: [], tempoTotal: 0 });
+      t.lanca(function () {
+        api.ordemRevelacao([], "aleatorio");
+      }, Error);
+    }}
+  ]
+},
+{
+  id: "e9-6", capitulo: 9, numero: 6, xp: 35, dificuldade: "Muito difícil", secao: "Seção 6",
+  titulo: "Hidratação seletiva: quem hidrata primeiro",
+  desc: "simularHidratacao(partes, interacoes): fila única, prontidão e o clique que fura a fila.",
+  enunciado: `
+<p>Simule a fila de hidratação seletiva da seção 6:</p>
+<pre><code>simularHidratacao([
+  { id: "cabecalho", custo: 100, prontoEm: 0 },
+  { id: "lista", custo: 300, prontoEm: 0 },
+  { id: "grafico", custo: 200, prontoEm: 500 },
+  { id: "rodape", custo: 100, prontoEm: 0 }
+], []);
+// ordem: cabecalho, lista, rodape, grafico
+// (grafico só fica pronto aos 500; rodape passa na frente)
+// interativoEm: { cabecalho: 100, lista: 400, rodape: 500, grafico: 700 }</code></pre>
+<ul>
+<li>Uma parte hidrata por vez, levando <code>custo</code> ms. Uma parte só pode começar depois de <code>prontoEm</code> (chunk e dados chegaram; padrão 0).</li>
+<li>A cada escolha, entre as partes <strong>prontas e pendentes</strong>: quem recebeu interação (<code>{ tempo, id }</code> com <code>tempo &lt;= agora</code>) fura a fila — interação mais antiga primeiro; sem interações, vale a ordem de entrada.</li>
+<li>Se nenhuma pendente está pronta, o relógio salta para o menor <code>prontoEm</code> restante (thread ociosa esperando chunk).</li>
+<li>Retorne <code>{ ordem, interativoEm, tempoTotal }</code>. Interação com id inexistente lança <code>Error</code>; interação com parte já hidratada é ignorada.</li>
+</ul>`,
+  starter: String.raw`function simularHidratacao(partes, interacoes) {
+  // partes: [{ id, custo, prontoEm? }] · interacoes: [{ tempo, id }]
+  // -> { ordem: string[], interativoEm: { id: ms }, tempoTotal }
+}`,
+  exporta: ["simularHidratacao"],
+  dicas: [
+    "Laço de eventos: relógio, conjunto de pendentes, escolha, avança o relógio pelo custo.",
+    "Prontas = pendentes com prontoEm <= relógio; se vazio, salte para o menor prontoEm.",
+    "Entre as prontas, ordene por (tem interação vencida?, tempo da interação, ordem de entrada).",
+    "Guarde a interação mais antiga de cada id num Map."
+  ],
+  solucao: String.raw`function simularHidratacao(partes, interacoes) {
+  const ids = new Set(partes.map(function (p) { return p.id; }));
+  const interacaoPorId = new Map();
+  (interacoes || []).forEach(function (interacao) {
+    if (!ids.has(interacao.id)) {
+      throw new Error("interação com parte inexistente: " + interacao.id);
+    }
+    const atual = interacaoPorId.get(interacao.id);
+    if (atual === undefined || interacao.tempo < atual) {
+      interacaoPorId.set(interacao.id, interacao.tempo);
+    }
+  });
+  const pendentes = partes.map(function (parte, indice) {
+    return { id: parte.id, custo: parte.custo,
+      prontoEm: parte.prontoEm || 0, indice: indice };
+  });
+  const ordem = [];
+  const interativoEm = {};
+  let relogio = 0;
+  while (pendentes.length) {
+    let prontas = pendentes.filter(function (p) {
+      return p.prontoEm <= relogio;
+    });
+    if (!prontas.length) {
+      relogio = Math.min.apply(null, pendentes.map(function (p) {
+        return p.prontoEm;
+      }));
+      prontas = pendentes.filter(function (p) {
+        return p.prontoEm <= relogio;
+      });
+    }
+    prontas.sort(function (a, b) {
+      const ia = interacaoPorId.get(a.id);
+      const ib = interacaoPorId.get(b.id);
+      const aFura = ia !== undefined && ia <= relogio;
+      const bFura = ib !== undefined && ib <= relogio;
+      if (aFura !== bFura) return aFura ? -1 : 1;
+      if (aFura && ia !== ib) return ia - ib;
+      return a.indice - b.indice;
+    });
+    const escolhida = prontas[0];
+    pendentes.splice(pendentes.indexOf(escolhida), 1);
+    relogio += escolhida.custo;
+    ordem.push(escolhida.id);
+    interativoEm[escolhida.id] = relogio;
+  }
+  return { ordem: ordem, interativoEm: interativoEm,
+    tempoTotal: relogio };
+}`,
+  testes: [
+    { nome: "prontidão manda: quem não chegou espera", fn: function (api, t) {
+      const r = api.simularHidratacao([
+        { id: "cabecalho", custo: 100, prontoEm: 0 },
+        { id: "lista", custo: 300, prontoEm: 0 },
+        { id: "grafico", custo: 200, prontoEm: 500 },
+        { id: "rodape", custo: 100, prontoEm: 0 }
+      ], []);
+      t.eqProfundo(r.ordem,
+        ["cabecalho", "lista", "rodape", "grafico"]);
+      t.eqProfundo(r.interativoEm, { cabecalho: 100, lista: 400,
+        rodape: 500, grafico: 700 });
+      t.eq(r.tempoTotal, 700);
+    }},
+    { nome: "o clique fura a fila", fn: function (api, t) {
+      const r = api.simularHidratacao([
+        { id: "cabecalho", custo: 100 },
+        { id: "lista", custo: 300 },
+        { id: "grafico", custo: 200 },
+        { id: "rodape", custo: 100 }
+      ], [{ tempo: 50, id: "grafico" }]);
+      t.eqProfundo(r.ordem,
+        ["cabecalho", "grafico", "lista", "rodape"],
+        "grafico foi tocado aos 50ms e hidrata antes da lista");
+      t.eq(r.interativoEm.grafico, 300);
+      t.eq(r.tempoTotal, 700);
+    }},
+    { nome: "thread ociosa esperando chunk e validações", fn: function (api, t) {
+      const r = api.simularHidratacao([
+        { id: "a", custo: 100, prontoEm: 300 },
+        { id: "b", custo: 100, prontoEm: 0 }
+      ], [{ tempo: 10, id: "b" }]);
+      t.eqProfundo(r.ordem, ["b", "a"]);
+      t.eqProfundo(r.interativoEm, { b: 100, a: 400 },
+        "relógio salta de 100 para 300 esperando o chunk de a");
+      t.lanca(function () {
+        api.simularHidratacao([{ id: "a", custo: 1 }],
+          [{ tempo: 0, id: "fantasma" }]);
+      }, Error);
+      t.eqProfundo(api.simularHidratacao([], []),
+        { ordem: [], interativoEm: {}, tempoTotal: 0 });
+    }}
+  ]
+},
+{
+  id: "e9-7", capitulo: 9, numero: 7, xp: 35, dificuldade: "Muito difícil", secao: "Seção 7",
+  titulo: "Guardião anti-tearing: o snapshot do render",
+  desc: "criarLeitorExterno(obterSnapshot): capturar, ler consistente e detectar a mudança no commit.",
+  enunciado: `
+<p>Implemente o guardião de consistência da seção 7:</p>
+<pre><code>const store = { preco: 100 };
+const leitor = criarLeitorExterno(() =&gt; store.preco);
+leitor.iniciarRender();
+leitor.ler();            // 100
+store.preco = 80;        // a store muda no meio do render
+leitor.ler();            // 100 (snapshot: todos leem o mesmo)
+leitor.confirmarRender();
+// { consistente: false, snapshot: 100, atual: 80 }
+// -> o React descarta e recomeça síncrono com 80, sem rasgo</code></pre>
+<ul>
+<li><code>iniciarRender()</code> captura o snapshot chamando <code>obterSnapshot()</code> uma vez. <code>ler()</code> devolve sempre essa referência durante o render.</li>
+<li><code>confirmarRender()</code> chama <code>obterSnapshot()</code> de novo e devolve <code>{ consistente, snapshot, atual }</code>, com <code>consistente = Object.is(snapshot, atual)</code>. Encerra o render.</li>
+<li><code>ler()</code> ou <code>confirmarRender()</code> fora de um render, e <code>iniciarRender()</code> com um render já aberto, lançam <code>Error</code>.</li>
+<li>Note a lição embutida: se <code>obterSnapshot</code> devolve um objeto novo a cada chamada (sem cache), <code>consistente</code> é sempre <code>false</code> — é o loop infinito que o React denuncia em <code>getSnapshot</code> mal escrito.</li>
+</ul>`,
+  starter: String.raw`function criarLeitorExterno(obterSnapshot) {
+  // -> { iniciarRender, ler, confirmarRender }
+}`,
+  exporta: ["criarLeitorExterno"],
+  dicas: [
+    "Dois estados: fora de render (snapshot null com flag) e dentro (snapshot capturado).",
+    "Use uma flag booleana separada: o snapshot pode ser legitimamente null/undefined.",
+    "confirmarRender encerra o render mesmo quando inconsistente.",
+    "ler nunca chama obterSnapshot — só devolve o capturado."
+  ],
+  solucao: String.raw`function criarLeitorExterno(obterSnapshot) {
+  let emRender = false;
+  let snapshot;
+  return {
+    iniciarRender: function () {
+      if (emRender) throw new Error("já há um render aberto");
+      snapshot = obterSnapshot();
+      emRender = true;
+    },
+    ler: function () {
+      if (!emRender) throw new Error("ler fora de render");
+      return snapshot;
+    },
+    confirmarRender: function () {
+      if (!emRender) throw new Error("confirmar sem render aberto");
+      const atual = obterSnapshot();
+      const resultado = { consistente: Object.is(snapshot, atual),
+        snapshot: snapshot, atual: atual };
+      emRender = false;
+      snapshot = undefined;
+      return resultado;
+    }
+  };
+}`,
+  testes: [
+    { nome: "mudança no meio do render é detectada", fn: function (api, t) {
+      const store = { preco: 100 };
+      const leitor = api.criarLeitorExterno(function () {
+        return store.preco;
+      });
+      leitor.iniciarRender();
+      t.eq(leitor.ler(), 100);
+      store.preco = 80;
+      t.eq(leitor.ler(), 100, "todos leem o snapshot, sem rasgo");
+      t.eqProfundo(leitor.confirmarRender(),
+        { consistente: false, snapshot: 100, atual: 80 });
+      leitor.iniciarRender();
+      t.eq(leitor.ler(), 80, "novo render captura o valor novo");
+      t.eqProfundo(leitor.confirmarRender(),
+        { consistente: true, snapshot: 80, atual: 80 });
+    }},
+    { nome: "snapshot sem cache nunca é consistente", fn: function (api, t) {
+      const leitor = api.criarLeitorExterno(function () {
+        return { preco: 100 };
+      });
+      leitor.iniciarRender();
+      const lido = leitor.ler();
+      t.eq(leitor.ler(), lido, "mesma referência durante o render");
+      t.eq(leitor.confirmarRender().consistente, false,
+        "objeto novo a cada getSnapshot: o loop que o React denuncia");
+      const cacheado = { preco: 100 };
+      const leitor2 = api.criarLeitorExterno(function () {
+        return cacheado;
+      });
+      leitor2.iniciarRender();
+      t.eq(leitor2.confirmarRender().consistente, true);
+    }},
+    { nome: "uso fora de ordem lança", fn: function (api, t) {
+      const leitor = api.criarLeitorExterno(function () { return 1; });
+      t.lanca(function () { leitor.ler(); }, Error);
+      t.lanca(function () { leitor.confirmarRender(); }, Error);
+      leitor.iniciarRender();
+      t.lanca(function () { leitor.iniciarRender(); }, Error);
+      leitor.confirmarRender();
+      t.lanca(function () { leitor.ler(); }, Error);
+    }}
+  ]
+},
+{
+  id: "e9-8", capitulo: 9, numero: 8, xp: 35, dificuldade: "Difícil", secao: "Seção 1",
+  titulo: "Travessia fiber em fatias interrompíveis",
+  desc: "percorrerFiber(arvore, orcamento): beginWork em ordem, completeWork na volta e as interrupções.",
+  enunciado: `
+<p>Simule o work loop da seção 1 sobre uma árvore de componentes:</p>
+<pre><code>percorrerFiber({
+  id: "App", filhos: [
+    { id: "Cabecalho", filhos: [ { id: "Menu" } ] },
+    { id: "Lista", filhos: [ { id: "ItemA" }, { id: "ItemB" } ] },
+    { id: "Rodape" }
+  ]
+}, 3);
+// ordem:      ["App", "Cabecalho", "Menu", "Lista", "ItemA", "ItemB", "Rodape"]
+// conclusoes: ["Menu", "Cabecalho", "ItemA", "ItemB", "Lista", "Rodape", "App"]
+// fatias:     [["App","Cabecalho","Menu"], ["Lista","ItemA","ItemB"], ["Rodape"]]
+// interrupcoes: 2</code></pre>
+<ul>
+<li><code>ordem</code> é a ordem de <code>beginWork</code>: pai, depois filhos na ordem (child → sibling). <code>conclusoes</code> é a ordem de <code>completeWork</code>: filhos antes do pai (a volta pelo return). <code>filhos</code> ausente é folha.</li>
+<li><code>orcamento</code> é quantas unidades de <code>beginWork</code> cabem numa fatia antes de ceder a thread (padrão: sem limite). <code>fatias</code> parte a <code>ordem</code> em pedaços desse tamanho; <code>interrupcoes = fatias.length - 1</code>.</li>
+<li>Orçamento que não seja inteiro <code>&gt;= 1</code> (nem <code>Infinity</code>) lança <code>RangeError</code>.</li>
+</ul>`,
+  starter: String.raw`function percorrerFiber(arvore, orcamento) {
+  // -> { ordem, conclusoes, fatias, interrupcoes }
+}`,
+  exporta: ["percorrerFiber"],
+  dicas: [
+    "Pilha de quadros { no, visitado }: ao ver pela primeira vez é beginWork; ao voltar, completeWork.",
+    "Empilhe os filhos em ordem reversa para processar na ordem certa.",
+    "Fatias são só a ordem fatiada pelo orçamento; interrupções são as pausas entre fatias.",
+    "Infinity: uma fatia só, zero interrupções."
+  ],
+  solucao: String.raw`function percorrerFiber(arvore, orcamento) {
+  const limite = orcamento === undefined ? Infinity : orcamento;
+  if (limite !== Infinity &&
+      (!Number.isInteger(limite) || limite < 1)) {
+    throw new RangeError("orcamento deve ser inteiro >= 1 ou Infinity");
+  }
+  const ordem = [];
+  const conclusoes = [];
+  const pilha = [{ no: arvore, voltando: false }];
+  while (pilha.length) {
+    const quadro = pilha.pop();
+    if (quadro.voltando) {
+      conclusoes.push(quadro.no.id);
+      continue;
+    }
+    ordem.push(quadro.no.id);
+    pilha.push({ no: quadro.no, voltando: true });
+    const filhos = quadro.no.filhos || [];
+    for (let i = filhos.length - 1; i >= 0; i--) {
+      pilha.push({ no: filhos[i], voltando: false });
+    }
+  }
+  const fatias = [];
+  if (limite === Infinity) {
+    fatias.push(ordem.slice());
+  } else {
+    for (let i = 0; i < ordem.length; i += limite) {
+      fatias.push(ordem.slice(i, i + limite));
+    }
+  }
+  return { ordem: ordem, conclusoes: conclusoes, fatias: fatias,
+    interrupcoes: fatias.length - 1 };
+}`,
+  testes: [
+    { nome: "beginWork desce, completeWork sobe", fn: function (api, t) {
+      const arvore = { id: "App", filhos: [
+        { id: "Cabecalho", filhos: [ { id: "Menu" } ] },
+        { id: "Lista", filhos: [ { id: "ItemA" }, { id: "ItemB" } ] },
+        { id: "Rodape" } ] };
+      const r = api.percorrerFiber(arvore, 3);
+      t.eqProfundo(r.ordem, ["App", "Cabecalho", "Menu", "Lista",
+        "ItemA", "ItemB", "Rodape"]);
+      t.eqProfundo(r.conclusoes, ["Menu", "Cabecalho", "ItemA",
+        "ItemB", "Lista", "Rodape", "App"]);
+      t.eqProfundo(r.fatias, [["App", "Cabecalho", "Menu"],
+        ["Lista", "ItemA", "ItemB"], ["Rodape"]]);
+      t.eq(r.interrupcoes, 2);
+    }},
+    { nome: "sem orçamento, uma fatia só", fn: function (api, t) {
+      const r = api.percorrerFiber(
+        { id: "App", filhos: [{ id: "Filho" }] });
+      t.eqProfundo(r.fatias, [["App", "Filho"]]);
+      t.eq(r.interrupcoes, 0);
+      t.eqProfundo(r.conclusoes, ["Filho", "App"]);
+      const folha = api.percorrerFiber({ id: "Solo" }, 1);
+      t.eqProfundo(folha.ordem, ["Solo"]);
+      t.eqProfundo(folha.fatias, [["Solo"]]);
+    }},
+    { nome: "orçamento inválido lança", fn: function (api, t) {
+      t.lanca(function () {
+        api.percorrerFiber({ id: "App" }, 0);
+      }, RangeError);
+      t.lanca(function () {
+        api.percorrerFiber({ id: "App" }, 2.5);
+      }, RangeError);
+    }}
+  ]
+},
+{
+  id: "esp9", capitulo: 9, numero: 9, xp: 70, dificuldade: "Especialista", secao: "Capítulo inteiro",
+  titulo: "Desafio especialista: um mini-scheduler com prioridades e interrupção",
+  desc: "criarScheduler({ agora }): fila por prioridade, expiração anti-starvation, fatias e cancelamento.",
+  enunciado: `
+<p>Construa o scheduler que o React usa por baixo (seções 2 e 8), com relógio injetável para ser testável:</p>
+<pre><code>let relogio = 0;
+const scheduler = criarScheduler({ agora: () =&gt; relogio });
+const id = scheduler.agendar("normal", () =&gt {
+  relogio += 4;              // cada unidade consome tempo
+  return false;              // false = cedeu, tem continuação
+});
+scheduler.executar(5);       // roda fatias até o orçamento
+scheduler.pendentes();       // 1
+scheduler.cancelar(id);      // true</code></pre>
+<ul>
+<li>Prioridades, da maior para a menor: <code>"sincrona"</code>, <code>"usuario"</code>, <code>"normal"</code>, <code>"baixa"</code>, <code>"ociosa"</code>. Cada uma expira após um prazo desde o agendamento: sincrona 0ms, usuario 250ms, normal 5000ms, baixa 10000ms, ociosa nunca. Prioridade desconhecida lança <code>Error</code>.</li>
+<li><code>agendar(prioridade, trabalho)</code> devolve um id crescente a partir de 1. <code>trabalho()</code> executa <strong>uma unidade</strong>: retorna <code>true</code> se concluiu, <code>false</code> se cedeu e precisa continuar depois. Cada unidade deve avançar o relógio ou concluir.</li>
+<li><code>executar(orcamentoMs)</code> roda unidades até o orçamento acabar (pelo relógio <code>agora</code>) e devolve <code>{ executadas: [ids concluídas nesta chamada, na ordem], restantes }</code>. Escolha da próxima tarefa: <strong>expiradas primeiro</strong> (menor expiração, depois ordem de chegada); entre as não expiradas, maior prioridade, depois ordem de chegada.</li>
+<li>Tarefa expirada roda <strong>mesmo com orçamento estourado</strong> — mas se ela ceder depois do prazo, <code>executar</code> para e ela continua na próxima chamada. Tarefa não expirada nem começa com o orçamento estourado.</li>
+<li><code>cancelar(id)</code> devolve <code>true</code> se cancelou uma pendente, <code>false</code> se já concluiu/cancelou/não existe. <code>pendentes()</code> conta as não concluídas e não canceladas.</li>
+</ul>`,
+  starter: String.raw`function criarScheduler(opcoes) {
+  // opcoes: { agora?: () => ms }
+  // -> { agendar, cancelar, executar, pendentes }
+}`,
+  exporta: ["criarScheduler"],
+  dicas: [
+    "Guarde tarefas com id, rank de prioridade, expiraEm, sequência e flags.",
+    "A cada unidade, reescolha a melhor tarefa — uma continuação pode perder para um urgente novo.",
+    "Expirada = agora() >= expiraEm. Ociosa expira em Infinity, nunca.",
+    "O orçamento é um prazo: limite = agora() + orcamentoMs, conferido antes de cada unidade."
+  ],
+  solucao: String.raw`function criarScheduler(opcoes) {
+  opcoes = opcoes || {};
+  const agora = opcoes.agora || function () { return Date.now(); };
+  const PRIORIDADES = {
+    sincrona: { rank: 0, prazo: 0 },
+    usuario: { rank: 1, prazo: 250 },
+    normal: { rank: 2, prazo: 5000 },
+    baixa: { rank: 3, prazo: 10000 },
+    ociosa: { rank: 4, prazo: Infinity }
+  };
+  let proximoId = 1;
+  let sequencia = 0;
+  const tarefas = [];
+  function pendentes() {
+    return tarefas.filter(function (t) {
+      return !t.concluida && !t.cancelada;
+    }).length;
+  }
+  function escolher() {
+    const vivas = tarefas.filter(function (t) {
+      return !t.concluida && !t.cancelada;
+    });
+    if (!vivas.length) return null;
+    const instante = agora();
+    vivas.sort(function (a, b) {
+      const aExpirada = instante >= a.expiraEm;
+      const bExpirada = instante >= b.expiraEm;
+      if (aExpirada !== bExpirada) return aExpirada ? -1 : 1;
+      if (aExpirada && a.expiraEm !== b.expiraEm) {
+        return a.expiraEm - b.expiraEm;
+      }
+      if (!aExpirada && a.rank !== b.rank) return a.rank - b.rank;
+      return a.sequencia - b.sequencia;
+    });
+    return vivas[0];
+  }
+  return {
+    agendar: function (prioridade, trabalho) {
+      const config = PRIORIDADES[prioridade];
+      if (!config) throw new Error("prioridade desconhecida: " + prioridade);
+      const tarefa = {
+        id: proximoId++,
+        rank: config.rank,
+        expiraEm: agora() + config.prazo,
+        sequencia: sequencia++,
+        trabalho: trabalho,
+        concluida: false,
+        cancelada: false
+      };
+      tarefas.push(tarefa);
+      return tarefa.id;
+    },
+    cancelar: function (id) {
+      const tarefa = tarefas.find(function (t) { return t.id === id; });
+      if (!tarefa || tarefa.concluida || tarefa.cancelada) return false;
+      tarefa.cancelada = true;
+      return true;
+    },
+    pendentes: pendentes,
+    executar: function (orcamentoMs) {
+      const limite = agora() + orcamentoMs;
+      const executadas = [];
+      while (true) {
+        const tarefa = escolher();
+        if (!tarefa) break;
+        const expirada = agora() >= tarefa.expiraEm;
+        if (agora() >= limite && !expirada) break;
+        const concluiu = tarefa.trabalho();
+        if (concluiu) {
+          tarefa.concluida = true;
+          executadas.push(tarefa.id);
+        } else if (agora() >= limite) {
+          break;
+        }
+      }
+      return { executadas: executadas, restantes: pendentes() };
+    }
+  };
+}`,
+  testes: [
+    { nome: "prioridade manda na ordem de execução", fn: function (api, t) {
+      let relogio = 0;
+      const scheduler = api.criarScheduler({
+        agora: function () { return relogio; } });
+      const ordem = [];
+      function tarefa(nome) {
+        return function () { relogio += 1; ordem.push(nome); return true; };
+      }
+      scheduler.agendar("baixa", tarefa("baixa"));
+      scheduler.agendar("normal", tarefa("normal"));
+      scheduler.agendar("sincrona", tarefa("sincrona"));
+      scheduler.agendar("usuario", tarefa("usuario"));
+      const r = scheduler.executar(100);
+      t.eqProfundo(ordem, ["sincrona", "usuario", "normal", "baixa"]);
+      t.eqProfundo(r.executadas, [3, 4, 2, 1]);
+      t.eq(r.restantes, 0);
+      t.eq(scheduler.pendentes(), 0);
+    }},
+    { nome: "fatias: cede, retoma e respeita o orçamento", fn: function (api, t) {
+      let relogio = 0;
+      const scheduler = api.criarScheduler({
+        agora: function () { return relogio; } });
+      let unidades = 0;
+      const id = scheduler.agendar("normal", function () {
+        unidades++;
+        relogio += 4;
+        return unidades >= 3;
+      });
+      const primeira = scheduler.executar(5);
+      t.eq(unidades, 2, "duas unidades de 4ms estouram o orçamento de 5");
+      t.eqProfundo(primeira.executadas, []);
+      t.eq(primeira.restantes, 1);
+      const segunda = scheduler.executar(5);
+      t.eq(unidades, 3);
+      t.eqProfundo(segunda.executadas, [id]);
+      t.eq(segunda.restantes, 0);
+    }},
+    { nome: "expiração fura a fila e roda sem orçamento", fn: function (api, t) {
+      let relogio = 0;
+      const scheduler = api.criarScheduler({
+        agora: function () { return relogio; } });
+      const ordem = [];
+      scheduler.agendar("normal", function () {
+        relogio += 1; ordem.push("normal-velha"); return true;
+      });
+      relogio = 6000; // a normal expirou (prazo 5000)
+      scheduler.agendar("usuario", function () {
+        relogio += 1; ordem.push("usuario-nova"); return true;
+      });
+      scheduler.executar(100);
+      t.eqProfundo(ordem, ["normal-velha", "usuario-nova"],
+        "expirada vence prioridade maior: anti-starvation");
+
+      let relogio2 = 0;
+      const s2 = api.criarScheduler({
+        agora: function () { return relogio2; } });
+      let unidades = 0;
+      const id = s2.agendar("normal", function () {
+        unidades++;
+        relogio2 += 10;
+        return unidades >= 2;
+      });
+      relogio2 = 6000;
+      const r1 = s2.executar(0);
+      t.eq(unidades, 1, "expirada roda mesmo com orçamento zero");
+      t.eqProfundo(r1.executadas, [], "cedeu depois do prazo: para");
+      const r2 = s2.executar(0);
+      t.eqProfundo(r2.executadas, [id]);
+    }},
+    { nome: "cancelamento e prioridade inválida", fn: function (api, t) {
+      let relogio = 0;
+      const scheduler = api.criarScheduler({
+        agora: function () { return relogio; } });
+      let rodou = false;
+      const id = scheduler.agendar("normal", function () {
+        rodou = true; return true;
+      });
+      t.eq(scheduler.pendentes(), 1);
+      t.eq(scheduler.cancelar(id), true);
+      t.eq(scheduler.cancelar(id), false, "já cancelada");
+      t.eq(scheduler.cancelar(999), false, "inexistente");
+      scheduler.executar(100);
+      t.eq(rodou, false, "cancelada nunca roda");
+      t.eq(scheduler.pendentes(), 0);
+      t.lanca(function () {
+        scheduler.agendar("urgentissima", function () { return true; });
+      }, Error);
+    }}
+  ]
+}
+);
+
+/* Capítulos 1-9 abertos (Fases I-IV); 10-14 entram em lotes, neste plano. */
 SECOES.forEach(function (sec) { if (!sec.capitulo) sec.capitulo = 1; });
 EXERCICIOS.forEach(function (ex) { if (!ex.capitulo) ex.capitulo = 1; });
 var CAPITULOS = [
@@ -14663,10 +17949,10 @@ var CAPITULOS = [
     desc: "Grid/subgrid, container queries, :has(), cascade layers, tokens e temas, View Transitions, acessibilidade completa e Storybook. Especialista: design system acessível com tokens e variantes." },
   { numero: 7, aberto: true, titulo: "Padrões avançados de componentes",
     desc: "Compound e headless, controlled × uncontrolled, slots, portals, error boundaries, Suspense, virtualização e drag-and-drop. Especialista: combobox acessível completo." },
-  { numero: 8, titulo: "Performance medida",
-    desc: "Por que re-renderiza, memoização com critério, React Compiler, profiling, code splitting e Core Web Vitals. Especialista: otimizar um app lento até bater o orçamento." },
-  { numero: 9, titulo: "Concorrência e internals",
-    desc: "Fiber e prioridades, transitions, Suspense para dados, streaming, tearing e leitura guiada do código-fonte. Especialista: mini-scheduler com prioridades e interrupção." },
+  { numero: 8, aberto: true, titulo: "Performance medida",
+    desc: "Por que re-renderiza (e quando não importa), memo/useMemo/useCallback com critério, estabilidade referencial, React Compiler, profiling e flamegraphs, code splitting e bundle, imagens/fontes e o HTML que ajuda, Core Web Vitals e orçamentos. Especialista: otimizar um app lento até bater o orçamento." },
+  { numero: 9, aberto: true, titulo: "Concorrência e internals",
+    desc: "Fiber, lanes e renderização interrompível, startTransition/useTransition e useDeferredValue, Suspense para dados e waterfalls, streaming e hidratação seletiva, tearing, batching automático, StrictMode e leitura guiada do código-fonte. Especialista: mini-scheduler com prioridades e interrupção." },
   { numero: 10, titulo: "Arquitetura de front-end e testes",
     desc: "Feature folders, fronteiras, monorepo, Testing Library, Playwright, MSW, testes visuais e CI. Especialista: suíte completa de uma feature." },
   { numero: 11, titulo: "Segurança, i18n e observabilidade",
@@ -15011,7 +18297,7 @@ function caixaProgresso() {
   var lidas = SECOES.filter(function (s) { return progresso.lidas[s.id]; }).length;
   var pct = Math.round((xpAtual() / XP_TOTAL) * 100);
   return '<div class="progresso-caixa"><div class="linha">' +
-    "<span><b>Capítulos 1–7</b> · " + lidas + " de " + SECOES.length + " seções lidas · " +
+    "<span><b>Capítulos 1–9</b> · " + lidas + " de " + SECOES.length + " seções lidas · " +
     feitos + " de " + EXERCICIOS.length + " desafios concluídos</span>" +
     "<span><b>" + xpAtual() + " XP</b> de " + XP_TOTAL + " (" + pct + "%)</span></div>" +
     '<div class="barra" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100">' +
@@ -15033,12 +18319,12 @@ function telaCurso() {
   var html =
     '<div class="wrap">' +
       '<div class="hero"><div>' +
-        '<span class="selo">Fases I–III abertas · Capítulos 1–7 de 14</span>' +
-        "<h1>React <span class=\"azul\">por dentro</span>: modelo mental, dados e interface de mestre</h1>" +
+        '<span class="selo">Fases I–IV abertas · Capítulos 1–9 de 14</span>' +
+        "<h1>React <span class=\"azul\">por dentro</span>: modelo mental, interface, performance e concorrência</h1>" +
         '<p class="lead">Um curso para formar um mestre: prever o comportamento do React ' +
         "antes de rodar, projetar APIs que o compilador defende e diagnosticar os bugs " +
-        "reais — re-render, closure obsoleta, corrida de efeito, cascata e foco. HTML e " +
-        "CSS vivem dentro do componente, e a trilha segue por performance, Next.js e " +
+        "reais — re-render, closure obsoleta, corrida de efeito, waterfall e tearing. HTML e " +
+        "CSS vivem dentro do componente, e a trilha segue por arquitetura, Next.js e " +
         "React Native " +
         "até o projeto final.</p>" +
         '<div class="chips">' +
@@ -15055,7 +18341,7 @@ function telaCurso() {
           (proximo
             ? '<button type="button" class="btn sec" id="btnProximo">Exercício: cap. ' +
               proximo.capitulo + " · " + esc(proximo.titulo) + "</button>"
-            : '<span class="chip"><b>Fases I–III concluídas.</b> Modelo mental, dados e interface dominados.</span>') +
+            : '<span class="chip"><b>Fases I–IV concluídas.</b> Modelo mental, interface, performance e concorrência dominados.</span>') +
         "</div>" +
         '<nav class="cap-nav" aria-label="Capítulos abertos">' +
           abertos.map(function (c) {
@@ -15098,10 +18384,12 @@ function telaCurso() {
       "Nos capítulos 4–5, stores, cache de queries e formulários são simulados com o mesmo modelo " +
       "das bibliotecas reais (Zustand, TanStack Query, React Hook Form + Zod). Nos capítulos 6–7, " +
       "o CSS dos exemplos é real (camadas, container queries, :has) e os padrões headless são " +
-      "máquinas testáveis com o mesmo contrato das bibliotecas.</span></div>" +
+      "máquinas testáveis com o mesmo contrato das bibliotecas. Nos capítulos 8–9, memo, "
+      "transitions e o scheduler são simulados e rotulados com o mesmo modelo de custo e "
+      "de prioridades do React real.</span></div>" +
 
       '<section class="bloco"><h2>A trilha até mestre: 14 capítulos em 7 fases</h2>' +
-      '<p class="sub">Os capítulos 1 a 7 (Fase I — modelo mental; Fase II — estado e dados; Fase III — interface) estão abertos. Os próximos ' +
+      '<p class="sub">Os capítulos 1 a 9 (Fase I — modelo mental; Fase II — estado e dados; Fase III — interface; Fase IV — performance e concorrência) estão abertos. Os próximos ' +
       "entram em lotes, sempre neste nível: teoria que basta para os exercícios, HTML e CSS " +
       "integrados e um especialista por capítulo.</p>" +
       '<div id="roteiroFases"></div></section>' +
@@ -15428,7 +18716,7 @@ function telaExercicio(ex) {
         '<div class="vitoria"><b>Exercício dominado.</b> ' +
         (jaTinha ? "Você já tinha os " + ex.xp + " XP — e confirmou que continua sabendo."
                  : "+" + ex.xp + " XP. Total: " + xpAtual() + " de " + XP_TOTAL + " XP.") +
-        (seguinte ? " Próximo: " + esc(seguinte.titulo) + "." : " Era o último desafio aberto — Fases I–III completas, rumo a mestre.")
+        (seguinte ? " Próximo: " + esc(seguinte.titulo) + "." : " Era o último desafio aberto — Fases I–IV completas, rumo a mestre.")
         + "</div>"
       ));
     }
@@ -15447,7 +18735,7 @@ function telaContinuar() {
       "<h2>Continuar de onde parou</h2>" +
       '<p class="sub">Seu progresso fica salvo neste navegador. ' +
       (feitos === EXERCICIOS.length
-        ? "Fases I–III completas — os próximos capítulos entram em lotes, seguindo a trilha."
+        ? "Fases I–IV completas — os próximos capítulos entram em lotes, seguindo a trilha."
         : "Retome pelo próximo passo abaixo, sem perder código nem XP.") + "</p>" +
       caixaProgresso() +
       '<div class="lista" id="proximosPassos" style="margin-top:18px"></div>' +
@@ -15460,8 +18748,8 @@ function telaContinuar() {
   if (proximo) passos.appendChild(itemExercicio(proximo));
   if (!secao && !proximo) {
     passos.appendChild(el(
-      '<div class="vitoria"><b>Fases I–III concluídas com ' + xpAtual() + " XP.</b> " +
-      "Revise qualquer exercício pela aba Curso — a Fase IV (performance e concorrência) entra no próximo lote.</div>"
+      '<div class="vitoria"><b>Fases I–IV concluídas com ' + xpAtual() + " XP.</b> " +
+      "Revise qualquer exercício pela aba Curso — a Fase V (arquitetura e qualidade) entra no próximo lote.</div>"
     ));
   }
   var pendentes = $("#pendentes");
@@ -15494,7 +18782,7 @@ function telaFerramentas() {
         '<div class="stat"><div class="valor">' + Math.round((xpAtual() / XP_TOTAL) * 100) + '%</div><div class="rotulo">dos capítulos abertos</div></div>' +
       "</div>" +
       '<label for="busca" style="display:block;font-weight:700;margin-bottom:8px">Buscar no curso</label>' +
-      '<input class="campo-busca" id="busca" type="search" placeholder="Ex.: keys, closure, useEffect, genéricos, satisfies…" autocomplete="off">' +
+      '<input class="campo-busca" id="busca" type="search" placeholder="Ex.: keys, closure, memo, lanes, CLS, tearing…" autocomplete="off">' +
       '<div class="lista" id="resultados"></div>' +
       '<h2 style="font-family:var(--display);margin:36px 0 6px">Suas soluções</h2>' +
       '<p class="sub">Exporte um arquivo Markdown com o código de cada exercício (seu rascunho ' +
@@ -15541,7 +18829,7 @@ function telaFerramentas() {
   buscar("");
 
   $("#exportar").addEventListener("click", function () {
-    var linhas = ["# Curso de React — minhas soluções (capítulos 1–7)", "",
+    var linhas = ["# Curso de React — minhas soluções (capítulos 1–9)", "",
       "Progresso: " + xpAtual() + " de " + XP_TOTAL + " XP · " +
       feitos + " de " + EXERCICIOS.length + " desafios concluídos", ""];
     EXERCICIOS.forEach(function (e) {
@@ -15575,7 +18863,7 @@ function telaFerramentas() {
     salvarProgresso();
     telaFerramentas();
     $("#avisoFerramentas").innerHTML =
-      '<div class="vitoria">Progresso reiniciado. Capítulos 1–7 do zero — boa revisão.</div>';
+      '<div class="vitoria">Progresso reiniciado. Capítulos 1–9 do zero — boa revisão.</div>';
   });
 }
 

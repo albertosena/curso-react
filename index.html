@@ -287,10 +287,211 @@ footer.rodape{border-top:1px solid var(--borda);margin-top:56px;padding:26px 0 4
 footer.rodape .wrap{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
 .oculto{display:none!important}
 </style>
+<style>
+/* Identidade visual da landing Full Stack TypeScript (piloto aprovado no
+   JS+TS): fundo azul-marinho, painéis #0e1320, azul React sólido,
+   código todo colorido. Só camada visual — conteúdo intacto. */
+:root{
+  --bg:#07090f; --bg2:#0b101d; --painel:#0e1320; --painel2:#111829;
+  --borda:#1e2739; --borda2:#2a3852;
+  --texto:#f2f5fb; --muted:#a7b4c8; --fraco:#8494ad;
+  --azul:#61dafb; --azul2:#2ea9c9; --azul-esc:#0d2b36;
+  --verde:#3ddc97; --vermelho:#ff6b87; --amarelo:#ffd60a; --roxo:#c792ea;
+  --raio:18px;
+  --code-bg:#0b101d; --code-ink:#d7e0f0;
+}
+html{background:#07090f}
+body{background:#07090f}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(560px 380px at 12% -6%,rgba(97,218,251,.10),transparent 65%),
+    radial-gradient(640px 420px at 88% 4%,rgba(76,154,255,.09),transparent 65%),
+    radial-gradient(520px 420px at 62% 108%,rgba(46,169,201,.07),transparent 65%),
+    #07090f;
+}
+::selection{background:rgba(97,218,251,.35)}
+button{min-height:44px}
+code{color:#ffd60a;background:#111829;border-color:#1e2739}
+pre{
+  background:var(--code-bg);color:var(--code-ink);border-color:#1e2739;
+  border-radius:16px;padding:16px 18px;font-size:13.5px;line-height:1.65;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.02);
+  scrollbar-color:#2a3852 transparent;
+}
+pre code{color:inherit;background:none;border:0}
+
+/* código colorido (teoria, soluções, comparação, editor) */
+.tok-kw{color:#c792ea}
+.tok-type{color:#ffd60a}
+.tok-fn{color:#61dafb}
+.tok-prop{color:#9ecbff}
+.tok-attr{color:#9ecbff}
+.tok-tag{color:#ff7a93}
+.tok-sel{color:#ffd60a}
+.tok-str{color:#a5e8a0}
+.tok-num{color:#ffb86b}
+.tok-com{color:#8195b5;font-style:italic}
+
+/* topo, abas e botão voltar fixo */
+header.topo{background:rgba(7,10,17,.88);border-bottom-color:var(--borda)}
+.xp-pill{background:rgba(97,218,251,.08);border-color:rgba(97,218,251,.4)}
+nav.abas button{border-radius:12px;min-height:44px;background:rgba(14,19,32,.6)}
+nav.abas button.ativa{box-shadow:0 10px 26px -12px rgba(97,218,251,.55)}
+.voltar-topo{
+  flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;
+  background:var(--painel2);border:1px solid var(--borda2);color:var(--texto);
+  border-radius:999px;padding:9px 16px;font-size:14.5px;font-weight:700;
+}
+.voltar-topo:hover{border-color:var(--azul);color:var(--azul)}
+.voltar-topo[hidden]{display:none!important}
+.exercicios-topo{
+  flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;
+  background:var(--azul);border:1px solid var(--azul);color:#04222e;
+  border-radius:999px;padding:9px 16px;font-size:14.5px;font-weight:800;
+  box-shadow:0 10px 26px -12px rgba(97,218,251,.6);
+}
+.exercicios-topo:hover{background:#8ce6fc}
+.exercicios-topo[hidden]{display:none!important}
+.btn-exercicios{width:100%;min-height:56px;font-size:16.5px;margin-top:16px;border-radius:16px}
+.fase-titulo,section.bloco{scroll-margin-top:132px}
+@media(min-width:760px){.fase-titulo,section.bloco{scroll-margin-top:88px}}
+@media(max-width:600px){
+  body.com-voltar .marca span{display:none}
+  body.com-exercicios .xp-pill{display:none}
+  .xp-pill{font-size:12px;padding:6px 10px}
+  .topo-in{gap:10px}
+}
+
+/* botões sólidos na cor do curso */
+.btn{
+  border-radius:13px;padding:12px 22px;min-height:48px;
+  box-shadow:0 10px 30px -12px rgba(97,218,251,.55);
+}
+.btn.sec{background:var(--painel);box-shadow:none}
+.btn.pequeno{min-height:44px;padding:9px 16px;border-radius:11px}
+@media(hover:hover){
+  .btn:not(:disabled):hover{transform:translateY(-1px)}
+  button.item:hover{transform:translateY(-1px)}
+}
+
+/* cards e painéis */
+.item,.enunciado,.ferramenta-card,.stat,.progresso-caixa,.teste{
+  background:linear-gradient(180deg,#101728,#0e1320);
+  border-color:var(--borda);border-radius:var(--raio);
+  box-shadow:0 18px 40px -28px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.03);
+}
+.item{padding:18px}
+button.item:hover{border-color:var(--azul2);background:linear-gradient(180deg,#121b30,#0f1626)}
+.item .num{border-radius:12px;background:rgba(97,218,251,.09);border-color:rgba(97,218,251,.35)}
+.item.feito .num{background:rgba(61,220,151,.13);border-color:rgba(61,220,151,.45)}
+.chip{background:var(--painel);border-color:var(--borda)}
+.tag{background:rgba(17,24,41,.7)}
+.tag.xp{border-color:rgba(97,218,251,.4);background:rgba(97,218,251,.08)}
+.tag.esp{color:#ffd60a;border-color:rgba(255,214,10,.45);background:rgba(255,214,10,.08);font-weight:700}
+.tag.ok{border-color:rgba(61,220,151,.45)}
+.tag.dif{border-color:rgba(255,214,10,.35)}
+.selo{border-color:rgba(97,218,251,.4);background:rgba(97,218,251,.08)}
+.painel-atomo{
+  background:radial-gradient(420px 300px at 50% 38%,rgba(97,218,251,.14),transparent 70%),linear-gradient(180deg,#101728,#0e1320);
+  border-color:var(--borda);border-radius:22px;
+  box-shadow:0 18px 40px -28px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.03);
+}
+.barra{background:#1a2438}
+.cap-nav a{display:inline-flex;align-items:center;min-height:44px;background:var(--painel)}
+.nota-sim{background:rgba(255,214,10,.06);border-color:rgba(255,214,10,.3);color:#f7e7a8}
+.roteiro .num{background:#111829}
+
+/* tela de capítulo/exercício */
+.voltar{
+  display:inline-flex;align-items:center;gap:7px;min-height:44px;
+  background:var(--painel);border:1px solid var(--borda2);color:var(--texto);
+  border-radius:999px;padding:9px 18px;font-size:14.5px;font-weight:700;margin-bottom:14px;
+}
+.voltar:hover{border-color:var(--azul);color:var(--azul)}
+.alternador{background:rgba(10,14,23,.92);border-color:var(--borda2);border-radius:16px;padding:6px}
+.alternador button{min-height:44px;border-radius:11px}
+.alternador button.ativa{box-shadow:0 8px 22px -10px rgba(97,218,251,.6)}
+.enunciado p,.enunciado ul,.enunciado ol,.teoria p,.teoria ul,.teoria ol,.teoria td{color:#c9d4e6}
+.teoria .destaque{border-color:rgba(97,218,251,.4);background:rgba(97,218,251,.06);color:#d5eef6}
+.teoria .armadilha{border-color:rgba(255,107,135,.4);background:rgba(255,107,135,.06);color:#f6d7dc}
+.teoria th{background:var(--painel2)}
+.indice-teoria button{background:var(--painel);min-height:44px;border-radius:999px}
+
+/* editor: overlay colorido atrás do textarea transparente */
+.editor-caixa{border-color:var(--borda2);border-radius:var(--raio);background:var(--code-bg)}
+.editor-topo{background:#0e1424;border-bottom-color:var(--borda)}
+.editor-corpo{background:var(--code-bg)}
+.linhas{color:#54677f;background:#0a0f1a;border-right-color:#1a2438}
+.editor-wrap{position:relative;flex:1;min-width:0;display:flex}
+.editor-overlay{
+  position:absolute;inset:0;margin:0;overflow:hidden;pointer-events:none;
+  border:0;border-radius:0;background:transparent;box-shadow:none;
+  padding:14px 16px;z-index:0;
+}
+.editor-overlay code{
+  display:block;white-space:pre-wrap;overflow-wrap:break-word;
+  font-family:var(--mono);font-size:13.5px;line-height:1.6;color:var(--code-ink);
+  will-change:transform;
+}
+textarea.codigo{
+  position:relative;z-index:1;width:100%;
+  background:transparent;color:transparent;-webkit-text-fill-color:transparent;
+  caret-color:var(--azul);
+}
+textarea.codigo::selection{background:rgba(97,218,251,.30);color:transparent;-webkit-text-fill-color:transparent}
+.editor-caixa:focus-within{border-color:var(--azul2);box-shadow:0 0 0 3px rgba(97,218,251,.18)}
+
+/* console, prévia e painel de testes */
+.saida,.previa{border-color:var(--borda);border-radius:var(--raio);background:var(--code-bg)}
+.saida>h3{border-bottom-color:var(--borda)}
+.saida .conteudo{color:#c9d4e6}
+.previa{border-color:rgba(97,218,251,.35);background:var(--painel)}
+.previa>h3{border-bottom-color:var(--borda)}
+.previa .palco{background:radial-gradient(circle at 1px 1px,#1e2a44 1px,transparent 0) 0 0/22px 22px,#0a0f1a}
+.previa .palco input,.previa .palco select{background:#0b101d;border-color:var(--borda2)}
+.testes-resumo{display:flex;align-items:center;gap:11px;font-size:18px;font-weight:800;letter-spacing:-.01em;margin:20px 0 12px}
+.testes-resumo .selo-teste{
+  flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font-size:16px;font-weight:800;
+}
+.testes-resumo.tudo-ok{color:var(--verde)}
+.testes-resumo.tudo-ok .selo-teste{background:rgba(61,220,151,.16);color:var(--verde);border:1px solid rgba(61,220,151,.5)}
+.testes-resumo.com-falha{color:var(--vermelho)}
+.testes-resumo.com-falha .selo-teste{background:rgba(255,107,135,.14);color:var(--vermelho);border:1px solid rgba(255,107,135,.5)}
+.teste{border-radius:14px}
+.teste .icone{width:26px;height:26px;font-size:14px}
+.teste.passou{border-color:rgba(61,220,151,.4)}
+.teste.passou .icone{background:rgba(61,220,151,.16);color:var(--verde)}
+.teste.falhou{border-color:rgba(255,107,135,.45)}
+.teste.falhou .icone{background:rgba(255,107,135,.15);color:var(--vermelho)}
+.teste .detalhe{color:#ffb3c0}
+.vitoria{border-color:rgba(61,220,151,.45);background:rgba(61,220,151,.08);color:#c8f7e2;border-radius:var(--raio)}
+.dica{border-color:rgba(255,214,10,.35);background:rgba(255,214,10,.06);color:#f7e7a8;border-radius:14px}
+
+/* continuar / ferramentas */
+.campo-busca,.campo,textarea.adr{background:#0b101d;border-color:var(--borda2);border-radius:13px;min-height:48px}
+.diag-opcao{background:var(--painel2);border-radius:13px;min-height:48px}
+.diag-opcao.sel{background:rgba(97,218,251,.09)}
+.diag-opcao.certa{border-color:rgba(61,220,151,.55);background:rgba(61,220,151,.08);color:#c8f7e2}
+.diag-opcao.errada{border-color:rgba(255,107,135,.55);background:rgba(255,107,135,.07);color:#f6d7dc}
+.conquista{border-radius:14px;background:var(--painel)}
+.conquista.ok{border-color:rgba(61,220,151,.4);background:rgba(61,220,151,.05)}
+.dia{border-radius:13px;background:var(--painel)}
+.dia.ativo{background:rgba(61,220,151,.1);border-color:rgba(61,220,151,.4)}
+.comparacao pre{border-radius:16px}
+footer.rodape{border-top-color:var(--borda)}
+
+@media(prefers-reduced-motion:reduce){
+  .btn:hover,button.item:hover{transform:none}
+}
+</style>
 </head>
 <body>
 <header class="topo">
   <div class="topo-in">
+    <button type="button" id="voltarTopo" class="voltar-topo" hidden aria-label="Voltar ao curso">← Voltar</button>
+    <button type="button" id="exerciciosTopo" class="exercicios-topo" hidden>Exercícios →</button>
     <a class="marca" href="#/" aria-label="Curso de React — página inicial">
       <svg width="34" height="34" viewBox="-50 -50 100 100" aria-hidden="true"><g fill="none" stroke="#61dafb" stroke-width="5"><ellipse rx="46" ry="18"/><ellipse rx="46" ry="18" transform="rotate(60)"/><ellipse rx="46" ry="18" transform="rotate(120)"/></g><circle r="8" fill="#61dafb"/></svg>
       <span>Curso de React<small>RUMO A MESTRE</small></span>
@@ -26834,6 +27035,72 @@ function el(html) {
   return t.content.firstElementChild;
 }
 
+/* ---------- código colorido (syntax highlighting) ----------
+   Mesmo realce do piloto aprovado: comentários cinza-azulados em
+   itálico, palavras-chave roxas, tipos/componentes amarelos, funções
+   azul-ciano, strings verdes, números laranja — com JSX/HTML (tags e
+   atributos) e CSS (seletores e propriedades) na mesma paleta. */
+var PALAVRAS_CHAVE = "const|let|var|function|return|if|else|typeof|instanceof|in|of|for|while|do|switch|case|default|break|continue|new|throw|try|catch|finally|class|extends|implements|interface|type|enum|import|export|from|as|satisfies|readonly|public|private|protected|abstract|override|declare|asserts|infer|keyof|static|async|await|yield|delete|void|this|super|constructor|is|namespace|true|false|null|undefined";
+var TIPOS_BASE = "number|string|boolean|unknown|any|never|object|symbol|bigint";
+var IDENT_CODIGO = "[A-Za-z_$\\u00C0-\\u024F][\\w$\\u00C0-\\u024F]*";
+var TOKEN_CODIGO_RE = new RegExp(
+  "(\\/\\*[\\s\\S]*?\\*\\/|\\/\\/[^\\n]*|<!--[\\s\\S]*?-->)" +
+  "|(\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|`(?:[^`\\\\]|\\\\.)*`)" +
+  "|(<\\/?)([A-Za-z][\\w.-]*)(?![\\w.-]*>\\s*\\()" +
+  "|(@[A-Za-z-]+)" +
+  "|([A-Za-z_$][\\w$-]*)(?==[\"'{])" +
+  "|\\b(" + PALAVRAS_CHAVE + ")\\b" +
+  "|\\b(" + TIPOS_BASE + ")\\b" +
+  "|\\b([A-Z][\\w$]*)\\b" +
+  "|(" + IDENT_CODIGO + ")(?=\\s*\\()" +
+  "|(#[0-9a-fA-F]{3,8}\\b|\\b\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d+)?(?:px|rem|em|vh|vw|svh|dvh|ms|fr|deg|ch|lh|s)?\\b)" +
+  "|(?<=\\.)(" + IDENT_CODIGO + ")" +
+  "|(?<![\\w$)\\]])(\\.[A-Za-z_-][\\w-]*)(?!\\s*\\()" +
+  "|([A-Za-z_-][\\w-]*)(?=\\s*:)",
+  "g"
+);
+function colorirCodigo(codigo) {
+  try {
+    var saida = "", ultimo = 0, m;
+    TOKEN_CODIGO_RE.lastIndex = 0;
+    while ((m = TOKEN_CODIGO_RE.exec(codigo)) !== null) {
+      saida += esc(codigo.slice(ultimo, m.index));
+      if (m[3] !== undefined) {
+        /* tag JSX/HTML: pontuação neutra, nome colorido */
+        var ehComponente = /^[A-Z]/.test(m[4]);
+        saida += esc(m[3]) + '<span class="' +
+          (ehComponente ? "tok-type" : "tok-tag") + '">' + esc(m[4]) + "</span>";
+      } else {
+        var classe = m[1] ? "tok-com" : m[2] ? "tok-str" : m[5] ? "tok-kw"
+          : m[6] ? "tok-attr" : m[7] ? "tok-kw"
+          : (m[8] || m[9]) ? "tok-type" : m[10] ? "tok-fn"
+          : m[11] ? "tok-num" : m[12] ? "tok-prop"
+          : m[13] ? "tok-sel" : "tok-prop";
+        saida += '<span class="' + classe + '">' + esc(m[0]) + "</span>";
+      }
+      ultimo = m.index + m[0].length;
+      if (m[0].length === 0) TOKEN_CODIGO_RE.lastIndex++;
+    }
+    return saida + esc(codigo.slice(ultimo));
+  } catch (e) {
+    return esc(codigo);
+  }
+}
+function colorirBlocos(raiz) {
+  if (!raiz || !raiz.querySelectorAll) return;
+  var blocos = raiz.querySelectorAll("pre:not(.editor-overlay)");
+  for (var i = 0; i < blocos.length; i++) {
+    var pre = blocos[i];
+    if (pre.dataset.colorido) continue;
+    if (pre.closest && pre.closest(".previa")) continue;
+    var alvo = pre.querySelector("code") || pre;
+    var texto = alvo.textContent;
+    if (!texto || !texto.trim()) continue;
+    pre.dataset.colorido = "1";
+    alvo.innerHTML = colorirCodigo(texto);
+  }
+}
+
 /* ---------- execução de código do aluno ---------- */
 var raizesAtivas = [];
 function formatarValor(v) {
@@ -26906,7 +27173,8 @@ function criarAreaCodigo(opcoes) {
         '<div class="editor-topo"><span class="arq">' + esc(opcoes.arquivo || "codigo.js") + '</span>' +
         '<span class="tag">h · hooks · montar</span></div>' +
         '<div class="editor-corpo"><div class="linhas" aria-hidden="true">1</div>' +
-        '<textarea class="codigo" spellcheck="false" aria-label="Editor de código"></textarea></div>' +
+        '<div class="editor-wrap"><pre class="editor-overlay" aria-hidden="true"><code></code></pre>' +
+        '<textarea class="codigo" spellcheck="false" aria-label="Editor de código"></textarea></div></div>' +
       '</div>' +
       '<div class="saida oculto"><h3>Console</h3><div class="conteudo"></div></div>' +
       '<div class="previa oculto"><h3>Prévia ao vivo <span>runtime simulado no navegador — não é o React oficial</span></h3>' +
@@ -26915,6 +27183,7 @@ function criarAreaCodigo(opcoes) {
   );
   var textarea = $(".codigo", raiz);
   var linhas = $(".linhas", raiz);
+  var overlayCodigo = $(".editor-overlay code", raiz);
   var saidaCaixa = $(".saida", raiz);
   var saidaConteudo = $(".saida .conteudo", raiz);
   var previaCaixa = $(".previa", raiz);
@@ -26922,12 +27191,18 @@ function criarAreaCodigo(opcoes) {
   var raizPrevia = null;
   var linhasConsole = [];
 
+  function pintarEditor() {
+    overlayCodigo.innerHTML = colorirCodigo(textarea.value) + "\n ";
+    overlayCodigo.style.transform =
+      "translate(" + (-textarea.scrollLeft) + "px," + (-textarea.scrollTop) + "px)";
+  }
   function atualizarLinhas() {
     var n = textarea.value.split("\n").length;
     var texto = "";
     for (var i = 1; i <= n; i++) texto += i + "\n";
     linhas.textContent = texto;
     linhas.scrollTop = textarea.scrollTop;
+    pintarEditor();
   }
   textarea.value = opcoes.codigoInicial || "";
   textarea.rows = Math.max(10, Math.min(28, textarea.value.split("\n").length + 2));
@@ -26936,7 +27211,7 @@ function criarAreaCodigo(opcoes) {
     atualizarLinhas();
     if (opcoes.aoMudar) opcoes.aoMudar(textarea.value);
   });
-  textarea.addEventListener("scroll", function () { linhas.scrollTop = textarea.scrollTop; });
+  textarea.addEventListener("scroll", function () { linhas.scrollTop = textarea.scrollTop; pintarEditor(); });
   textarea.addEventListener("keydown", function (e) {
     if (e.key === "Tab") {
       e.preventDefault();
@@ -27062,10 +27337,104 @@ function marcarAba(aba) {
 document.querySelectorAll("nav.abas button").forEach(function (b) {
   b.addEventListener("click", function () {
     var aba = b.getAttribute("data-aba");
-    location.hash = aba === "curso" ? "#/" : "#/" + aba;
+    registrarSaidaLista();
+    irPara(aba === "curso" ? "#/" : "#/" + aba);
   });
 });
-function irPara(hash) { location.hash = hash; }
+/* pushState em vez de location.hash: a navegação por fragmento faz o
+   navegador rolar ao topo depois do hashchange, desfazendo a
+   restauração de posição. O roteador roda na hora, sem esse efeito. */
+function irPara(hash) {
+  if (location.hash === hash) return;
+  try {
+    history.pushState(null, "", hash);
+  } catch (e) {
+    location.hash = hash;
+    return;
+  }
+  rotear();
+}
+
+/* Voltar restaurando a posição: guarda a rolagem de cada tela-lista
+   (Curso/Continuar/Ferramentas) e a origem ao abrir capítulo/exercício,
+   para o botão "← Voltar" (fixo no topo) devolver o aluno exatamente
+   ao ponto da lista de onde ele saiu. */
+var rotaAtual = null;
+var posicoesLista = {};
+var origemVoltar = { tipo: "curso" };
+var capituloAtual = null;
+var secaoAtualId = null;
+var retornoTeoria = null;
+var destinoExerciciosCapitulo = null;
+var ROTULOS_VOLTAR = {
+  curso: "Voltar ao curso",
+  continuar: "Voltar a Continuar",
+  ferramentas: "Voltar a Ferramentas"
+};
+var HASH_LISTA = { curso: "#/", continuar: "#/continuar", ferramentas: "#/ferramentas" };
+function ehTelaLista(tipo) {
+  return tipo === "curso" || tipo === "continuar" || tipo === "ferramentas";
+}
+function rolarPara(y) {
+  var html = document.documentElement;
+  var antes = html.style.scrollBehavior;
+  html.style.scrollBehavior = "auto";
+  window.scrollTo(0, y);
+  html.style.scrollBehavior = antes;
+}
+function voltarOrigem() { irPara(HASH_LISTA[origemVoltar.tipo] || "#/"); }
+/* Guarda a posição no clique, antes da troca de hash — o navegador
+   pode zerar a rolagem ao navegar para um fragmento sem alvo. */
+function registrarSaidaLista() {
+  if (!ehTelaLista(rotaAtual)) return;
+  retornoTeoria = null;
+  posicoesLista[rotaAtual] = window.scrollY;
+  origemVoltar = { tipo: rotaAtual };
+}
+function atualizarBotaoVoltar(mostrar) {
+  var b = document.getElementById("voltarTopo");
+  if (!b) return;
+  b.hidden = !mostrar;
+  document.body.classList.toggle("com-voltar", mostrar);
+  if (mostrar) b.setAttribute("aria-label", ROTULOS_VOLTAR[origemVoltar.tipo]);
+}
+document.getElementById("voltarTopo").addEventListener("click", voltarOrigem);
+function atualizarBotaoExercicios(mostrar) {
+  var b = document.getElementById("exerciciosTopo");
+  if (!b) return;
+  b.hidden = !mostrar;
+  document.body.classList.toggle("com-exercicios", mostrar);
+  if (mostrar) b.setAttribute("aria-label",
+    "Ir para os exercícios do capítulo " + capituloAtual);
+}
+function irExerciciosCapitulo(capitulo) {
+  if (rotaAtual === "secao") {
+    retornoTeoria = { id: secaoAtualId, y: window.scrollY };
+  }
+  destinoExerciciosCapitulo = capitulo;
+  irPara("#/");
+}
+document.getElementById("exerciciosTopo").addEventListener("click", function () {
+  irExerciciosCapitulo(capituloAtual);
+});
+document.querySelector(".marca").addEventListener("click", function (e) {
+  e.preventDefault();
+  if (rotaAtual === "curso") posicoesLista.curso = 0;
+  else registrarSaidaLista();
+  irPara("#/");
+});
+
+/* Colore também blocos injetados depois da renderização
+   (solução de referência, comparação em Ferramentas). */
+var colorirAgendado = false;
+new MutationObserver(function () {
+  if (colorirAgendado) return;
+  colorirAgendado = true;
+  requestAnimationFrame(function () {
+    colorirAgendado = false;
+    colorirBlocos(app);
+  });
+}).observe(app, { childList: true, subtree: true });
 
 function itemSecao(secao) {
   var lida = !!progresso.lidas[secao.id];
@@ -27079,7 +27448,7 @@ function itemSecao(secao) {
       (lida ? '<span class="tag ok">Lida</span>' : "") + "</span></span>" +
     "</button>"
   );
-  b.addEventListener("click", function () { irPara("#/secao/" + secao.id); });
+  b.addEventListener("click", function () { registrarSaidaLista(); irPara("#/secao/" + secao.id); });
   return b;
 }
 function itemExercicio(ex) {
@@ -27097,7 +27466,7 @@ function itemExercicio(ex) {
       (feito ? '<span class="tag ok">Concluído</span>' : "") + "</span></span>" +
     "</button>"
   );
-  b.addEventListener("click", function () { irPara("#/exercicio/" + ex.id); });
+  b.addEventListener("click", function () { registrarSaidaLista(); irPara("#/exercicio/" + ex.id); });
   return b;
 }
 function caixaProgresso() {
@@ -27180,7 +27549,7 @@ function telaCurso() {
       '<p class="sub">' + esc(cap.desc) + "</p>" +
       '<h3 class="fase-titulo">Teoria do capítulo</h3>' +
       '<div class="lista duas" id="listaSecoes-' + cap.numero + '"></div>' +
-      '<h3 class="fase-titulo">Exercícios e desafio especialista</h3>' +
+      '<h3 class="fase-titulo" id="exercicios-capitulo-' + cap.numero + '">Exercícios e desafio especialista</h3>' +
       '<div class="lista duas" id="listaExercicios-' + cap.numero + '"></div>' +
       "</section>";
   });
@@ -27205,8 +27574,8 @@ function telaCurso() {
       "Nos capítulos 4–5, stores, cache de queries e formulários são simulados com o mesmo modelo " +
       "das bibliotecas reais (Zustand, TanStack Query, React Hook Form + Zod). Nos capítulos 6–7, " +
       "o CSS dos exemplos é real (camadas, container queries, :has) e os padrões headless são " +
-      "máquinas testáveis com o mesmo contrato das bibliotecas. Nos capítulos 8–9, memo, "
-      "transitions e o scheduler são simulados e rotulados com o mesmo modelo de custo e "
+      "máquinas testáveis com o mesmo contrato das bibliotecas. Nos capítulos 8–9, memo, " +
+      "transitions e o scheduler são simulados e rotulados com o mesmo modelo de custo e " +
       "de prioridades do React real. Nos capítulos 10–11, fronteiras, MSW, Playwright, " +
       "sanitização, CSP, i18n e RUM são simulados e rotulados com os mesmos contratos " +
       "das ferramentas reais (Intl e CSS lógico dos exemplos são os do navegador). Nos capítulos 12–13, " +
@@ -27264,10 +27633,12 @@ function telaCurso() {
 
   var btnComecar = $("#btnComecar");
   if (btnComecar && secaoInicial) btnComecar.addEventListener("click", function () {
+    registrarSaidaLista();
     irPara("#/secao/" + secaoInicial.id);
   });
   var btnProximo = $("#btnProximo");
   if (btnProximo && proximo) btnProximo.addEventListener("click", function () {
+    registrarSaidaLista();
     irPara("#/exercicio/" + proximo.id);
   });
 }
@@ -27302,6 +27673,8 @@ function telaSecao(secao) {
             ? "ir à seção " + seguinte.numero
             : "ir aos exercícios do capítulo " + secao.capitulo) + "</button>" +
       "</div>" +
+      '<button type="button" class="btn btn-exercicios" id="irExercicios">' +
+      "Ir para os exercícios do capítulo " + secao.capitulo + " →</button>" +
     "</div>";
 
   var area = criarAreaCodigo({
@@ -27312,7 +27685,11 @@ function telaSecao(secao) {
   $("#areaExemplo").appendChild(area.elemento);
   $("#executar").addEventListener("click", area.executar);
   $("#restaurar").addEventListener("click", function () { area.setCodigo(secao.exemplo); });
-  $("#voltar").addEventListener("click", function () { irPara("#/"); });
+  $("#voltar").textContent = "← " + ROTULOS_VOLTAR[origemVoltar.tipo];
+  $("#voltar").addEventListener("click", voltarOrigem);
+  $("#irExercicios").addEventListener("click", function () {
+    irExerciciosCapitulo(secao.capitulo);
+  });
   var btnAnt = $("#ant");
   if (btnAnt && anterior) btnAnt.addEventListener("click", function () {
     irPara("#/secao/" + anterior.id);
@@ -27420,7 +27797,7 @@ function telaExercicio(ex) {
     abaTe.classList.toggle("ativa", para === "teoria");
     abaEx.setAttribute("aria-selected", String(para === "exercicio"));
     abaTe.setAttribute("aria-selected", String(para === "teoria"));
-    window.scrollTo(0, rolagem[para]);
+    rolarPara(rolagem[para]);
   }
   abaEx.addEventListener("click", function () { alternar("exercicio"); });
   abaTe.addEventListener("click", function () { alternar("teoria"); });
@@ -27443,13 +27820,15 @@ function telaExercicio(ex) {
 
   $("#executar").addEventListener("click", area.executar);
   $("#restaurar").addEventListener("click", function () { area.setCodigo(ex.starter); });
-  $("#voltar").addEventListener("click", function () { irPara("#/"); });
+  $("#voltar").textContent = "← " + ROTULOS_VOLTAR[origemVoltar.tipo];
+  $("#voltar").addEventListener("click", voltarOrigem);
   var btnAnt = $("#ant");
   if (btnAnt && anterior) btnAnt.addEventListener("click", function () {
     irPara("#/exercicio/" + anterior.id);
   });
   $("#seg").addEventListener("click", function () {
-    irPara(seguinte ? "#/exercicio/" + seguinte.id : "#/");
+    if (seguinte) irPara("#/exercicio/" + seguinte.id);
+    else voltarOrigem();
   });
 
   /* dicas progressivas */
@@ -27544,16 +27923,18 @@ function telaExercicio(ex) {
         ));
       } catch (e) {
         lista.appendChild(el(
-          '<div class="teste falhou"><span class="icone">✕</span><span>' +
+          '<div class="teste falhou"><span class="icone">✗</span><span>' +
           esc(teste.nome) + '<span class="detalhe" style="display:block">' +
           esc(formatarValor(e)) + "</span></span></div>"
         ));
       }
     }
     resultado.innerHTML = "";
+    var tudoOk = passaram === ex.testes.length;
     var resumo = el(
-      '<p style="color:var(--muted);margin:16px 0 4px"><strong style="color:var(--texto)">' +
-      passaram + " de " + ex.testes.length + " testes passaram.</strong></p>"
+      '<p class="testes-resumo ' + (tudoOk ? "tudo-ok" : "com-falha") + '">' +
+      '<span class="selo-teste" aria-hidden="true">' + (tudoOk ? "✓" : "✗") + "</span>" +
+      passaram + "/" + ex.testes.length + " testes passaram</p>"
     );
     resultado.appendChild(resumo);
     resultado.appendChild(lista);
@@ -28306,8 +28687,11 @@ function telaFerramentas() {
 
 
 /* ---------- roteador ---------- */
+var ultimoHashRoteado = null;
 function rotear() {
   var hash = location.hash || "#/";
+  if (hash === ultimoHashRoteado) return;
+  ultimoHashRoteado = hash;
   /* Âncoras da home (#capitulo-N) não são rotas: só rolam até a seção. */
   if (/^#capitulo-\d+$/.test(hash)) {
     var alvo = document.getElementById(hash.slice(1));
@@ -28317,20 +28701,74 @@ function rotear() {
   }
   limparRaizes();
   var partes = hash.replace(/^#\//, "").split("/");
-  window.scrollTo(0, 0);
-  if (partes[0] === "secao") {
+  var tipo = partes[0] === "secao" ? "secao"
+    : partes[0] === "exercicio" ? "exercicio"
+    : partes[0] === "continuar" ? "continuar"
+    : partes[0] === "ferramentas" ? "ferramentas" : "curso";
+  /* Abrindo capítulo/exercício a partir de uma lista: essa é a origem
+     do "← Voltar". Navegar entre seção/exercício preserva a origem. */
+  if (!ehTelaLista(tipo)) {
+    if (ehTelaLista(rotaAtual)) origemVoltar = { tipo: rotaAtual };
+    else if (!rotaAtual) origemVoltar = { tipo: "curso" };
+  }
+  rotaAtual = tipo;
+  atualizarBotaoVoltar(!ehTelaLista(tipo));
+  atualizarBotaoExercicios(tipo === "secao");
+
+  if (tipo === "secao") {
     var secao = SECOES.find(function (s) { return s.id === partes[1]; });
-    if (secao) { telaSecao(secao); return; }
+    if (secao) {
+      capituloAtual = secao.capitulo;
+      secaoAtualId = secao.id;
+      atualizarBotaoExercicios(true);
+      telaSecao(secao);
+      if (retornoTeoria && retornoTeoria.id === secao.id) {
+        rolarPara(retornoTeoria.y);
+        retornoTeoria = null;
+      } else {
+        rolarPara(0);
+      }
+      colorirBlocos(app);
+      return;
+    }
   }
-  if (partes[0] === "exercicio") {
+  if (tipo === "exercicio") {
     var ex = EXERCICIOS.find(function (e) { return e.id === partes[1]; });
-    if (ex) { telaExercicio(ex); return; }
+    if (ex) {
+      capituloAtual = ex.capitulo;
+      telaExercicio(ex);
+      rolarPara(0);
+      colorirBlocos(app);
+      return;
+    }
   }
-  if (partes[0] === "continuar") { telaContinuar(); return; }
-  if (partes[0] === "ferramentas") { telaFerramentas(); return; }
-  telaCurso();
+  if (!ehTelaLista(tipo)) { tipo = "curso"; rotaAtual = "curso"; atualizarBotaoVoltar(false); }
+  if (tipo === "continuar") telaContinuar();
+  else if (tipo === "ferramentas") telaFerramentas();
+  else telaCurso();
+  /* De volta a uma lista: restaura exatamente onde o aluno estava —
+     ou, vindo do botão Exercícios, pousa na lista do capítulo. */
+  var posicao = posicoesLista[tipo];
+  if (destinoExerciciosCapitulo && tipo === "curso") {
+    var alvoEx = document.getElementById(
+      "exercicios-capitulo-" + destinoExerciciosCapitulo);
+    destinoExerciciosCapitulo = null;
+    if (alvoEx) {
+      var topo = document.querySelector("header.topo");
+      var yEx = alvoEx.getBoundingClientRect().top + window.scrollY -
+        ((topo ? topo.offsetHeight : 0) + 14);
+      rolarPara(Math.max(0, yEx));
+      posicoesLista.curso = window.scrollY;
+    } else {
+      rolarPara(typeof posicao === "number" ? posicao : 0);
+    }
+  } else {
+    rolarPara(typeof posicao === "number" ? posicao : 0);
+  }
+  colorirBlocos(app);
 }
 window.addEventListener("hashchange", rotear);
+window.addEventListener("popstate", rotear);
 atualizarXp();
 rotear();
 </script>

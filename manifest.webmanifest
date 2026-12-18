@@ -1,7 +1,7 @@
 {
   "name": "Curso de React",
   "short_name": "React",
-  "description": "Curso avançado de React com HTML/CSS integrados, Next.js e React Native, exercícios executáveis no navegador e desafios de especialista.",
+  "description": "14 capítulos e 130 desafios avançados de React, Next.js e React Native executáveis no navegador, com HTML/CSS integrados.",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",

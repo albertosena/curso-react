@@ -6,10 +6,10 @@
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
 <title>Curso de React — rumo a mestre</title>
-<meta name="description" content="Curso avançado de React com HTML e CSS integrados, em 14 capítulos até o nível mestre. Capítulos 1 a 13 abertos: React por dentro, hooks, TypeScript, estado, dados, HTML/CSS avançados com design system, padrões avançados de componentes, performance medida, concorrência/internals, arquitetura e testes, segurança, i18n, observabilidade e Next.js completo (App Router, RSC, cache, actions e produção), com teoria profunda e exercícios executáveis no navegador." />
+<meta name="description" content="Curso avançado e completo de React com HTML e CSS integrados, em 14 capítulos até o nível mestre: React por dentro, hooks, TypeScript, estado, dados, HTML/CSS avançados com design system, padrões avançados, performance, concorrência/internals, arquitetura e testes, segurança, i18n, observabilidade, Next.js completo, React Native mestre e projeto final web + mobile, com teoria profunda e exercícios executáveis no navegador." />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Curso de React — nível especialista" />
-<meta property="og:description" content="Fases I a VI abertas: modelo mental, estado e dados, interface, performance, arquitetura, segurança e Next.js em produção. Teoria profunda, exercícios difíceis executáveis e um desafio especialista por capítulo." />
+<meta property="og:description" content="Curso completo em 7 fases: modelo mental, estado e dados, interface, performance, arquitetura, segurança, Next.js, React Native e projeto final de mestre. Teoria profunda, exercícios difíceis executáveis e um desafio especialista por capítulo." />
 <meta property="og:image" content="https://albertosena.github.io/curso-react/og-image.png" />
 <meta property="og:url" content="https://albertosena.github.io/curso-react/" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -254,6 +254,35 @@ textarea.codigo:focus{outline:none}
 .stat{background:var(--painel);border:1px solid var(--borda);border-radius:var(--raio);padding:16px}
 .stat .valor{font-family:var(--display);font-size:27px;font-weight:800;color:var(--azul);line-height:1.1}
 .stat .rotulo{color:var(--muted);font-size:13px;margin-top:3px}
+.ferramenta-card{background:var(--painel);border:1px solid var(--borda);border-radius:var(--raio);padding:20px 22px;margin:18px 0}
+.ferramenta-card>h3{font-family:var(--display);font-size:19px;letter-spacing:-.01em;margin:0 0 6px}
+.campo{width:100%;background:var(--bg2);border:1px solid var(--borda2);border-radius:11px;color:var(--texto);padding:12px 14px;font-size:15.5px;font-family:inherit}
+.campo:focus{outline:2px solid var(--azul2);outline-offset:0}
+.semana{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.dia{border:1px solid var(--borda);border-radius:11px;padding:9px 2px;text-align:center;color:var(--fraco);font-size:12.5px;font-weight:600}
+.dia span{display:block;font-size:16px;margin-top:2px}
+.dia.ativo{background:rgba(74,222,128,.1);border-color:rgba(74,222,128,.4);color:var(--verde)}
+.dia.hoje{border-color:var(--azul2);color:var(--azul)}
+.diag-item{border-top:1px solid var(--borda);padding:14px 0 4px}
+.diag-item p{margin:0 0 10px;color:#cfdee3}
+.diag-opcoes{display:grid;gap:8px;margin-bottom:10px}
+.diag-opcao{text-align:left;background:var(--bg2);border:1px solid var(--borda);border-radius:11px;color:var(--muted);padding:11px 14px;font-size:14.5px;line-height:1.45}
+.diag-opcao:hover{border-color:var(--borda2);color:var(--texto)}
+.diag-opcao.sel{border-color:var(--azul);color:var(--texto);background:rgba(97,218,251,.08)}
+.diag-opcao.certa{border-color:rgba(74,222,128,.55);color:#c9f5d8;background:rgba(74,222,128,.08)}
+.diag-opcao.errada{border-color:rgba(251,113,133,.55);color:#f6d7dc;background:rgba(251,113,133,.07)}
+.conquistas{display:grid;gap:9px}
+@media(min-width:760px){.conquistas{grid-template-columns:1fr 1fr}}
+.conquista{border:1px solid var(--borda);border-radius:11px;padding:12px 14px;opacity:.55}
+.conquista.ok{opacity:1;border-color:rgba(74,222,128,.4);background:rgba(74,222,128,.05)}
+.conquista b{display:block;font-size:14.5px}
+.conquista span{color:var(--muted);font-size:13px}
+.comparacao{display:grid;gap:14px}
+@media(min-width:860px){.comparacao{grid-template-columns:1fr 1fr}}
+.comparacao h4{margin:0 0 8px;font-family:var(--display);font-size:15px}
+.comparacao pre{max-height:420px;overflow:auto;margin:0}
+textarea.adr{width:100%;background:var(--bg2);border:1px solid var(--borda2);border-radius:11px;color:var(--texto);padding:12px 14px;font-size:15px;font-family:inherit;line-height:1.55;resize:vertical}
+textarea.adr:focus{outline:2px solid var(--azul2);outline-offset:0}
 footer.rodape{border-top:1px solid var(--borda);margin-top:56px;padding:26px 0 40px;color:var(--fraco);font-size:13.5px}
 footer.rodape .wrap{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
 .oculto{display:none!important}
@@ -279,7 +308,7 @@ footer.rodape .wrap{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-b
 
 <footer class="rodape">
   <div class="wrap">
-    <span>Curso de React · 14 capítulos rumo a mestre · Capítulos 1–13 abertos · HTML e CSS integrados</span>
+    <span>Curso de React · curso completo: 14 capítulos + projeto final de mestre · HTML e CSS integrados</span>
     <span>Runtime de execução <strong>simulado</strong> no navegador — não é o React oficial.</span>
   </div>
 </footer>
@@ -24296,7 +24325,2403 @@ await saas.criarProjeto(sessao.token, { nome: "Site" });
 }
 );
 
-/* Capítulos 1-13 abertos (Fases I-VI); 14 entra no próximo lote, neste plano. */
+/* =====================================================================
+   CAPÍTULO 14 — React Native mestre + projeto final (Fase VII)
+   Runtime React Native SIMULADO e rotulado no navegador.
+   ===================================================================== */
+SECOES.push(
+{
+  id: "s14-1", capitulo: 14, numero: 1,
+  titulo: "A nova arquitetura: Fabric, TurboModules, JSI e codegen",
+  desc: "Por que a bridge antiga era o gargalo, o que JSI muda de verdade e como o codegen tipa a fronteira JS × nativo.",
+  teoria: `
+<p>O React Native clássico tinha uma <strong>bridge</strong>: toda comunicação entre JavaScript e nativo era serializada em JSON, enfileirada e assíncrona. Chamar um método nativo custava serializar, atravessar a fila e esperar o próximo ciclo — e ler um valor síncrono (largura da tela, posição de scroll) era impossível sem gambiarra. Layout, gestos e animações pagavam esse pedágio a cada frame.</p>
+<h3>As peças da nova arquitetura</h3>
+<ul>
+<li><strong>JSI (JavaScript Interface):</strong> uma camada C++ que expõe objetos nativos diretamente ao motor JS (Hermes). O JavaScript guarda uma referência a um <em>HostObject</em> e chama métodos dele de forma <strong>síncrona</strong>, sem serialização JSON. É a fundação de tudo: Reanimated, MMKV e os TurboModules vivem sobre JSI.</li>
+<li><strong>TurboModules:</strong> módulos nativos preguiçosos (só carregam quando usados) com interface gerada por <strong>codegen</strong> a partir de uma spec TypeScript. A spec é o contrato: tipos de parâmetros, retornos e eventos são conferidos na geração do código C++/Java/Objective-C — divergência vira erro de build, não crash em produção.</li>
+<li><strong>Fabric:</strong> o novo renderizador. A árvore de sombras (shadow tree) é compartilhada entre JS e nativo em C++, layout (Yoga) roda de forma síncrona quando necessário e eventos de alta prioridade (toque, scroll) podem furar a fila. É o que permite listas e gestos sem o atraso da bridge.</li>
+<li><strong>Codegen:</strong> você escreve a spec uma vez; ele gera a cola tipada dos dois lados. Tipos suportados são um subconjunto deliberado (primitivos, arrays, objetos planos, <code>Promise</code>, callbacks de evento) — nada de <code>any</code> atravessando a fronteira.</li>
+</ul>
+<div class="destaque"><b>O que muda na prática:</b> chamadas síncronas baratas, inicialização mais rápida (módulos preguiçosos), layout previsível e uma fronteira tipada. O que <em>não</em> muda: seu componente continua sendo React — hooks, estado e reconciliação são os mesmos dos capítulos 1–9.</div>
+<div class="armadilha"><b>Armadilha:</b> JSI síncrono não é licença para bloquear a thread JS com trabalho pesado. Chamada síncrona cara continua travando a UI; o ganho é eliminar serialização e fila, não eliminar custo. Trabalho pesado vai para thread nativa e volta por promessa ou evento.</div>
+<p>No exemplo, compare o custo simulado de uma chamada pela bridge e por JSI. O exercício 1 constrói o gerador de tipos da spec que o codegen usa.</p>`,
+  exemploTitulo: "Bridge × JSI: o custo da fronteira (simulado)",
+  exemplo: String.raw`// Runtime React Native simulado e rotulado
+function App() {
+  const [modo, setModo] = useState("bridge");
+  const [log, setLog] = useState([]);
+  function chamar() {
+    const custo = modo === "bridge" ? 12 : 1;
+    const linha = modo + ": bateria.nivel() -> 87% em " +
+      custo + "ms" + (modo === "bridge"
+        ? " (JSON + fila + assincrono)"
+        : " (JSI sincrono, sem serializar)");
+    setLog(log.concat([linha]).slice(-5));
+  }
+  return h("div", null,
+    h("div", { style: { display: "flex", gap: 8, flexWrap: "wrap" } },
+      h("button", { onClick: function () { setModo("bridge"); } },
+        "Bridge antiga"),
+      h("button", { className: "sec2",
+        onClick: function () { setModo("jsi"); } }, "JSI"),
+      h("button", { className: "sec2", onClick: chamar },
+        "Chamar modulo nativo")),
+    h("pre", { style: { marginTop: 12 } },
+      log.length ? log.join("\n") : "(nenhuma chamada ainda)"));
+}
+montar(h(App));`
+},
+{
+  id: "s14-2", capitulo: 14, numero: 2,
+  titulo: "Navegação: stack, tabs e deep linking",
+  desc: "Estado de navegação como dado, parâmetros tipados, links profundos que sobrevivem ao app fechado e ao login.",
+  teoria: `
+<p>Num app mobile não há URL nem botão voltar do navegador: a navegação é uma <strong>estrutura de dados</strong> — uma pilha (stack) por aba, abas dentro de um navegador raiz, modais por cima. Bibliotecas como React Navigation e Expo Router tratam esse estado como serializável, o que permite restaurá-lo após o processo morrer e derivá-lo de um deep link.</p>
+<h3>Os conceitos que importam</h3>
+<ul>
+<li><strong>Stack × tabs × modal:</strong> stack é histórico (empilhar/voltar), tabs são contextos paralelos com estado próprio preservado, modal é interrupção temporária. Aninhar errado (tabs dentro de stack que reseta) é a fonte clássica de "voltei e perdi tudo".</li>
+<li><strong>Parâmetros são contrato:</strong> tela recebe o mínimo serializável (o <code>id</code>), nunca o objeto inteiro nem callbacks. Objeto inteiro fica velho; callback quebra a restauração de estado e o deep link. Com TypeScript, o mapa de rotas tipa os parâmetros de cada tela (capítulo 3).</li>
+<li><strong>Deep linking:</strong> <code>meuapp://produto/42</code> ou um link universal <code>https://loja.exemplo/produto/42</code> precisa virar estado de navegação — inclusive com o app fechado (cold start) e com o usuário deslogado (guardar o destino, autenticar, então navegar). Parâmetro tem tipo: <code>id</code> numérico que chega como <code>"abc"</code> não casa com a rota.</li>
+<li><strong>Foco é ciclo de vida:</strong> tela em foco × tela montada são coisas diferentes numa stack. Efeitos de tela (buscar dados, assinar eventos) amarram-se ao foco, não à montagem — senão a tela enterrada continua trabalhando.</li>
+</ul>
+<div class="armadilha"><b>Armadilha:</b> guardar estado de formulário ou de lista "na navegação". Estado de navegação é só <em>onde você está</em>; o resto mora nos lugares do capítulo 4 (local, servidor, URL-equivalente). Misturar os dois faz o botão voltar virar máquina do tempo de dados.</div>
+<p>No exemplo, empilhe e desempilhe telas e abra um deep link. O exercício 2 constrói o roteador de deep links com parâmetros tipados.</p>`,
+  exemploTitulo: "Pilha de navegação e deep link (simulado)",
+  exemplo: String.raw`// Runtime React Native simulado e rotulado
+function App() {
+  const [pilha, setPilha] = useState(["Home"]);
+  function empurrar(tela) { setPilha(pilha.concat([tela])); }
+  function voltar() {
+    if (pilha.length > 1) setPilha(pilha.slice(0, -1));
+  }
+  function deepLink() {
+    setPilha(["Home", "Catalogo", "Produto 42"]);
+  }
+  const atual = pilha[pilha.length - 1];
+  return h("div", null,
+    h("div", { style: { border: "1px solid #2a3f47",
+        borderRadius: 18, padding: 16, maxWidth: 300 } },
+      h("p", { style: { color: "#6e868e", fontSize: 12,
+          margin: "0 0 4px" } }, pilha.join("  >  ")),
+      h("p", { style: { fontSize: 22, fontWeight: 700,
+          margin: "0 0 12px" } }, atual),
+      h("div", { style: { display: "flex", gap: 8,
+          flexWrap: "wrap" } },
+        h("button", { onClick: function () {
+            empurrar("Catalogo"); } }, "Catalogo"),
+        h("button", { className: "sec2", onClick: voltar },
+          "Voltar"))),
+    h("div", { style: { marginTop: 12 } },
+      h("button", { className: "sec2", onClick: deepLink },
+        "Abrir meuapp://produto/42")));
+}
+montar(h(App));`
+},
+{
+  id: "s14-3", capitulo: 14, numero: 3,
+  titulo: "Listas performáticas: virtualização e reciclagem",
+  desc: "FlashList, janela visível, reciclagem de células por tipo, imagens com tamanho certo e o custo de renderItem instável.",
+  teoria: `
+<p>Uma lista de 10 mil itens não pode montar 10 mil views. A solução tem duas metades: <strong>virtualização</strong> (só existe view para a janela visível mais uma margem, o <em>overscan</em>) e <strong>reciclagem</strong> (a célula que sai por cima é reaproveitada para o item que entra por baixo, trocando só os dados). A <code>FlatList</code> virtualiza mas desmonta/remonta; a <code>FlashList</code> recicla, e é por isso que ela aguenta rolagem rápida sem piscar branco.</p>
+<h3>As regras do jogo</h3>
+<ul>
+<li><strong>Janela é matemática:</strong> com altura de item conhecida, início e fim da janela saem de <code>scrollTop</code>, altura do viewport e overscan — sem medir nada. Item de altura variável pede estimativa + correção, e é onde o branco aparece.</li>
+<li><strong>Reciclagem exige tipos:</strong> célula de cabeçalho não vira célula de produto. O pool é por tipo (<code>getItemType</code>), e estado local dentro da célula reciclada <strong>vaza</strong> para o próximo item se você não resetar ao trocar os dados — o bug clássico do checkbox marcado no item errado.</li>
+<li><strong><code>renderItem</code> estável e célula memoizada:</strong> função nova a cada render do pai invalida tudo (capítulo 8). <code>keyExtractor</code> usa id estável, nunca índice — índice com inserção no topo recicla a célula errada.</li>
+<li><strong>Imagem é o maior custo:</strong> baixe no tamanho exibido, com cache em disco e placeholder do mesmo tamanho (sem salto de layout). Decodificar foto de 4000px numa célula de 80px derruba o frame.</li>
+</ul>
+<div class="destaque"><b>Meça no aparelho fraco:</b> lista que roda lisa no topo de linha e engasga no Android de entrada não está pronta. Frame de 16ms é orçamento, não sugestão (capítulo 8).</div>
+<p>No exemplo, role uma lista simulada de 10.000 itens e veja quantas células existem de verdade. O exercício 3 implementa a janela e o pool de reciclagem.</p>`,
+  exemploTitulo: "Janela visível sobre 10.000 itens (simulado)",
+  exemplo: String.raw`// Runtime React Native simulado e rotulado
+function App() {
+  const total = 10000, alturaItem = 44, viewport = 220;
+  const overscan = 2;
+  const [scroll, setScroll] = useState(0);
+  const inicio = Math.max(0,
+    Math.floor(scroll / alturaItem) - overscan);
+  const fim = Math.min(total,
+    Math.ceil((scroll + viewport) / alturaItem) + overscan);
+  const itens = [];
+  for (let i = inicio; i < fim; i++) itens.push(i);
+  return h("div", null,
+    h("input", { type: "range", min: 0,
+      max: total * alturaItem - viewport, value: scroll,
+      style: { width: "100%", maxWidth: 420 },
+      onChange: function (e) {
+        setScroll(Number(e.target.value)); } }),
+    h("p", { style: { fontFamily: "monospace", fontSize: 13,
+        color: "#9db4bb" } },
+      "celulas montadas: " + itens.length + " de " + total +
+      " (itens " + inicio + ".." + (fim - 1) + ")"),
+    h("div", { style: { border: "1px solid #2a3f47",
+        borderRadius: 12, maxWidth: 420, overflow: "hidden" } },
+      itens.map(function (i) {
+        return h("div", { key: i, style: { padding: "8px 14px",
+            borderBottom: "1px solid #1d2c33", fontSize: 14,
+            color: i * alturaItem >= scroll &&
+              i * alturaItem < scroll + viewport
+              ? "#e8f4f7" : "#6e868e" } },
+          "Item " + i + (i * alturaItem >= scroll &&
+            i * alturaItem < scroll + viewport
+            ? "" : "  (overscan)"));
+      })));
+}
+montar(h(App));`
+},
+{
+  id: "s14-4", capitulo: 14, numero: 4,
+  titulo: "Gestos e animações a 60fps: worklets e a thread de UI",
+  desc: "Reanimated, Gesture Handler, valores compartilhados e física de mola — animação que não depende da thread JS.",
+  teoria: `
+<p>Animar com <code>setState</code> a cada frame é pedir à thread JS — ocupada com render, rede e lógica — que também seja o relógio da animação. O resultado é o engasgo clássico. A arquitetura moderna separa: <strong>gestos e animação rodam na thread de UI</strong>, em <em>worklets</em> (funções JavaScript marcadas que o Reanimated executa fora da thread principal), e a thread JS só recebe eventos discretos (começou, terminou, soltou).</p>
+<h3>As peças</h3>
+<ul>
+<li><strong>Valor compartilhado</strong> (<code>useSharedValue</code>): um número que vive na thread de UI e pode ser lido/escrito pelo worklet sem atravessar para o React. Estilo animado (<code>useAnimatedStyle</code>) deriva transformações dele a cada frame, sem re-render.</li>
+<li><strong>Gesture Handler:</strong> reconhecedores nativos (pan, pinch, tap, long press) componíveis, que entregam tradução e velocidade ao worklet. Velocidade é o que separa um arrasto "morto" de um swipe que continua com física.</li>
+<li><strong>Física, não duração:</strong> animação de mola (<code>withSpring</code>) integra rigidez, amortecimento e massa; responde à velocidade inicial do gesto e pode ser interrompida no meio sem salto. Timing com easing serve para transições roteirizadas; mola serve para tudo que o dedo toca.</li>
+<li><strong>Interrupção é o caso normal:</strong> usuário agarra o elemento no meio da animação. Se o seu modelo não prevê cancelar e retomar do valor atual, ele está errado.</li>
+</ul>
+<div class="armadilha"><b>Armadilha:</b> animar <code>width</code>/<code>height</code>/<code>top</code> força layout a cada frame. Anime <code>transform</code> e <code>opacity</code>, que a GPU compõe sem recalcular a árvore — no mobile e na web (capítulo 6).</div>
+<p>No exemplo, solte a mola e veja o overshoot de um sistema subamortecido. O exercício 4 implementa o integrador da mola e o timing com easing.</p>`,
+  exemploTitulo: "Mola subamortecida (simulada)",
+  exemplo: String.raw`// Runtime React Native simulado e rotulado
+function App() {
+  const [x, setX] = useState(0);
+  const [rodando, setRodando] = useState(false);
+  function soltar() {
+    if (rodando) return;
+    setRodando(true);
+    let pos = 0, vel = 0;
+    const rigidez = 170, amortecimento = 12, alvo = 260;
+    const timer = setInterval(function () {
+      const dt = 1 / 60;
+      const forca = -rigidez * (pos - alvo) -
+        amortecimento * vel;
+      vel += forca * dt;
+      pos += vel * dt;
+      setX(pos);
+      if (Math.abs(pos - alvo) < 0.5 &&
+          Math.abs(vel) < 0.5) {
+        clearInterval(timer);
+        setX(alvo);
+        setRodando(false);
+      }
+    }, 16);
+  }
+  return h("div", null,
+    h("div", { style: { position: "relative", height: 64,
+        maxWidth: 420, border: "1px solid #2a3f47",
+        borderRadius: 12, overflow: "hidden" } },
+      h("div", { style: { position: "absolute", top: 12,
+          left: 12, width: 40, height: 40, borderRadius: 10,
+          background: "#61dafb",
+          transform: "translateX(" + x + "px)" } })),
+    h("div", { style: { marginTop: 12, display: "flex",
+        gap: 8 } },
+      h("button", { onClick: soltar },
+        rodando ? "Animando na thread de UI..."
+          : "Soltar a mola"),
+      h("button", { className: "sec2",
+        onClick: function () { setX(0); } }, "Resetar")),
+    h("p", { style: { color: "#9db4bb", fontSize: 13.5 } },
+      "Overshoot alem do alvo: rigidez 170, amortecimento " +
+      "12 (subamortecido). No real, o worklet roda fora " +
+      "da thread JS."));
+}
+montar(h(App));`
+}
+);
+
+SECOES.push(
+{
+  id: "s14-5", capitulo: 14, numero: 5,
+  titulo: "Módulos nativos: quando escrever e como não se arrepender",
+  desc: "Spec tipada, validação na fronteira, threading, eventos e o custo de manter código Swift/Kotlin/C++.",
+  teoria: `
+<p>Escrever módulo nativo é assumir uma segunda base de código: Swift/Kotlin (e às vezes C++), build mais lento, depuração em duas linguagens e um binário que precisa passar pelas lojas a cada mudança. Só vale quando o JavaScript <em>não consegue</em>: hardware sem API exposta, SDK de terceiros só nativo, performance que a thread JS não entrega.</p>
+<h3>Antes de escrever, esgote as saídas</h3>
+<ul>
+<li><strong>Existe biblioteca mantida?</strong> Expo Modules e o ecossistema cobrem câmera, biometria, sensores, arquivos. Módulo próprio é o último recurso, não o primeiro.</li>
+<li><strong>A spec é o produto:</strong> defina a interface TypeScript primeiro (seção 1). Ela gera a cola dos dois lados e documenta o contrato. Método sem tipo na fronteira é bug esperando o primeiro <code>undefined</code>.</li>
+<li><strong>Valide na fronteira:</strong> mesmo com tipos, o runtime recebe o que o JS mandar — versão antiga do bundle via OTA (seção 7) pode chamar método novo com argumento velho. O proxy gerado confere tipos e lança erro nomeado, em vez de crash nativo sem stack.</li>
+<li><strong>Threading explícito:</strong> método síncrono roda onde foi chamado; trabalho pesado vai para fila própria e volta por <code>Promise</code> ou evento. Evento tem assinatura e cancelamento — ouvinte vazado é o vazamento de efeito do capítulo 2, versão nativa.</li>
+<li><strong>Erros são valores:</strong> rejeite com código estável (<code>E_PERMISSAO_NEGADA</code>), não com mensagem localizada. O JS decide a UX a partir do código.</li>
+</ul>
+<div class="destaque"><b>Regra de mestre:</b> a superfície nativa deve ser a menor possível e a mais burra possível. Regra de negócio mora no TypeScript compartilhado; o nativo só expõe capacidade.</div>
+<p>No exemplo, chame o módulo simulado com argumento errado e veja o erro de fronteira. O exercício 5 constrói esse proxy validador.</p>`,
+  exemploTitulo: "Proxy nativo validando a fronteira (simulado)",
+  exemplo: String.raw`// Runtime React Native simulado e rotulado
+function App() {
+  const [saida, setSaida] = useState("(sem chamadas)");
+  function chamarValido() {
+    setSaida("bateria.nivel(true) -> 0.87 (Promise resolvida)");
+  }
+  function chamarInvalido() {
+    setSaida("TypeError: nivel: parametro preciso " +
+      "esperava boolean, recebeu string");
+  }
+  return h("div", null,
+    h("div", { style: { display: "flex", gap: 8,
+        flexWrap: "wrap" } },
+      h("button", { onClick: chamarValido },
+        "nivel(true)"),
+      h("button", { className: "sec2",
+        onClick: chamarInvalido }, "nivel(\"sim\")")),
+    h("pre", { style: { marginTop: 12 } }, saida),
+    h("p", { style: { color: "#9db4bb", fontSize: 13.5 } },
+      "Erro nomeado na fronteira, nao crash nativo: e o " +
+      "proxy gerado pelo codegen conferindo a spec."));
+}
+montar(h(App));`
+},
+{
+  id: "s14-6", capitulo: 14, numero: 6,
+  titulo: "Offline-first e sincronização com conflitos",
+  desc: "Fila de mutações idempotentes, tombstones, resolução campo a campo e por que 'último a escrever vence' precisa de desempate.",
+  teoria: `
+<p>Mobile vive sem rede: metrô, elevador, modo avião. <strong>Offline-first</strong> inverte o padrão: a escrita acontece primeiro no aparelho (banco local), a UI confirma na hora, e a sincronização é um processo em segundo plano que empurra uma <strong>fila de mutações</strong> e puxa mudanças remotas. A rede vira otimização, não requisito.</p>
+<h3>As peças que não podem faltar</h3>
+<ul>
+<li><strong>Mutação idempotente:</strong> cada operação carrega um id único gerado no cliente. Se a resposta se perder e a fila reenviar, o servidor reconhece o id e não duplica o pedido (o mesmo princípio das server actions do capítulo 12).</li>
+<li><strong>Tombstone:</strong> excluir não apaga a linha — marca <code>excluido</code> com carimbo de tempo. Sem tombstone, o aparelho que estava offline ressuscita o registro no próximo sync.</li>
+<li><strong>Conflito é certeza, não exceção:</strong> dois aparelhos editam o mesmo registro offline. Resolução campo a campo (cada campo com seu carimbo) preserva edições independentes; registro inteiro com "último a escrever vence" (LWW) apaga a edição do outro sem aviso. Empate de relógio pede desempate determinístico (id do dispositivo), porque relógio de aparelho mente.</li>
+<li><strong>Retry com backoff e jitter:</strong> falhou, espera crescente antes de reenviar — e a fila preserva a ordem e os ids originais.</li>
+<li><strong>Estado de sync é UX:</strong> pendente, sincronizando, conflito resolvido, erro permanente. Esconder isso do usuário é como ele perde trabalho sem saber.</li>
+</ul>
+<div class="armadilha"><b>Armadilha:</b> usar o relógio do aparelho como verdade absoluta. Relógio adiantado vence todos os conflitos para sempre. Carimbo lógico (contador + dispositivo) ou tempo do servidor na confirmação são as saídas honestas.</div>
+<p>No exemplo, edite offline, sincronize e veja a fila esvaziar. O exercício 6 implementa a mesclagem de conflitos; o especialista monta o app inteiro.</p>`,
+  exemploTitulo: "Fila offline e sincronização (simulado)",
+  exemplo: String.raw`// Runtime React Native simulado e rotulado
+function App() {
+  const [online, setOnline] = useState(false);
+  const [tarefas, setTarefas] = useState([
+    { titulo: "Revisar PR", pendente: false }]);
+  const [n, setN] = useState(1);
+  function adicionar() {
+    setN(n + 1);
+    setTarefas(tarefas.concat([
+      { titulo: "Tarefa " + (n + 1), pendente: !online }]));
+  }
+  function sincronizar() {
+    setOnline(true);
+    setTarefas(tarefas.map(function (t) {
+      return { titulo: t.titulo, pendente: false };
+    }));
+  }
+  const pendentes = tarefas.filter(function (t) {
+    return t.pendente; }).length;
+  return h("div", null,
+    h("p", { style: { fontFamily: "monospace", fontSize: 13,
+        color: online ? "#4ade80" : "#fbbf24" } },
+      (online ? "online" : "offline") + " · " +
+      pendentes + " mutacao(oes) na fila"),
+    h("div", { style: { border: "1px solid #2a3f47",
+        borderRadius: 12, maxWidth: 420, overflow: "hidden" } },
+      tarefas.map(function (t, i) {
+        return h("div", { key: i, style: { padding: "8px 14px",
+            borderBottom: "1px solid #1d2c33", fontSize: 14 } },
+          t.titulo + (t.pendente ? "  (pendente)" : "  ok"));
+      })),
+    h("div", { style: { marginTop: 12, display: "flex",
+        gap: 8, flexWrap: "wrap" } },
+      h("button", { onClick: adicionar },
+        "Adicionar tarefa"),
+      h("button", { className: "sec2", onClick: sincronizar },
+        "Voltar online e sincronizar")));
+}
+montar(h(App));`
+},
+{
+  id: "s14-7", capitulo: 14, numero: 7,
+  titulo: "Push, OTA, build e lojas: operar o app",
+  desc: "Notificações sem abusar, EAS Update com runtimeVersion e rollback, assinatura, revisão das lojas e rollout gradual.",
+  teoria: `
+<p>Publicar app é operar uma frota de versões que você não controla: o usuário atualiza quando quer, e a loja revisa quando quer. O mestre desenha para isso.</p>
+<h3>OTA sem se machucar</h3>
+<ul>
+<li><strong>OTA atualiza só JavaScript e assets</strong> (EAS Update). Mudou código nativo ou dependência nativa, é binário novo e revisão de loja. A <code>runtimeVersion</code> amarra o bundle OTA ao binário compatível: bundle novo em binário velho é crash garantido, e o gerenciador recusa.</li>
+<li><strong>Canais e rollout gradual:</strong> publicar para 5% dos aparelhos, observar crash e métricas, expandir. O percentual é por hash estável do dispositivo — o mesmo aparelho não entra e sai do grupo a cada abertura.</li>
+<li><strong>Rollback automático:</strong> bundle que crasha na abertura repetidas vezes volta sozinho para o anterior. Sem isso, um OTA ruim é um app morto até a loja aprovar a correção.</li>
+<li><strong>Regras das lojas:</strong> OTA não pode mudar a natureza do app nem contornar revisão — é para correção e conteúdo, não para trocar o produto depois da aprovação.</li>
+</ul>
+<h3>Push e build</h3>
+<ul>
+<li><strong>Push é permissão escassa:</strong> peça no momento de valor (depois da primeira ação útil), nunca na abertura. Token muda, expira e é por aparelho; servidor guarda, rotaciona e apaga token morto. Notificação abre deep link (seção 2), não a home genérica.</li>
+<li><strong>Build reprodutível e assinado:</strong> EAS Build ou CI próprio, credenciais fora do repositório, versionamento que separa versão da loja, <code>runtimeVersion</code> e versão do bundle. Testes: unitário da lógica compartilhada, componente, e e2e no aparelho (Maestro/Detox) dos fluxos que pagam o aluguel.</li>
+</ul>
+<p>No exemplo, avalie um update OTA contra runtime e canal. O exercício 7 constrói o gerenciador com rollout e rollback.</p>`,
+  exemploTitulo: "Avaliação de update OTA (simulado)",
+  exemplo: String.raw`// Runtime React Native simulado e rotulado
+function App() {
+  const [resultado, setResultado] = useState(
+    "(nenhum update avaliado)");
+  function avaliar(update) {
+    if (update.canal !== "producao") {
+      setResultado(update.id + ": recusado, canal diferente");
+    } else if (update.runtime !== "1.4.0") {
+      setResultado(update.id + ": recusado, runtime " +
+        update.runtime + " incompativel com o binario 1.4.0");
+    } else {
+      setResultado(update.id + ": baixar e aplicar no " +
+        "proximo boot, com rollback se crashar");
+    }
+  }
+  return h("div", null,
+    h("div", { style: { display: "flex", gap: 8,
+        flexWrap: "wrap" } },
+      h("button", { onClick: function () {
+          avaliar({ id: "u-101", canal: "producao",
+            runtime: "1.4.0" }); } }, "Update compativel"),
+      h("button", { className: "sec2", onClick: function () {
+          avaliar({ id: "u-102", canal: "producao",
+            runtime: "2.0.0" }); } }, "Runtime novo"),
+      h("button", { className: "sec2", onClick: function () {
+          avaliar({ id: "u-103", canal: "beta",
+            runtime: "1.4.0" }); } }, "Canal beta")),
+    h("pre", { style: { marginTop: 12 } }, resultado));
+}
+montar(h(App));`
+},
+{
+  id: "s14-8", capitulo: 14, numero: 8,
+  titulo: "Um domínio, duas plataformas: compartilhamento web × mobile",
+  desc: "O que compartilhar (domínio, dados, tokens), o que não compartilhar (navegação, layout) e fronteiras verificáveis.",
+  teoria: `
+<p>Web (Next, capítulos 12–13) e mobile (RN) do mesmo produto compartilham o que é <strong>verdade do negócio</strong> e divergem no que é <strong>verdade da plataforma</strong>. Tentar compartilhar a tela inteira produz o pior dos dois mundos; não compartilhar nada duplica regra de negócio e garante divergência.</p>
+<h3>A fronteira certa</h3>
+<ul>
+<li><strong>Compartilhe:</strong> domínio puro (regras, máquinas de estado, validações), cliente de dados e cache (capítulo 5), tokens de design (cores, espaçamento, tipografia — capítulo 6), textos e i18n (capítulo 11), telemetria.</li>
+<li><strong>Não compartilhe:</strong> navegação (URL × stack), layout fino (grid web × flex mobile), gestos, permissões, armazenamento (cookie × Keychain/Keystore). Componente visual compartilhado só onde a semântica é idêntica — botão sim, tela não.</li>
+<li><strong>Design system multiplataforma:</strong> tokens únicos resolvidos por plataforma e tema; componentes com a mesma API e implementação por plataforma quando preciso. Acessibilidade muda de nome (<code>aria-label</code> × <code>accessibilityLabel</code>) mas não de obrigação.</li>
+<li><strong>Fronteira verificável:</strong> pacote <code>core</code> não importa <code>react-native</code>, <code>next</code> nem <code>react-dom</code>; web não importa módulo mobile e vice-versa. Isso se prova com lint/CI (capítulo 10), não com boa intenção — e ciclo de dependência entre pacotes quebra o monorepo inteiro.</li>
+<li><strong>Testes:</strong> domínio compartilhado testa uma vez, rápido, sem aparelho. Plataforma testa o que é dela: e2e web (Playwright) e mobile (Maestro), visual e acessibilidade nos dois.</li>
+</ul>
+<div class="destaque"><b>O projeto final</b> fecha o curso exatamente aqui: um produto web + mobile sobre o mesmo domínio e o mesmo design system, com ADRs defendendo cada fronteira. Os exercícios guiados dele vêm logo depois do especialista deste capítulo.</div>
+<p>No exemplo, resolva os mesmos tokens para web e mobile. O exercício 8 audita as fronteiras entre pacotes.</p>`,
+  exemploTitulo: "Tokens únicos, resolução por plataforma (simulado)",
+  exemplo: String.raw`// Runtime React Native simulado e rotulado
+const TOKENS = {
+  corPrimaria: "#61dafb",
+  raioBotao: { web: 11, mobile: 14 },
+  alvoToque: { web: 40, mobile: 48 }
+};
+function App() {
+  const [plataforma, setPlataforma] = useState("mobile");
+  return h("div", null,
+    h("div", { style: { display: "flex", gap: 8 } },
+      h("button", { onClick: function () {
+          setPlataforma("web"); } }, "Web (Next)"),
+      h("button", { className: "sec2", onClick: function () {
+          setPlataforma("mobile"); } },
+        "Mobile (RN)")),
+    h("div", { style: { marginTop: 14 } },
+      h("button", { style: {
+          background: TOKENS.corPrimaria, color: "#04222e",
+          border: 0, fontWeight: 700,
+          borderRadius: TOKENS.raioBotao[plataforma],
+          minHeight: TOKENS.alvoToque[plataforma],
+          padding: "0 22px" } },
+        "Confirmar pedido")),
+    h("p", { style: { color: "#9db4bb", fontSize: 13.5 } },
+      plataforma + ": raio " +
+      TOKENS.raioBotao[plataforma] + "px, alvo " +
+      TOKENS.alvoToque[plataforma] +
+      "px. Mesma cor, mesmo dominio, resolucao local."));
+}
+montar(h(App));`
+}
+);
+
+EXERCICIOS.push(
+{
+  id: "e14-1", capitulo: 14, numero: 1, xp: 35, dificuldade: "Difícil", secao: "Seção 1",
+  titulo: "Codegen: gerar os tipos da spec do TurboModule",
+  desc: "gerarTiposModulo(spec): interface TypeScript determinística, com validação dos tipos da fronteira.",
+  enunciado: `
+<p>Implemente o gerador de tipos da seção 1. A spec descreve um TurboModule; a saída é a interface que o codegen entregaria ao JavaScript:</p>
+<pre><code>gerarTiposModulo({
+  nome: "Bateria",
+  metodos: {
+    nivel: { parametros: [{ nome: "preciso", tipo: "boolean", opcional: true }],
+             retorno: "Promise&lt;number&gt;" },
+    estado: { retorno: "string" }
+  },
+  eventos: { mudou: { carga: "number" } }
+});
+// "export interface BateriaSpec {\\n" +
+// "  nivel(preciso?: boolean): Promise&lt;number&gt;;\\n" +
+// "  estado(): string;\\n" +
+// "  addListener(evento: \\"mudou\\", ouvinte: (carga: number) =&gt; void): void;\\n" +
+// "}"</code></pre>
+<ul>
+<li>Métodos e eventos saem na <strong>ordem de declaração</strong>; eventos viram linhas <code>addListener</code> depois dos métodos. Sem eventos, nenhuma linha extra.</li>
+<li>Parâmetro opcional ganha <code>?</code>; <code>parametros</code> ausente significa nenhum parâmetro.</li>
+<li>Tipos aceitos na fronteira: <code>string</code>, <code>number</code>, <code>boolean</code>, <code>void</code>, arrays (<code>T[]</code>), <code>Promise&lt;T&gt;</code> e tipos nomeados com inicial maiúscula (ex.: <code>Posicao</code>). Qualquer outro (ex.: <code>inteiro</code>, <code>any</code>) lança <code>Error</code> com a mensagem <code>tipo nao suportado: X</code> — em parâmetro, retorno ou carga de evento.</li>
+</ul>`,
+  starter: String.raw`function gerarTiposModulo(spec) {
+  // spec: { nome, metodos: { nome: { parametros?, retorno } },
+  //         eventos?: { nome: { carga } } }
+  // -> string da interface gerada
+}`,
+  exporta: ["gerarTiposModulo"],
+  dicas: [
+    "Valide o tipo recursivamente: Promise<T> e T[] desembrulham até a base.",
+    "Base válida: primitivo da lista ou identificador com inicial maiúscula.",
+    "Monte as linhas num array e junte com quebra de linha."
+  ],
+  solucao: String.raw`function gerarTiposModulo(spec) {
+  const primitivos = { string: true, number: true,
+    boolean: true, void: true };
+  function validarTipo(tipo) {
+    let t = String(tipo).trim();
+    if (t.slice(0, 8) === "Promise<" && t.slice(-1) === ">") {
+      validarTipo(t.slice(8, -1));
+      return;
+    }
+    if (t.slice(-2) === "[]") {
+      validarTipo(t.slice(0, -2));
+      return;
+    }
+    if (primitivos[t]) return;
+    if (/^[A-Z][A-Za-z0-9]*$/.test(t)) return;
+    throw new Error("tipo nao suportado: " + tipo);
+  }
+  const linhas = ["export interface " + spec.nome + "Spec {"];
+  const metodos = spec.metodos || {};
+  Object.keys(metodos).forEach(function (nome) {
+    const metodo = metodos[nome];
+    const parametros = (metodo.parametros || []).map(
+      function (p) {
+        validarTipo(p.tipo);
+        return p.nome + (p.opcional ? "?" : "") + ": " + p.tipo;
+      });
+    validarTipo(metodo.retorno);
+    linhas.push("  " + nome + "(" + parametros.join(", ") +
+      "): " + metodo.retorno + ";");
+  });
+  const eventos = spec.eventos || {};
+  Object.keys(eventos).forEach(function (nome) {
+    validarTipo(eventos[nome].carga);
+    linhas.push("  addListener(evento: \"" + nome +
+      "\", ouvinte: (carga: " + eventos[nome].carga +
+      ") => void): void;");
+  });
+  linhas.push("}");
+  return linhas.join("\n");
+}`,
+  testes: [
+    { nome: "gera a interface completa na ordem declarada", fn: function (api, t) {
+      const saida = api.gerarTiposModulo({
+        nome: "Bateria",
+        metodos: {
+          nivel: { parametros: [{ nome: "preciso", tipo: "boolean", opcional: true }],
+                   retorno: "Promise<number>" },
+          estado: { retorno: "string" }
+        },
+        eventos: { mudou: { carga: "number" } }
+      });
+      t.eq(saida,
+        "export interface BateriaSpec {\n" +
+        "  nivel(preciso?: boolean): Promise<number>;\n" +
+        "  estado(): string;\n" +
+        "  addListener(evento: \"mudou\", ouvinte: (carga: number) => void): void;\n" +
+        "}");
+    }},
+    { nome: "arrays, tipos nomeados e Promise aninhado em array", fn: function (api, t) {
+      const saida = api.gerarTiposModulo({
+        nome: "Local",
+        metodos: {
+          historico: { parametros: [{ nome: "limite", tipo: "number" }],
+                       retorno: "Promise<Posicao[]>" },
+          limpar: { retorno: "void" }
+        }
+      });
+      t.eq(saida,
+        "export interface LocalSpec {\n" +
+        "  historico(limite: number): Promise<Posicao[]>;\n" +
+        "  limpar(): void;\n" +
+        "}");
+    }},
+    { nome: "tipo fora da fronteira lança erro nomeado", fn: function (api, t) {
+      t.lanca(function () {
+        api.gerarTiposModulo({ nome: "X", metodos: {
+          f: { parametros: [{ nome: "a", tipo: "inteiro" }], retorno: "void" } } });
+      }, Error);
+      t.lanca(function () {
+        api.gerarTiposModulo({ nome: "X", metodos: {
+          f: { retorno: "Promise<any>" } } });
+      }, Error);
+      t.lanca(function () {
+        api.gerarTiposModulo({ nome: "X", metodos: {},
+          eventos: { e: { carga: "objeto" } } });
+      }, Error);
+    }}
+  ]
+},
+{
+  id: "e14-2", capitulo: 14, numero: 2, xp: 35, dificuldade: "Muito difícil", secao: "Seção 2",
+  titulo: "Roteador de deep links com parâmetros tipados",
+  desc: "criarRoteadorDeepLink(rotas): analisar(url) e montar(nome, params, query) com ida e volta fiéis.",
+  enunciado: `
+<p>Implemente o roteador da seção 2:</p>
+<pre><code>const roteador = criarRoteadorDeepLink([
+  { nome: "Home", caminho: "" },
+  { nome: "Produto", caminho: "produto/:id", params: { id: "numero" } },
+  { nome: "Busca", caminho: "busca", query: { q: "texto", pagina: "numero" } }
+]);
+roteador.analisar("meuapp://produto/42?ref=push");
+// { nome: "Produto", params: { id: 42 }, query: { ref: "push" } }
+roteador.montar("Produto", { id: 42 }); // "produto/42"</code></pre>
+<ul>
+<li><code>analisar(url)</code> aceita esquema próprio (<code>meuapp://produto/42</code>), link universal (<code>https://loja.exemplo/produto/42</code>) e caminho puro (<code>/produto/42</code>). Segmentos são decodificados (<code>%20</code> etc.).</li>
+<li>Parâmetro de caminho converte pelo tipo declarado em <code>params</code>: <code>numero</code> vira <code>Number</code>, <code>booleano</code> aceita só <code>"true"</code>/<code>"false"</code>, <code>texto</code> (e ausência de declaração) fica string. Valor que não converte <strong>não casa</strong> com a rota — tenta a próxima; nenhuma casando, devolve <code>null</code>.</li>
+<li>Query: tudo entra como texto, exceto chaves declaradas em <code>query</code>, que convertem como acima; valor declarado que não converte é <strong>omitido</strong> (não derruba a rota).</li>
+<li><code>montar(nome, params, query)</code> codifica segmentos e query com <code>encodeURIComponent</code>, ignora valores <code>null</code>/<code>undefined</code> na query e lança <code>Error</code> para rota desconhecida ou parâmetro faltando. Ida e volta precisam ser fiéis.</li>
+</ul>`,
+  starter: String.raw`function criarRoteadorDeepLink(rotas) {
+  // rotas: [{ nome, caminho, params?, query? }]
+  // -> { analisar(url), montar(nome, params?, query?) }
+}`,
+  exporta: ["criarRoteadorDeepLink"],
+  dicas: [
+    "Normalize a URL para caminho + query antes de casar segmentos.",
+    "Conversão devolve um sentinela de falha para distinguir de valor válido.",
+    "montar é o espelho de analisar: mesmos segmentos, encodeURIComponent."
+  ],
+  solucao: String.raw`function criarRoteadorDeepLink(rotas) {
+  const FALHA = {};
+  function converter(valor, tipo) {
+    if (tipo === "numero") {
+      if (valor.trim() === "") return FALHA;
+      const n = Number(valor);
+      return Number.isNaN(n) ? FALHA : n;
+    }
+    if (tipo === "booleano") {
+      if (valor === "true") return true;
+      if (valor === "false") return false;
+      return FALHA;
+    }
+    return valor;
+  }
+  function segmentosDe(caminho) {
+    return caminho.split("/").filter(function (s) {
+      return s.length > 0;
+    });
+  }
+  function analisar(url) {
+    let resto = String(url);
+    const esquema = resto.match(/^([a-z][a-z0-9+.-]*):\/\//i);
+    if (esquema) {
+      resto = resto.slice(esquema[0].length);
+      if (/^https?$/i.test(esquema[1])) {
+        const barra = resto.indexOf("/");
+        resto = barra === -1 ? "" : resto.slice(barra + 1);
+      }
+    }
+    let queryTexto = "";
+    const interrogacao = resto.indexOf("?");
+    if (interrogacao !== -1) {
+      queryTexto = resto.slice(interrogacao + 1);
+      resto = resto.slice(0, interrogacao);
+    }
+    const segmentos = segmentosDe(resto).map(function (s) {
+      try { return decodeURIComponent(s); } catch (e) { return s; }
+    });
+    for (let r = 0; r < rotas.length; r++) {
+      const rota = rotas[r];
+      const padrao = segmentosDe(rota.caminho);
+      if (padrao.length !== segmentos.length) continue;
+      const params = {};
+      let casou = true;
+      for (let i = 0; i < padrao.length; i++) {
+        if (padrao[i].charAt(0) === ":") {
+          const nome = padrao[i].slice(1);
+          const tipo = rota.params && rota.params[nome];
+          const valor = converter(segmentos[i], tipo);
+          if (valor === FALHA) { casou = false; break; }
+          params[nome] = valor;
+        } else if (padrao[i] !== segmentos[i]) {
+          casou = false; break;
+        }
+      }
+      if (!casou) continue;
+      const query = {};
+      if (queryTexto) {
+        queryTexto.split("&").forEach(function (par) {
+          if (!par) return;
+          const igual = par.indexOf("=");
+          const chave = igual === -1 ? par : par.slice(0, igual);
+          const bruto = igual === -1 ? "" : par.slice(igual + 1);
+          let valorTexto;
+          try {
+            valorTexto = decodeURIComponent(
+              bruto.replace(/\+/g, " "));
+          } catch (e) { valorTexto = bruto; }
+          const tipo = rota.query && rota.query[chave];
+          if (tipo) {
+            const convertido = converter(valorTexto, tipo);
+            if (convertido !== FALHA) query[chave] = convertido;
+          } else {
+            query[chave] = valorTexto;
+          }
+        });
+      }
+      return { nome: rota.nome, params: params, query: query };
+    }
+    return null;
+  }
+  function montar(nome, params, query) {
+    const rota = rotas.find(function (r) {
+      return r.nome === nome;
+    });
+    if (!rota) throw new Error("rota desconhecida: " + nome);
+    const partes = segmentosDe(rota.caminho).map(function (s) {
+      if (s.charAt(0) !== ":") return s;
+      const chave = s.slice(1);
+      if (!params || params[chave] === undefined ||
+          params[chave] === null) {
+        throw new Error("parametro faltando: " + chave);
+      }
+      return encodeURIComponent(String(params[chave]));
+    });
+    let caminho = partes.join("/");
+    if (query) {
+      const pares = Object.keys(query)
+        .filter(function (k) {
+          return query[k] !== null && query[k] !== undefined;
+        })
+        .map(function (k) {
+          return encodeURIComponent(k) + "=" +
+            encodeURIComponent(String(query[k]));
+        });
+      if (pares.length) caminho += "?" + pares.join("&");
+    }
+    return caminho;
+  }
+  return { analisar: analisar, montar: montar };
+}`,
+  testes: [
+    { nome: "analisa esquema próprio, universal e caminho puro", fn: function (api, t) {
+      const r = api.criarRoteadorDeepLink([
+        { nome: "Home", caminho: "" },
+        { nome: "Produto", caminho: "produto/:id", params: { id: "numero" } }
+      ]);
+      t.eqProfundo(r.analisar("meuapp://produto/42?ref=push"),
+        { nome: "Produto", params: { id: 42 }, query: { ref: "push" } });
+      t.eqProfundo(r.analisar("https://loja.exemplo/produto/7"),
+        { nome: "Produto", params: { id: 7 }, query: {} });
+      t.eqProfundo(r.analisar("/produto/9"),
+        { nome: "Produto", params: { id: 9 }, query: {} });
+      t.eqProfundo(r.analisar("meuapp://"),
+        { nome: "Home", params: {}, query: {} });
+    }},
+    { nome: "tipo que não converte não casa; query inválida é omitida", fn: function (api, t) {
+      const r = api.criarRoteadorDeepLink([
+        { nome: "Produto", caminho: "produto/:id", params: { id: "numero" } },
+        { nome: "Busca", caminho: "busca", query: { q: "texto", pagina: "numero" } },
+        { nome: "Promo", caminho: "promo/:ativa", params: { ativa: "booleano" } }
+      ]);
+      t.eq(r.analisar("meuapp://produto/abc"), null);
+      t.eq(r.analisar("meuapp://nada/aqui"), null);
+      t.eqProfundo(r.analisar("meuapp://busca?q=tenis%20azul&pagina=dois"),
+        { nome: "Busca", params: {}, query: { q: "tenis azul" } });
+      t.eqProfundo(r.analisar("meuapp://busca?q=x&pagina=3"),
+        { nome: "Busca", params: {}, query: { q: "x", pagina: 3 } });
+      t.eqProfundo(r.analisar("meuapp://promo/true").params, { ativa: true });
+      t.eq(r.analisar("meuapp://promo/sim"), null);
+    }},
+    { nome: "montar codifica e a ida e volta é fiel", fn: function (api, t) {
+      const r = api.criarRoteadorDeepLink([
+        { nome: "Produto", caminho: "produto/:id", params: { id: "numero" } },
+        { nome: "Busca", caminho: "busca", query: { q: "texto", pagina: "numero" } }
+      ]);
+      t.eq(r.montar("Produto", { id: 42 }), "produto/42");
+      const link = r.montar("Busca", {}, { q: "tenis azul", pagina: 2, ref: null });
+      t.eq(link, "busca?q=tenis%20azul&pagina=2");
+      t.eqProfundo(r.analisar("meuapp://" + link),
+        { nome: "Busca", params: {}, query: { q: "tenis azul", pagina: 2 } });
+      t.lanca(function () { r.montar("Inexistente", {}); }, Error);
+      t.lanca(function () { r.montar("Produto", {}); }, Error);
+    }}
+  ]
+},
+{
+  id: "e14-3", capitulo: 14, numero: 3, xp: 35, dificuldade: "Difícil", secao: "Seção 3",
+  titulo: "Janela virtual e pool de células recicláveis",
+  desc: "criarJanelaVirtual(...) para a matemática da lista e criarPoolCelulas() para a reciclagem por tipo.",
+  enunciado: `
+<p>Implemente as duas metades da seção 3:</p>
+<pre><code>const janela = criarJanelaVirtual({
+  total: 10000, alturaItem: 44, alturaViewport: 220, overscan: 2 });
+janela.janela(0);
+// { inicio: 0, fim: 7, itens: 7, deslocamento: 0, alturaTotal: 440000 }</code></pre>
+<ul>
+<li><code>janela(scrollTop)</code>: <code>scrollTop</code> é limitado ao intervalo válido <code>[0, alturaTotal - alturaViewport]</code> (nunca negativo). <code>inicio = max(0, floor(scroll/alturaItem) - overscan)</code>, <code>fim = min(total, ceil((scroll+alturaViewport)/alturaItem) + overscan)</code>, <code>deslocamento = inicio * alturaItem</code>, <code>itens = fim - inicio</code>. <code>overscan</code> ausente vale 0.</li>
+</ul>
+<pre><code>const pool = criarPoolCelulas();
+const a = pool.obter("produto"); // { id: 1, tipo: "produto", reutilizacoes: 0 }
+pool.liberar(a);
+const b = pool.obter("produto"); // a mesma célula: b === a, reutilizacoes 1
+pool.estatisticas(); // { criadas: 1, reutilizadas: 1, livres: 0 }</code></pre>
+<ul>
+<li>O pool é <strong>por tipo</strong>: célula liberada de <code>"produto"</code> nunca é entregue para <code>"cabecalho"</code>. Ids são sequenciais a partir de 1. Liberar a mesma célula duas vezes não a duplica no pool.</li>
+</ul>`,
+  starter: String.raw`function criarJanelaVirtual(opcoes) {
+  // opcoes: { total, alturaItem, alturaViewport, overscan? }
+  // -> { janela(scrollTop) }
+}
+function criarPoolCelulas() {
+  // -> { obter(tipo), liberar(celula), estatisticas() }
+}`,
+  exporta: ["criarJanelaVirtual", "criarPoolCelulas"],
+  dicas: [
+    "Limite o scroll antes de qualquer conta.",
+    "Pool: mapa tipo -> pilha de células livres; um Set marca quem já está livre.",
+    "Reutilização incrementa o contador da própria célula."
+  ],
+  solucao: String.raw`function criarJanelaVirtual(opcoes) {
+  const total = opcoes.total;
+  const alturaItem = opcoes.alturaItem;
+  const alturaViewport = opcoes.alturaViewport;
+  const overscan = opcoes.overscan || 0;
+  const alturaTotal = total * alturaItem;
+  return {
+    janela: function (scrollTop) {
+      const maximo = Math.max(0, alturaTotal - alturaViewport);
+      const scroll = Math.min(Math.max(0, scrollTop), maximo);
+      const inicio = Math.max(0,
+        Math.floor(scroll / alturaItem) - overscan);
+      const fim = Math.min(total,
+        Math.ceil((scroll + alturaViewport) / alturaItem) +
+          overscan);
+      return {
+        inicio: inicio,
+        fim: fim,
+        itens: fim - inicio,
+        deslocamento: inicio * alturaItem,
+        alturaTotal: alturaTotal
+      };
+    }
+  };
+}
+function criarPoolCelulas() {
+  const livresPorTipo = {};
+  const livres = new Set();
+  let proximoId = 1;
+  let criadas = 0;
+  let reutilizadas = 0;
+  return {
+    obter: function (tipo) {
+      const pilha = livresPorTipo[tipo];
+      if (pilha && pilha.length) {
+        const celula = pilha.pop();
+        livres.delete(celula);
+        celula.reutilizacoes += 1;
+        reutilizadas += 1;
+        return celula;
+      }
+      criadas += 1;
+      return { id: proximoId++, tipo: tipo, reutilizacoes: 0 };
+    },
+    liberar: function (celula) {
+      if (!celula || livres.has(celula)) return;
+      livres.add(celula);
+      if (!livresPorTipo[celula.tipo]) {
+        livresPorTipo[celula.tipo] = [];
+      }
+      livresPorTipo[celula.tipo].push(celula);
+    },
+    estatisticas: function () {
+      return { criadas: criadas, reutilizadas: reutilizadas,
+        livres: livres.size };
+    }
+  };
+}`,
+  testes: [
+    { nome: "janela no topo, no meio e além do fim", fn: function (api, t) {
+      const j = api.criarJanelaVirtual({ total: 10000, alturaItem: 44,
+        alturaViewport: 220, overscan: 2 });
+      t.eqProfundo(j.janela(0), { inicio: 0, fim: 7, itens: 7,
+        deslocamento: 0, alturaTotal: 440000 });
+      t.eqProfundo(j.janela(4400), { inicio: 98, fim: 107, itens: 9,
+        deslocamento: 4312, alturaTotal: 440000 });
+      const fim = j.janela(99999999);
+      t.eq(fim.fim, 10000);
+      t.ok(fim.inicio < 10000, "janela final não estoura");
+      t.eq(j.janela(-50).inicio, 0);
+    }},
+    { nome: "lista menor que o viewport e overscan padrão", fn: function (api, t) {
+      const j = api.criarJanelaVirtual({ total: 3, alturaItem: 50,
+        alturaViewport: 220 });
+      t.eqProfundo(j.janela(0), { inicio: 0, fim: 3, itens: 3,
+        deslocamento: 0, alturaTotal: 150 });
+      t.eqProfundo(j.janela(500), { inicio: 0, fim: 3, itens: 3,
+        deslocamento: 0, alturaTotal: 150 });
+    }},
+    { nome: "pool recicla por tipo, sem duplicar liberação", fn: function (api, t) {
+      const pool = api.criarPoolCelulas();
+      const a = pool.obter("produto");
+      const b = pool.obter("produto");
+      const c = pool.obter("cabecalho");
+      t.eqProfundo([a.id, b.id, c.id], [1, 2, 3]);
+      pool.liberar(a);
+      pool.liberar(a);
+      t.eq(pool.estatisticas().livres, 1);
+      const d = pool.obter("cabecalho");
+      t.ok(d !== a, "tipo diferente não recicla a célula");
+      const e = pool.obter("produto");
+      t.eq(e, a);
+      t.eq(e.reutilizacoes, 1);
+      t.eqProfundo(pool.estatisticas(),
+        { criadas: 4, reutilizadas: 1, livres: 0 });
+    }}
+  ]
+},
+{
+  id: "e14-4", capitulo: 14, numero: 4, xp: 35, dificuldade: "Muito difícil", secao: "Seção 4",
+  titulo: "Física da animação: mola integrável e timing com easing",
+  desc: "criarMola({ rigidez, amortecimento, massa }) com subpassos estáveis e criarAnimacaoTiming com easing.",
+  enunciado: `
+<p>Implemente o motor de animação da seção 4:</p>
+<pre><code>const mola = criarMola({ rigidez: 170, amortecimento: 12, massa: 1 });
+mola.definir(0);
+mola.passo(1 / 60, 1); // avança um frame rumo ao alvo, devolve x
+mola.estado();         // { x, v }
+mola.emRepouso(1);     // true quando assentou no alvo</code></pre>
+<ul>
+<li>Integração semi-implícita de Euler: <code>a = (-rigidez*(x-alvo) - amortecimento*v) / massa</code>, <code>v += a*dt</code>, <code>x += v*dt</code>. <code>massa</code> ausente vale 1.</li>
+<li><strong>Estabilidade:</strong> <code>passo</code> subdivide <code>dt</code> em subpassos de no máximo <code>1/240</code>s — um frame perdido de 100ms não pode explodir a mola.</li>
+<li><code>emRepouso(alvo)</code> é verdadeiro quando <code>|x-alvo| &lt; 0.001</code> e <code>|v| &lt; 0.001</code>; nesse caso <code>passo</code> assenta <code>x = alvo</code> e <code>v = 0</code>.</li>
+<li><code>criarAnimacaoTiming({ de, para, duracaoMs, easing })</code> devolve <code>valorEm(tMs)</code>: <code>t</code> limitado a <code>[0, duracaoMs]</code>, progresso <code>p = t/duracaoMs</code> transformado pelo easing (<code>"linear"</code>, <code>"easeOut"</code> = <code>1-(1-p)^3</code>, <code>"easeInOut"</code> = <code>p&lt;0.5 ? 2p² : 1-((-2p+2)²)/2</code>) e interpolado entre <code>de</code> e <code>para</code>. Easing desconhecido lança <code>Error</code> na criação.</li>
+</ul>`,
+  starter: String.raw`function criarMola(opcoes) {
+  // opcoes: { rigidez, amortecimento, massa? }
+  // -> { definir(x), passo(dt, alvo), estado(), emRepouso(alvo) }
+}
+function criarAnimacaoTiming(opcoes) {
+  // opcoes: { de, para, duracaoMs, easing }
+  // -> { valorEm(tMs) }
+}`,
+  exporta: ["criarMola", "criarAnimacaoTiming"],
+  dicas: [
+    "Subpassos: n = ceil(dt / (1/240)); h = dt / n.",
+    "Semi-implícito: atualize v antes de x, usando o v novo.",
+    "Confira o repouso depois de integrar e assente os valores."
+  ],
+  solucao: String.raw`function criarMola(opcoes) {
+  const rigidez = opcoes.rigidez;
+  const amortecimento = opcoes.amortecimento;
+  const massa = opcoes.massa || 1;
+  let x = 0;
+  let v = 0;
+  function emRepouso(alvo) {
+    return Math.abs(x - alvo) < 0.001 && Math.abs(v) < 0.001;
+  }
+  return {
+    definir: function (novoX) { x = novoX; v = 0; },
+    passo: function (dt, alvo) {
+      const subpassos = Math.max(1, Math.ceil(dt / (1 / 240)));
+      const h = dt / subpassos;
+      for (let i = 0; i < subpassos; i++) {
+        const aceleracao =
+          (-rigidez * (x - alvo) - amortecimento * v) / massa;
+        v += aceleracao * h;
+        x += v * h;
+      }
+      if (emRepouso(alvo)) { x = alvo; v = 0; }
+      return x;
+    },
+    estado: function () { return { x: x, v: v }; },
+    emRepouso: emRepouso
+  };
+}
+function criarAnimacaoTiming(opcoes) {
+  const easings = {
+    linear: function (p) { return p; },
+    easeOut: function (p) { return 1 - Math.pow(1 - p, 3); },
+    easeInOut: function (p) {
+      return p < 0.5 ? 2 * p * p
+        : 1 - Math.pow(-2 * p + 2, 2) / 2;
+    }
+  };
+  const easing = easings[opcoes.easing];
+  if (!easing) {
+    throw new Error("easing desconhecido: " + opcoes.easing);
+  }
+  return {
+    valorEm: function (tMs) {
+      const t = Math.min(Math.max(0, tMs), opcoes.duracaoMs);
+      const p = opcoes.duracaoMs === 0 ? 1 : t / opcoes.duracaoMs;
+      return opcoes.de + (opcoes.para - opcoes.de) * easing(p);
+    }
+  };
+}`,
+  testes: [
+    { nome: "mola subamortecida ultrapassa e assenta no alvo", fn: function (api, t) {
+      const mola = api.criarMola({ rigidez: 170, amortecimento: 12 });
+      mola.definir(0);
+      let maximo = 0;
+      for (let i = 0; i < 600 && !mola.emRepouso(1); i++) {
+        maximo = Math.max(maximo, mola.passo(1 / 60, 1));
+      }
+      t.ok(maximo > 1.05, "houve overshoot: " + maximo);
+      t.eq(mola.emRepouso(1), true);
+      t.eqProfundo(mola.estado(), { x: 1, v: 0 });
+    }},
+    { nome: "frame gigante não explode graças aos subpassos", fn: function (api, t) {
+      const mola = api.criarMola({ rigidez: 300, amortecimento: 20 });
+      mola.definir(0);
+      for (let i = 0; i < 40; i++) mola.passo(0.1, 1);
+      const estado = mola.estado();
+      t.ok(Number.isFinite(estado.x), "x finito");
+      t.ok(Math.abs(estado.x - 1) < 0.01, "assentou perto do alvo");
+    }},
+    { nome: "timing interpola com easing e limita o tempo", fn: function (api, t) {
+      const linear = api.criarAnimacaoTiming(
+        { de: 0, para: 100, duracaoMs: 200, easing: "linear" });
+      t.eq(linear.valorEm(0), 0);
+      t.eq(linear.valorEm(100), 50);
+      t.eq(linear.valorEm(9999), 100);
+      t.eq(linear.valorEm(-5), 0);
+      const out = api.criarAnimacaoTiming(
+        { de: 0, para: 100, duracaoMs: 200, easing: "easeOut" });
+      t.eq(out.valorEm(100), 87.5);
+      const inout = api.criarAnimacaoTiming(
+        { de: 10, para: 110, duracaoMs: 400, easing: "easeInOut" });
+      t.eq(inout.valorEm(200), 60);
+      t.lanca(function () {
+        api.criarAnimacaoTiming({ de: 0, para: 1, duracaoMs: 10, easing: "bounce" });
+      }, Error);
+    }}
+  ]
+}
+);
+
+EXERCICIOS.push(
+{
+  id: "e14-5", capitulo: 14, numero: 5, xp: 35, dificuldade: "Muito difícil", secao: "Seção 5",
+  titulo: "Proxy nativo que valida a fronteira em runtime",
+  desc: "criarProxyNativo(spec, impl): tipos conferidos na ida e na volta, promessas embrulhadas, erros nomeados.",
+  enunciado: `
+<p>Implemente o proxy da seção 5 — a cola que o codegen gera entre o JavaScript e o módulo nativo:</p>
+<pre><code>const bateria = criarProxyNativo({
+  metodos: {
+    nivel: { parametros: [{ nome: "preciso", tipo: "boolean" }],
+             retorno: "Promise&lt;number&gt;" },
+    estado: { retorno: "string" }
+  }
+}, implNativa);
+await bateria.nivel(true); // 0.87
+bateria.nivel("sim");      // TypeError nomeando método e parâmetro</code></pre>
+<ul>
+<li>Na criação, método da spec sem implementação correspondente lança <code>Error</code>.</li>
+<li>Chamada valida quantidade (parâmetro obrigatório faltando lança <code>TypeError</code>) e tipo de cada parâmetro presente: <code>string</code>, <code>number</code> (NaN não vale), <code>boolean</code>, <code>array</code> (<code>T[]</code>) e <code>object</code> (tipo nomeado com inicial maiúscula, não-nulo e não-array). Opcional ausente (<code>undefined</code>) passa. A mensagem do <code>TypeError</code> contém o nome do método e do parâmetro.</li>
+<li>Retorno síncrono é conferido antes de devolver; retorno <code>Promise&lt;T&gt;</code> sempre devolve uma promessa (mesmo se a implementação devolver valor puro) e confere o valor resolvido — tipo errado vira rejeição com <code>TypeError</code>. <code>void</code> não confere nada.</li>
+</ul>`,
+  starter: String.raw`function criarProxyNativo(spec, impl) {
+  // spec: { metodos: { nome: { parametros?, retorno } } }
+  // -> objeto com um método por entrada da spec
+}`,
+  exporta: ["criarProxyNativo"],
+  dicas: [
+    "Uma função confereTipo(valor, tipo) serve para ida e volta.",
+    "Promise<T>: desembrulhe o T e confira dentro do .then.",
+    "Mensagem de erro: metodo + parametro + esperado/recebido."
+  ],
+  solucao: String.raw`function criarProxyNativo(spec, impl) {
+  function tipoDe(valor) {
+    if (valor === null) return "null";
+    if (Array.isArray(valor)) return "array";
+    return typeof valor;
+  }
+  function confere(valor, tipo) {
+    if (tipo === "void") return true;
+    if (tipo.slice(-2) === "[]") return Array.isArray(valor);
+    if (tipo === "string") return typeof valor === "string";
+    if (tipo === "number") {
+      return typeof valor === "number" && !Number.isNaN(valor);
+    }
+    if (tipo === "boolean") return typeof valor === "boolean";
+    if (/^[A-Z]/.test(tipo)) {
+      return typeof valor === "object" && valor !== null &&
+        !Array.isArray(valor);
+    }
+    return false;
+  }
+  const proxy = {};
+  Object.keys(spec.metodos).forEach(function (nome) {
+    const metodo = spec.metodos[nome];
+    if (!impl || typeof impl[nome] !== "function") {
+      throw new Error("implementacao faltando: " + nome);
+    }
+    proxy[nome] = function () {
+      const args = Array.prototype.slice.call(arguments);
+      const parametros = metodo.parametros || [];
+      parametros.forEach(function (p, i) {
+        if (args[i] === undefined) {
+          if (!p.opcional) {
+            throw new TypeError(nome + ": parametro " + p.nome +
+              " e obrigatorio");
+          }
+          return;
+        }
+        if (!confere(args[i], p.tipo)) {
+          throw new TypeError(nome + ": parametro " + p.nome +
+            " esperava " + p.tipo + ", recebeu " +
+            tipoDe(args[i]));
+        }
+      });
+      const resultado = impl[nome].apply(impl, args);
+      const retorno = metodo.retorno;
+      if (retorno.slice(0, 8) === "Promise<" &&
+          retorno.slice(-1) === ">") {
+        const interno = retorno.slice(8, -1);
+        return Promise.resolve(resultado).then(function (valor) {
+          if (!confere(valor, interno)) {
+            throw new TypeError(nome + ": retorno esperava " +
+              interno + ", recebeu " + tipoDe(valor));
+          }
+          return valor;
+        });
+      }
+      if (!confere(resultado, retorno)) {
+        throw new TypeError(nome + ": retorno esperava " +
+          retorno + ", recebeu " + tipoDe(resultado));
+      }
+      return resultado;
+    };
+  });
+  return proxy;
+}`,
+  testes: [
+    { nome: "chamada válida síncrona e assíncrona", fn: async function (api, t) {
+      const bateria = api.criarProxyNativo({
+        metodos: {
+          nivel: { parametros: [{ nome: "preciso", tipo: "boolean" }],
+                   retorno: "Promise<number>" },
+          estado: { retorno: "string" }
+        }
+      }, {
+        nivel: function (preciso) { return preciso ? 0.87 : 0.9; },
+        estado: function () { return "carregando"; }
+      });
+      const promessa = bateria.nivel(true);
+      t.ok(promessa instanceof Promise, "sempre promessa");
+      t.eq(await promessa, 0.87);
+      t.eq(bateria.estado(), "carregando");
+    }},
+    { nome: "argumento errado e faltando lançam TypeError nomeado", fn: function (api, t) {
+      const bateria = api.criarProxyNativo({
+        metodos: {
+          nivel: { parametros: [{ nome: "preciso", tipo: "boolean" }],
+                   retorno: "Promise<number>" },
+          rotulo: { parametros: [{ nome: "prefixo", tipo: "string", opcional: true }],
+                    retorno: "string" }
+        }
+      }, {
+        nivel: function () { return 1; },
+        rotulo: function (p) { return (p || "") + "ok"; }
+      });
+      let mensagem = "";
+      try { bateria.nivel("sim"); } catch (e) { mensagem = e.message; }
+      t.ok(mensagem.indexOf("nivel") !== -1 &&
+           mensagem.indexOf("preciso") !== -1,
+           "mensagem nomeia método e parâmetro: " + mensagem);
+      t.lanca(function () { bateria.nivel(); }, TypeError);
+      t.eq(bateria.rotulo(), "ok");
+    }},
+    { nome: "retorno errado falha na volta; impl faltando falha na criação", fn: async function (api, t) {
+      const quebrado = api.criarProxyNativo({
+        metodos: {
+          nivel: { retorno: "Promise<number>" },
+          estado: { retorno: "string" }
+        }
+      }, {
+        nivel: function () { return Promise.resolve("cheia"); },
+        estado: function () { return 42; }
+      });
+      let rejeitou = false;
+      try { await quebrado.nivel(); } catch (e) {
+        rejeitou = e instanceof TypeError;
+      }
+      t.eq(rejeitou, true);
+      t.lanca(function () { quebrado.estado(); }, TypeError);
+      t.lanca(function () {
+        api.criarProxyNativo({ metodos: { x: { retorno: "void" } } }, {});
+      }, Error);
+    }}
+  ]
+},
+{
+  id: "e14-6", capitulo: 14, numero: 6, xp: 35, dificuldade: "Muito difícil", secao: "Seção 6",
+  titulo: "Mesclagem de conflitos campo a campo com tombstones",
+  desc: "mesclarRegistros(local, remoto) e mesclarColecoes: carimbos por campo, desempate por dispositivo, exclusão que não ressuscita.",
+  enunciado: `
+<p>Implemente a resolução de conflitos da seção 6. Um registro sincronizável tem esta forma:</p>
+<pre><code>{ id: "t1",
+  campos:   { titulo: "Comprar leite", feita: false },
+  camposEm: { titulo: { em: 100, dispositivo: "celular" },
+              feita:  { em: 90,  dispositivo: "tablet" } },
+  atualizadoEm: 100,
+  excluido: false, excluidoEm: null }</code></pre>
+<ul>
+<li><code>mesclarRegistros(a, b)</code> mescla <strong>campo a campo</strong>: para cada campo presente em qualquer lado, vence o carimbo maior (<code>em</code>); empate de <code>em</code> desempata pelo <code>dispositivo</code> lexicograficamente maior. Campo presente de um lado só entra como está.</li>
+<li><strong>Tombstone:</strong> se um lado está excluído e <code>excluidoEm &gt;= atualizadoEm</code> do outro, o resultado é excluído (com o maior <code>excluidoEm</code>). Edição posterior à exclusão (<code>atualizadoEm &gt; excluidoEm</code>) ressuscita: <code>excluido: false</code>, <code>excluidoEm: null</code>. Os campos mesclados acompanham o resultado mesmo excluído.</li>
+<li><code>atualizadoEm</code> do resultado é o maior carimbo envolvido (campos e exclusão). A mesclagem é <strong>comutativa</strong>: <code>mesclar(a,b)</code> e <code>mesclar(b,a)</code> produzem o mesmo registro, e não muta as entradas.</li>
+<li><code>mesclarColecoes(locais, remotos)</code> casa por <code>id</code>, mescla os pares, mantém os que só existem de um lado (inclusive tombstones) e devolve ordenado por <code>id</code>.</li>
+</ul>`,
+  starter: String.raw`function mesclarRegistros(a, b) {
+  // -> novo registro mesclado, sem mutar a nem b
+}
+function mesclarColecoes(locais, remotos) {
+  // -> array ordenado por id, tombstones incluídos
+}`,
+  exporta: ["mesclarRegistros", "mesclarColecoes"],
+  dicas: [
+    "Compare carimbos com uma função: em maior vence; empate, dispositivo maior.",
+    "Decida a exclusão comparando excluidoEm com o atualizadoEm do outro lado.",
+    "Cópias: monte campos e camposEm novos, nunca reaproveite objetos da entrada."
+  ],
+  solucao: String.raw`function mesclarRegistros(a, b) {
+  function copiar(v) {
+    return v === undefined ? undefined
+      : JSON.parse(JSON.stringify(v));
+  }
+  function carimboVence(x, y) {
+    if (!y) return true;
+    if (!x) return false;
+    if (x.em !== y.em) return x.em > y.em;
+    return String(x.dispositivo) >= String(y.dispositivo);
+  }
+  const campos = {};
+  const camposEm = {};
+  const nomes = {};
+  Object.keys(a.campos || {}).forEach(function (k) {
+    nomes[k] = true;
+  });
+  Object.keys(b.campos || {}).forEach(function (k) {
+    nomes[k] = true;
+  });
+  let maiorCarimbo = 0;
+  Object.keys(nomes).forEach(function (campo) {
+    const carimboA = a.camposEm && a.camposEm[campo];
+    const carimboB = b.camposEm && b.camposEm[campo];
+    const venceA = carimboVence(carimboA, carimboB);
+    const vencedor = venceA ? a : b;
+    const carimbo = venceA ? carimboA : carimboB;
+    campos[campo] = copiar(vencedor.campos[campo]);
+    if (carimbo) {
+      camposEm[campo] = copiar(carimbo);
+      maiorCarimbo = Math.max(maiorCarimbo, carimbo.em);
+    }
+  });
+  let excluido = false;
+  let excluidoEm = null;
+  const lados = [
+    { registro: a, outro: b },
+    { registro: b, outro: a }
+  ];
+  lados.forEach(function (lado) {
+    const r = lado.registro;
+    if (r.excluido && r.excluidoEm !== null &&
+        r.excluidoEm !== undefined &&
+        r.excluidoEm >= (lado.outro.atualizadoEm || 0)) {
+      excluido = true;
+      excluidoEm = Math.max(excluidoEm || 0, r.excluidoEm);
+    }
+  });
+  const atualizadoEm = Math.max(maiorCarimbo,
+    a.atualizadoEm || 0, b.atualizadoEm || 0, excluidoEm || 0);
+  return {
+    id: a.id,
+    campos: campos,
+    camposEm: camposEm,
+    atualizadoEm: atualizadoEm,
+    excluido: excluido,
+    excluidoEm: excluido ? excluidoEm : null
+  };
+}
+function mesclarColecoes(locais, remotos) {
+  const porId = {};
+  locais.forEach(function (r) { porId[r.id] = r; });
+  remotos.forEach(function (r) {
+    porId[r.id] = porId[r.id]
+      ? mesclarRegistros(porId[r.id], r)
+      : JSON.parse(JSON.stringify(r));
+  });
+  return Object.keys(porId).sort().map(function (id) {
+    const r = porId[id];
+    return locais.indexOf(r) !== -1
+      ? JSON.parse(JSON.stringify(r)) : r;
+  });
+}`,
+  testes: [
+    { nome: "edições independentes sobrevivem; empate desempata por dispositivo", fn: function (api, t) {
+      const celular = { id: "t1",
+        campos: { titulo: "Leite", feita: false },
+        camposEm: { titulo: { em: 100, dispositivo: "celular" },
+                    feita: { em: 90, dispositivo: "celular" } },
+        atualizadoEm: 100, excluido: false, excluidoEm: null };
+      const tablet = { id: "t1",
+        campos: { titulo: "Leite desnatado", feita: true },
+        camposEm: { titulo: { em: 100, dispositivo: "tablet" },
+                    feita: { em: 110, dispositivo: "tablet" } },
+        atualizadoEm: 110, excluido: false, excluidoEm: null };
+      const mesclado = api.mesclarRegistros(celular, tablet);
+      t.eq(mesclado.campos.titulo, "Leite desnatado",
+        "empate em 100: tablet > celular");
+      t.eq(mesclado.campos.feita, true);
+      t.eq(mesclado.atualizadoEm, 110);
+      t.eqProfundo(api.mesclarRegistros(tablet, celular), mesclado,
+        "comutativa");
+      t.eq(celular.campos.titulo, "Leite", "entrada intacta");
+    }},
+    { nome: "tombstone vence edição antiga e perde para edição nova", fn: function (api, t) {
+      const vivo = { id: "t2", campos: { titulo: "X" },
+        camposEm: { titulo: { em: 100, dispositivo: "a" } },
+        atualizadoEm: 100, excluido: false, excluidoEm: null };
+      const morto = { id: "t2", campos: { titulo: "X" },
+        camposEm: { titulo: { em: 100, dispositivo: "a" } },
+        atualizadoEm: 120, excluido: true, excluidoEm: 120 };
+      const resultado = api.mesclarRegistros(vivo, morto);
+      t.eq(resultado.excluido, true);
+      t.eq(resultado.excluidoEm, 120);
+      const editadoDepois = { id: "t2", campos: { titulo: "Y" },
+        camposEm: { titulo: { em: 130, dispositivo: "a" } },
+        atualizadoEm: 130, excluido: false, excluidoEm: null };
+      const ressuscitado = api.mesclarRegistros(editadoDepois, morto);
+      t.eq(ressuscitado.excluido, false);
+      t.eq(ressuscitado.excluidoEm, null);
+      t.eq(ressuscitado.campos.titulo, "Y");
+    }},
+    { nome: "coleções casam por id, ordenam e mantêm tombstones", fn: function (api, t) {
+      function registro(id, em, excluido) {
+        return { id: id, campos: { titulo: id },
+          camposEm: { titulo: { em: em, dispositivo: "a" } },
+          atualizadoEm: em, excluido: !!excluido,
+          excluidoEm: excluido ? em : null };
+      }
+      const resultado = api.mesclarColecoes(
+        [registro("b", 10), registro("a", 10)],
+        [registro("b", 20, true), registro("c", 5)]);
+      t.eqProfundo(resultado.map(function (r) { return r.id; }),
+        ["a", "b", "c"]);
+      t.eq(resultado[1].excluido, true);
+    }}
+  ]
+},
+{
+  id: "e14-7", capitulo: 14, numero: 7, xp: 35, dificuldade: "Difícil", secao: "Seção 7",
+  titulo: "Gerenciador OTA: canal, runtime, rollout e rollback",
+  desc: "criarGerenciadorOTA({ runtime, canal, dispositivo }): avaliar, aplicar, bootOk e bootFalhou com volta automática.",
+  enunciado: `
+<p>Implemente o gerenciador de updates da seção 7:</p>
+<pre><code>const ota = criarGerenciadorOTA({
+  runtime: "1.4.0", canal: "producao", dispositivo: "dev-1" });
+ota.avaliar({ id: "u-101", runtime: "1.4.0", canal: "producao", percentual: 100 });
+// { baixar: true, motivo: "ok" }
+ota.aplicar({ id: "u-101", runtime: "1.4.0", canal: "producao", percentual: 100 });
+ota.atual(); // "u-101" (pendente de confirmação de boot)</code></pre>
+<ul>
+<li><code>avaliar(update)</code> recusa com motivo exato: <code>"canal diferente"</code>, <code>"runtime incompativel"</code> ou <code>"fora do percentual"</code>; senão <code>{ baixar: true, motivo: "ok" }</code>. O percentual usa hash estável: <code>h = 0; para cada caractere c de (dispositivo + ":" + update.id): h = (h*31 + codigo(c)) &gt;&gt;&gt; 0</code>; o aparelho entra se <code>h % 100 &lt; percentual</code>. <code>percentual</code> ausente vale 100.</li>
+<li><code>aplicar(update)</code> só aceita update que <code>avaliar</code> aprovaria (senão lança <code>Error</code> com o motivo); o update vira o atual <strong>pendente</strong>, lembrando o anterior (inicialmente <code>"embutida"</code>).</li>
+<li><code>bootOk()</code> confirma o pendente e zera o contador de falhas. <code>bootFalhou()</code> conta a falha; na <strong>segunda</strong> falha seguida sem confirmação, faz rollback para o anterior e devolve <code>{ rollback: true, atual }</code>; antes disso devolve <code>{ rollback: false, atual }</code>. Sem pendente, <code>bootFalhou()</code> não muda nada.</li>
+</ul>`,
+  starter: String.raw`function criarGerenciadorOTA(opcoes) {
+  // opcoes: { runtime, canal, dispositivo }
+  // -> { avaliar(update), aplicar(update), atual(),
+  //      bootOk(), bootFalhou() }
+}`,
+  exporta: ["criarGerenciadorOTA"],
+  dicas: [
+    "avaliar é função pura do update + configuração; aplicar reusa avaliar.",
+    "Estado: atual, anterior, pendente (bool), falhas seguidas.",
+    "Rollback troca atual pelo anterior e limpa o pendente."
+  ],
+  solucao: String.raw`function criarGerenciadorOTA(opcoes) {
+  let atual = "embutida";
+  let anterior = null;
+  let pendente = false;
+  let falhas = 0;
+  function avaliar(update) {
+    if (update.canal !== opcoes.canal) {
+      return { baixar: false, motivo: "canal diferente" };
+    }
+    if (update.runtime !== opcoes.runtime) {
+      return { baixar: false, motivo: "runtime incompativel" };
+    }
+    const percentual = update.percentual === undefined
+      ? 100 : update.percentual;
+    const texto = opcoes.dispositivo + ":" + update.id;
+    let h = 0;
+    for (let i = 0; i < texto.length; i++) {
+      h = (h * 31 + texto.charCodeAt(i)) >>> 0;
+    }
+    if (h % 100 >= percentual) {
+      return { baixar: false, motivo: "fora do percentual" };
+    }
+    return { baixar: true, motivo: "ok" };
+  }
+  return {
+    avaliar: avaliar,
+    aplicar: function (update) {
+      const decisao = avaliar(update);
+      if (!decisao.baixar) throw new Error(decisao.motivo);
+      anterior = atual;
+      atual = update.id;
+      pendente = true;
+      falhas = 0;
+      return atual;
+    },
+    atual: function () { return atual; },
+    bootOk: function () {
+      pendente = false;
+      falhas = 0;
+      anterior = null;
+      return atual;
+    },
+    bootFalhou: function () {
+      if (!pendente) return { rollback: false, atual: atual };
+      falhas += 1;
+      if (falhas >= 2) {
+        atual = anterior || "embutida";
+        anterior = null;
+        pendente = false;
+        falhas = 0;
+        return { rollback: true, atual: atual };
+      }
+      return { rollback: false, atual: atual };
+    }
+  };
+}`,
+  testes: [
+    { nome: "avalia canal, runtime e percentual", fn: function (api, t) {
+      const ota = api.criarGerenciadorOTA({ runtime: "1.4.0",
+        canal: "producao", dispositivo: "dev-1" });
+      t.eqProfundo(ota.avaliar({ id: "u1", runtime: "1.4.0",
+        canal: "beta" }), { baixar: false, motivo: "canal diferente" });
+      t.eqProfundo(ota.avaliar({ id: "u1", runtime: "2.0.0",
+        canal: "producao" }),
+        { baixar: false, motivo: "runtime incompativel" });
+      t.eqProfundo(ota.avaliar({ id: "u1", runtime: "1.4.0",
+        canal: "producao", percentual: 0 }),
+        { baixar: false, motivo: "fora do percentual" });
+      t.eqProfundo(ota.avaliar({ id: "u1", runtime: "1.4.0",
+        canal: "producao" }), { baixar: true, motivo: "ok" });
+      const outro = api.criarGerenciadorOTA({ runtime: "1.4.0",
+        canal: "producao", dispositivo: "dev-1" });
+      t.eqProfundo(
+        outro.avaliar({ id: "u9", runtime: "1.4.0",
+          canal: "producao", percentual: 50 }),
+        ota.avaliar({ id: "u9", runtime: "1.4.0",
+          canal: "producao", percentual: 50 }),
+        "hash estável: mesmo aparelho, mesma decisão");
+    }},
+    { nome: "aplicar recusa update inválido e lembra o anterior", fn: function (api, t) {
+      const ota = api.criarGerenciadorOTA({ runtime: "1.4.0",
+        canal: "producao", dispositivo: "dev-1" });
+      t.eq(ota.atual(), "embutida");
+      t.lanca(function () {
+        ota.aplicar({ id: "u2", runtime: "2.0.0", canal: "producao" });
+      }, Error);
+      ota.aplicar({ id: "u1", runtime: "1.4.0", canal: "producao" });
+      t.eq(ota.atual(), "u1");
+      ota.bootOk();
+      ota.aplicar({ id: "u2", runtime: "1.4.0", canal: "producao" });
+      t.eq(ota.atual(), "u2");
+    }},
+    { nome: "duas falhas de boot fazem rollback; bootOk confirma", fn: function (api, t) {
+      const ota = api.criarGerenciadorOTA({ runtime: "1.4.0",
+        canal: "producao", dispositivo: "dev-1" });
+      ota.aplicar({ id: "u1", runtime: "1.4.0", canal: "producao" });
+      t.eqProfundo(ota.bootFalhou(), { rollback: false, atual: "u1" });
+      t.eqProfundo(ota.bootFalhou(),
+        { rollback: true, atual: "embutida" });
+      t.eq(ota.atual(), "embutida");
+      t.eqProfundo(ota.bootFalhou(),
+        { rollback: false, atual: "embutida" });
+      ota.aplicar({ id: "u3", runtime: "1.4.0", canal: "producao" });
+      ota.bootFalhou();
+      ota.bootOk();
+      t.eqProfundo(ota.bootFalhou(), { rollback: false, atual: "u3" });
+    }}
+  ]
+},
+{
+  id: "e14-8", capitulo: 14, numero: 8, xp: 35, dificuldade: "Muito difícil", secao: "Seção 8",
+  titulo: "Auditoria de fronteiras do monorepo web × mobile",
+  desc: "auditarFronteiras(modulos): violações de plataforma e ciclos de dependência, em ordem determinística.",
+  enunciado: `
+<p>Implemente o auditor da seção 8, que roda no CI e impede o domínio compartilhado de vazar para uma plataforma:</p>
+<pre><code>auditarFronteiras([
+  { nome: "core/pedidos", plataforma: "compartilhado",
+    importa: ["core/dinheiro", "react-native"] },
+  { nome: "web/app", plataforma: "web", importa: ["core/pedidos", "next"] },
+  { nome: "mobile/app", plataforma: "mobile",
+    importa: ["core/pedidos", "react-native"] }
+]);
+// violacoes: [{ modulo: "core/pedidos", importa: "react-native",
+//                motivo: "compartilhado nao pode importar react-native" }]
+// ciclos: []</code></pre>
+<ul>
+<li>Regras: <code>compartilhado</code> não importa <code>react-native</code>, <code>next</code>, <code>react-dom</code> nem módulo de plataforma <code>web</code>/<code>mobile</code>. <code>web</code> não importa <code>react-native</code> nem módulo <code>mobile</code>. <code>mobile</code> não importa <code>next</code>, <code>react-dom</code> nem módulo <code>web</code>. Biblioteca externa fora da lista é livre; importar módulo conhecido e permitido também.</li>
+<li>Motivo no formato <code>"&lt;plataforma&gt; nao pode importar &lt;alvo&gt;"</code>. Violações ordenadas por módulo e depois por alvo.</li>
+<li><code>ciclos</code>: cada ciclo entre módulos conhecidos como caminho fechado (<code>["a", "b", "a"]</code>), sem repetir o mesmo ciclo girado. Auto-importação é ciclo de um (<code>["a", "a"]</code>).</li>
+</ul>`,
+  starter: String.raw`function auditarFronteiras(modulos) {
+  // modulos: [{ nome, plataforma, importa: [] }]
+  // -> { violacoes: [{ modulo, importa, motivo }], ciclos: [[...]] }
+}`,
+  exporta: ["auditarFronteiras"],
+  dicas: [
+    "Monte o mapa nome -> módulo antes de julgar importações.",
+    "DFS com pilha: vizinho na pilha atual fecha um ciclo.",
+    "Normalize o ciclo (comece pelo menor nome) para deduplicar."
+  ],
+  solucao: String.raw`function auditarFronteiras(modulos) {
+  const porNome = {};
+  modulos.forEach(function (m) { porNome[m.nome] = m; });
+  const proibidos = {
+    compartilhado: { "react-native": true, next: true,
+      "react-dom": true },
+    web: { "react-native": true },
+    mobile: { next: true, "react-dom": true }
+  };
+  const plataformaProibida = {
+    compartilhado: { web: true, mobile: true },
+    web: { mobile: true },
+    mobile: { web: true }
+  };
+  const violacoes = [];
+  modulos.forEach(function (m) {
+    (m.importa || []).forEach(function (alvo) {
+      const alvoModulo = porNome[alvo];
+      const proibido = (proibidos[m.plataforma] &&
+          proibidos[m.plataforma][alvo]) ||
+        (alvoModulo && plataformaProibida[m.plataforma] &&
+          plataformaProibida[m.plataforma][alvoModulo.plataforma]);
+      if (proibido) {
+        violacoes.push({ modulo: m.nome, importa: alvo,
+          motivo: m.plataforma + " nao pode importar " + alvo });
+      }
+    });
+  });
+  violacoes.sort(function (a, b) {
+    if (a.modulo !== b.modulo) return a.modulo < b.modulo ? -1 : 1;
+    return a.importa < b.importa ? -1 : a.importa > b.importa ? 1 : 0;
+  });
+  const ciclos = [];
+  const vistos = {};
+  const estado = {};
+  const pilha = [];
+  function registrar(ciclo) {
+    const nos = ciclo.slice(0, -1);
+    let menor = 0;
+    nos.forEach(function (nome, i) {
+      if (nome < nos[menor]) menor = i;
+    });
+    const girado = nos.slice(menor).concat(nos.slice(0, menor));
+    const chave = girado.join(">");
+    if (vistos[chave]) return;
+    vistos[chave] = true;
+    ciclos.push(girado.concat([girado[0]]));
+  }
+  function visitar(nome) {
+    estado[nome] = "visitando";
+    pilha.push(nome);
+    const modulo = porNome[nome];
+    (modulo.importa || []).forEach(function (alvo) {
+      if (!porNome[alvo]) return;
+      if (estado[alvo] === "visitando") {
+        registrar(pilha.slice(pilha.indexOf(alvo))
+          .concat([alvo]));
+      } else if (!estado[alvo]) {
+        visitar(alvo);
+      }
+    });
+    pilha.pop();
+    estado[nome] = "pronto";
+  }
+  modulos.forEach(function (m) {
+    if (!estado[m.nome]) visitar(m.nome);
+  });
+  return { violacoes: violacoes, ciclos: ciclos };
+}`,
+  testes: [
+    { nome: "detecta vazamento do compartilhado e respeita o permitido", fn: function (api, t) {
+      const resultado = api.auditarFronteiras([
+        { nome: "core/pedidos", plataforma: "compartilhado",
+          importa: ["core/dinheiro", "react-native"] },
+        { nome: "core/dinheiro", plataforma: "compartilhado",
+          importa: [] },
+        { nome: "web/app", plataforma: "web",
+          importa: ["core/pedidos", "next", "react-dom"] },
+        { nome: "mobile/app", plataforma: "mobile",
+          importa: ["core/pedidos", "react-native"] }
+      ]);
+      t.eqProfundo(resultado.violacoes, [
+        { modulo: "core/pedidos", importa: "react-native",
+          motivo: "compartilhado nao pode importar react-native" }
+      ]);
+      t.eqProfundo(resultado.ciclos, []);
+    }},
+    { nome: "web não importa mobile e vice-versa, ordenado", fn: function (api, t) {
+      const resultado = api.auditarFronteiras([
+        { nome: "web/app", plataforma: "web",
+          importa: ["mobile/tela", "react-native"] },
+        { nome: "mobile/tela", plataforma: "mobile",
+          importa: ["next"] }
+      ]);
+      t.eqProfundo(resultado.violacoes.map(function (v) {
+        return v.modulo + "->" + v.importa;
+      }), ["mobile/tela->next", "web/app->mobile/tela",
+           "web/app->react-native"]);
+    }},
+    { nome: "ciclos entre módulos conhecidos, sem duplicar giro", fn: function (api, t) {
+      const resultado = api.auditarFronteiras([
+        { nome: "core/a", plataforma: "compartilhado",
+          importa: ["core/b"] },
+        { nome: "core/b", plataforma: "compartilhado",
+          importa: ["core/c"] },
+        { nome: "core/c", plataforma: "compartilhado",
+          importa: ["core/a"] },
+        { nome: "core/d", plataforma: "compartilhado",
+          importa: ["core/d"] }
+      ]);
+      t.eq(resultado.ciclos.length, 2);
+      t.ok(resultado.ciclos.some(function (c) {
+        return c.join(">") === "core/a>core/b>core/c>core/a";
+      }), "ciclo a-b-c fechado");
+      t.ok(resultado.ciclos.some(function (c) {
+        return c.join(">") === "core/d>core/d";
+      }), "auto-importação é ciclo");
+    }}
+  ]
+},
+{
+  id: "esp14", capitulo: 14, numero: 9, xp: 70, dificuldade: "Especialista", secao: "Capítulo inteiro",
+  titulo: "Especialista: app offline-first com sincronização completa",
+  desc: "criarAppOffline({ transporte, agora, dispositivo }): CRUD local, fila idempotente, retry e conflitos por carimbo.",
+  enunciado: `
+<p>Monte o app de tarefas offline-first das seções 6–7, com o transporte injetado (simulado e rotulado — no real, HTTPS para a sua API):</p>
+<pre><code>const app = criarAppOffline({
+  dispositivo: "celular",
+  agora: () =&gt; relogio,
+  transporte: async (operacoes) =&gt; ({ confirmadas: ["celular:1"], remotas: [] })
+});
+const tarefa = app.criar({ titulo: "Comprar leite" });
+// { id: "celular-1", titulo, feita: false, excluida: false,
+//   criadoEm, atualizadoEm, pendente: true }
+await app.sincronizar(); // { ok: true, enviadas: 1, recebidas: 0 }</code></pre>
+<ul>
+<li><strong>CRUD local imediato:</strong> <code>criar({ titulo })</code> gera id <code>dispositivo-N</code> sequencial; <code>alternar(id)</code> inverte <code>feita</code>; <code>renomear(id, titulo)</code>; <code>excluir(id)</code> marca tombstone. Toda escrita carimba <code>atualizadoEm = agora()</code>, marca <code>pendente: true</code> e enfileira uma operação <code>{ opId: "dispositivo:N", tipo, tarefa }</code> com cópia da tarefa. Id desconhecido nas mutações lança <code>Error</code>. <code>listar()</code> devolve cópias das não excluídas, ordenadas por <code>criadoEm</code> e depois id. <code>fila()</code> devolve cópias das operações pendentes.</li>
+<li><strong>Sincronizar:</strong> envia a fila ao <code>transporte</code>. Sucesso: remove as operações <code>confirmadas</code> (por <code>opId</code>), limpa <code>pendente</code> das tarefas sem operação restante e mescla <code>remotas</code> — vence o maior <code>atualizadoEm</code>, empate desempata pelo id maior; remota desconhecida entra (inclusive tombstone, que some da lista). Devolve <code>{ ok: true, enviadas, recebidas }</code> com <code>enviadas</code> = operações confirmadas.</li>
+<li><strong>Falha de rede:</strong> transporte que lança mantém fila e pendências intactas, com os <strong>mesmos opIds</strong> para o retry idempotente, e devolve <code>{ ok: false, erro }</code> com a mensagem do erro.</li>
+</ul>`,
+  starter: String.raw`function criarAppOffline(opcoes) {
+  // opcoes: { transporte, agora?, dispositivo }
+  // -> { criar, alternar, renomear, excluir,
+  //      listar, fila, sincronizar }
+}`,
+  exporta: ["criarAppOffline"],
+  dicas: [
+    "Guarde tarefas num mapa por id e a fila como array de operações.",
+    "pendente é derivado: tarefa tem operação na fila ou não.",
+    "Na mesclagem remota, compare atualizadoEm e desempate pelo id."
+  ],
+  solucao: String.raw`function criarAppOffline(opcoes) {
+  const dispositivo = opcoes.dispositivo;
+  const agora = opcoes.agora || function () { return Date.now(); };
+  const tarefas = {};
+  let filaOps = [];
+  let seqTarefa = 0;
+  let seqOp = 0;
+  function copiar(v) { return JSON.parse(JSON.stringify(v)); }
+  function enfileirar(tipo, tarefa) {
+    seqOp += 1;
+    filaOps.push({ opId: dispositivo + ":" + seqOp,
+      tipo: tipo, tarefa: copiar(tarefa) });
+  }
+  function buscar(id) {
+    const tarefa = tarefas[id];
+    if (!tarefa) throw new Error("tarefa desconhecida: " + id);
+    return tarefa;
+  }
+  function tocar(tarefa, tipo) {
+    tarefa.atualizadoEm = agora();
+    tarefa.pendente = true;
+    enfileirar(tipo, tarefa);
+    return copiar(tarefa);
+  }
+  return {
+    criar: function (dados) {
+      seqTarefa += 1;
+      const instante = agora();
+      const tarefa = {
+        id: dispositivo + "-" + seqTarefa,
+        titulo: dados.titulo,
+        feita: false,
+        excluida: false,
+        criadoEm: instante,
+        atualizadoEm: instante,
+        pendente: true
+      };
+      tarefas[tarefa.id] = tarefa;
+      enfileirar("criar", tarefa);
+      return copiar(tarefa);
+    },
+    alternar: function (id) {
+      const tarefa = buscar(id);
+      tarefa.feita = !tarefa.feita;
+      return tocar(tarefa, "alternar");
+    },
+    renomear: function (id, titulo) {
+      const tarefa = buscar(id);
+      tarefa.titulo = titulo;
+      return tocar(tarefa, "renomear");
+    },
+    excluir: function (id) {
+      const tarefa = buscar(id);
+      tarefa.excluida = true;
+      return tocar(tarefa, "excluir");
+    },
+    listar: function () {
+      return Object.keys(tarefas)
+        .map(function (id) { return tarefas[id]; })
+        .filter(function (tarefa) { return !tarefa.excluida; })
+        .sort(function (a, b) {
+          if (a.criadoEm !== b.criadoEm) {
+            return a.criadoEm - b.criadoEm;
+          }
+          return a.id < b.id ? -1 : 1;
+        })
+        .map(copiar);
+    },
+    fila: function () { return copiar(filaOps); },
+    sincronizar: async function () {
+      let resposta;
+      try {
+        resposta = await opcoes.transporte(copiar(filaOps));
+      } catch (e) {
+        return { ok: false,
+          erro: e && e.message ? e.message : String(e) };
+      }
+      const confirmadas = {};
+      (resposta.confirmadas || []).forEach(function (opId) {
+        confirmadas[opId] = true;
+      });
+      const antes = filaOps.length;
+      filaOps = filaOps.filter(function (op) {
+        return !confirmadas[op.opId];
+      });
+      const aindaPendentes = {};
+      filaOps.forEach(function (op) {
+        aindaPendentes[op.tarefa.id] = true;
+      });
+      Object.keys(tarefas).forEach(function (id) {
+        if (!aindaPendentes[id]) tarefas[id].pendente = false;
+      });
+      const remotas = resposta.remotas || [];
+      remotas.forEach(function (remota) {
+        const local = tarefas[remota.id];
+        if (!local || remota.atualizadoEm > local.atualizadoEm ||
+            (remota.atualizadoEm === local.atualizadoEm &&
+             remota.id > local.id)) {
+          const entrada = copiar(remota);
+          entrada.pendente = !!aindaPendentes[remota.id];
+          tarefas[remota.id] = entrada;
+        }
+      });
+      return { ok: true,
+        enviadas: antes - filaOps.length,
+        recebidas: remotas.length };
+    }
+  };
+}`,
+  testes: [
+    { nome: "CRUD offline enfileira operações idempotentes", fn: function (api, t) {
+      let relogio = 1000;
+      const app = api.criarAppOffline({ dispositivo: "celular",
+        agora: function () { return relogio; },
+        transporte: async function () {
+          return { confirmadas: [], remotas: [] };
+        } });
+      const tarefa = app.criar({ titulo: "Comprar leite" });
+      t.eq(tarefa.id, "celular-1");
+      t.eq(tarefa.pendente, true);
+      relogio = 2000;
+      app.alternar(tarefa.id);
+      t.eq(app.listar()[0].feita, true);
+      t.eq(app.listar()[0].atualizadoEm, 2000);
+      t.eqProfundo(app.fila().map(function (op) { return op.opId; }),
+        ["celular:1", "celular:2"]);
+      app.excluir(tarefa.id);
+      t.eq(app.listar().length, 0);
+      t.eq(app.fila().length, 3);
+      t.lanca(function () { app.alternar("nada-9"); }, Error);
+    }},
+    { nome: "sync confirma, limpa pendências e mescla remotas", fn: async function (api, t) {
+      let relogio = 1000;
+      const app = api.criarAppOffline({ dispositivo: "celular",
+        agora: function () { return relogio; },
+        transporte: async function (operacoes) {
+          return {
+            confirmadas: operacoes.map(function (op) {
+              return op.opId;
+            }),
+            remotas: [
+              { id: "tablet-1", titulo: "Do tablet", feita: false,
+                excluida: false, criadoEm: 500, atualizadoEm: 500,
+                pendente: false },
+              { id: "celular-1", titulo: "Versão velha", feita: false,
+                excluida: false, criadoEm: 1000, atualizadoEm: 900,
+                pendente: false }
+            ]
+          };
+        } });
+      app.criar({ titulo: "Comprar leite" });
+      const resultado = await app.sincronizar();
+      t.eqProfundo(resultado, { ok: true, enviadas: 1, recebidas: 2 });
+      t.eq(app.fila().length, 0);
+      const lista = app.listar();
+      t.eqProfundo(lista.map(function (x) { return x.titulo; }),
+        ["Do tablet", "Comprar leite"]);
+      t.eq(lista[1].pendente, false);
+    }},
+    { nome: "falha mantém fila e opIds; tombstone remoto some da lista", fn: async function (api, t) {
+      let falhar = true;
+      const app = api.criarAppOffline({ dispositivo: "celular",
+        agora: function () { return 1000; },
+        transporte: async function (operacoes) {
+          if (falhar) throw new Error("sem rede");
+          return {
+            confirmadas: operacoes.map(function (op) {
+              return op.opId;
+            }),
+            remotas: [
+              { id: "celular-1", titulo: "Comprar leite",
+                feita: false, excluida: true, criadoEm: 1000,
+                atualizadoEm: 5000, pendente: false }
+            ]
+          };
+        } });
+      app.criar({ titulo: "Comprar leite" });
+      const falha = await app.sincronizar();
+      t.eq(falha.ok, false);
+      t.eq(falha.erro, "sem rede");
+      t.eqProfundo(app.fila().map(function (op) { return op.opId; }),
+        ["celular:1"], "mesmo opId no retry");
+      t.eq(app.listar()[0].pendente, true);
+      falhar = false;
+      const sucesso = await app.sincronizar();
+      t.eq(sucesso.ok, true);
+      t.eq(app.listar().length, 0, "tombstone remoto excluiu");
+    }}
+  ]
+}
+);
+
+/* =====================================================================
+   PROJETO FINAL DE MESTRE — produto web (Next) + mobile (RN) sobre o
+   mesmo domínio e o mesmo design system. Exercícios guiados que
+   integram as fases; os ADRs são registrados em Ferramentas.
+   ===================================================================== */
+EXERCICIOS.push(
+{
+  id: "pf1", capitulo: 14, numero: 10, xp: 50, dificuldade: "Projeto final", secao: "Projeto final · domínio compartilhado",
+  projetoFinal: true,
+  titulo: "Projeto final 1: o domínio compartilhado de pedidos",
+  desc: "criarDominioPedidos(): máquina de estados, total com desconto e validação — puro, sem plataforma.",
+  enunciado: `
+<p>Primeira peça do produto final: o pacote <code>core</code> que web e mobile importam (capítulo 14, seção 8). Nada de React, Next ou React Native aqui — só a verdade do negócio:</p>
+<pre><code>const dominio = criarDominioPedidos();
+const pedido = dominio.criarPedido({
+  id: "p1", clienteId: "c1",
+  itens: [{ sku: "tenis", precoCentavos: 19990, quantidade: 2 }] });
+pedido.estado; // "criado"
+dominio.totalCentavos(pedido); // 39980
+const pago = dominio.transicionar(pedido, "pagar"); // novo objeto, estado "pago"</code></pre>
+<ul>
+<li><code>criarPedido({ id, clienteId, itens })</code> valida: itens não vazio, <code>quantidade</code> inteira ≥ 1, <code>precoCentavos</code> inteiro ≥ 0 — violação lança <code>Error</code>. Devolve cópia profunda com <code>estado: "criado"</code> e <code>historico: ["criado"]</code>.</li>
+<li><code>totalCentavos(pedido)</code> soma <code>preco × quantidade</code> e aplica desconto progressivo sobre o subtotal: ≥ R$ 500,00 → 10%; ≥ R$ 200,00 → 5%; arredondando o desconto para baixo (<code>Math.floor</code>). Dinheiro sempre em centavos inteiros.</li>
+<li><code>transicionar(pedido, evento)</code> é a máquina de estados: <code>criado -pagar-&gt; pago -separar-&gt; separando -enviar-&gt; enviado -entregar-&gt; entregue</code>; <code>cancelar</code> vale de <code>criado</code> e <code>pago</code>. Transição inválida lança <code>Error</code>. Devolve <strong>novo objeto</strong> (entrada intacta) com o estado acrescentado ao <code>historico</code>.</li>
+</ul>`,
+  starter: String.raw`function criarDominioPedidos() {
+  // -> { criarPedido(dados), totalCentavos(pedido),
+  //      transicionar(pedido, evento) }
+}`,
+  exporta: ["criarDominioPedidos"],
+  dicas: [
+    "Tabela de transições: estado -> { evento: próximoEstado }.",
+    "Cópia profunda com JSON: o domínio só carrega dado plano.",
+    "Desconto sobre o subtotal em centavos, com Math.floor."
+  ],
+  solucao: String.raw`function criarDominioPedidos() {
+  const transicoes = {
+    criado: { pagar: "pago", cancelar: "cancelado" },
+    pago: { separar: "separando", cancelar: "cancelado" },
+    separando: { enviar: "enviado" },
+    enviado: { entregar: "entregue" },
+    entregue: {},
+    cancelado: {}
+  };
+  function copiar(v) { return JSON.parse(JSON.stringify(v)); }
+  return {
+    criarPedido: function (dados) {
+      if (!dados.itens || !dados.itens.length) {
+        throw new Error("pedido sem itens");
+      }
+      dados.itens.forEach(function (item) {
+        if (!Number.isInteger(item.quantidade) ||
+            item.quantidade < 1) {
+          throw new Error("quantidade invalida: " + item.sku);
+        }
+        if (!Number.isInteger(item.precoCentavos) ||
+            item.precoCentavos < 0) {
+          throw new Error("preco invalido: " + item.sku);
+        }
+      });
+      return {
+        id: dados.id,
+        clienteId: dados.clienteId,
+        itens: copiar(dados.itens),
+        estado: "criado",
+        historico: ["criado"]
+      };
+    },
+    totalCentavos: function (pedido) {
+      const subtotal = pedido.itens.reduce(function (soma, item) {
+        return soma + item.precoCentavos * item.quantidade;
+      }, 0);
+      let desconto = 0;
+      if (subtotal >= 50000) desconto = Math.floor(subtotal * 0.10);
+      else if (subtotal >= 20000) {
+        desconto = Math.floor(subtotal * 0.05);
+      }
+      return subtotal - desconto;
+    },
+    transicionar: function (pedido, evento) {
+      const destinos = transicoes[pedido.estado] || {};
+      const proximo = destinos[evento];
+      if (!proximo) {
+        throw new Error("transicao invalida: " + pedido.estado +
+          " + " + evento);
+      }
+      const novo = copiar(pedido);
+      novo.estado = proximo;
+      novo.historico = pedido.historico.concat([proximo]);
+      return novo;
+    }
+  };
+}`,
+  testes: [
+    { nome: "cria, precifica com desconto progressivo e valida", fn: function (api, t) {
+      const dominio = api.criarDominioPedidos();
+      const pedido = dominio.criarPedido({ id: "p1", clienteId: "c1",
+        itens: [{ sku: "tenis", precoCentavos: 19990, quantidade: 2 }] });
+      t.eq(pedido.estado, "criado");
+      t.eq(dominio.totalCentavos(pedido), 37981,
+        "39980 com 5% de desconto (1999)");
+      const grande = dominio.criarPedido({ id: "p2", clienteId: "c1",
+        itens: [{ sku: "bike", precoCentavos: 60000, quantidade: 1 }] });
+      t.eq(dominio.totalCentavos(grande), 54000);
+      const pequeno = dominio.criarPedido({ id: "p3", clienteId: "c1",
+        itens: [{ sku: "meia", precoCentavos: 1990, quantidade: 1 }] });
+      t.eq(dominio.totalCentavos(pequeno), 1990);
+      t.lanca(function () {
+        dominio.criarPedido({ id: "x", clienteId: "c", itens: [] });
+      }, Error);
+      t.lanca(function () {
+        dominio.criarPedido({ id: "x", clienteId: "c",
+          itens: [{ sku: "a", precoCentavos: 100, quantidade: 0 }] });
+      }, Error);
+      t.lanca(function () {
+        dominio.criarPedido({ id: "x", clienteId: "c",
+          itens: [{ sku: "a", precoCentavos: 10.5, quantidade: 1 }] });
+      }, Error);
+    }},
+    { nome: "máquina de estados completa, imutável e com histórico", fn: function (api, t) {
+      const dominio = api.criarDominioPedidos();
+      let pedido = dominio.criarPedido({ id: "p1", clienteId: "c1",
+        itens: [{ sku: "tenis", precoCentavos: 1000, quantidade: 1 }] });
+      ["pagar", "separar", "enviar", "entregar"].forEach(function (evento) {
+        pedido = dominio.transicionar(pedido, evento);
+      });
+      t.eq(pedido.estado, "entregue");
+      t.eqProfundo(pedido.historico,
+        ["criado", "pago", "separando", "enviado", "entregue"]);
+      t.lanca(function () {
+        dominio.transicionar(pedido, "cancelar");
+      }, Error);
+      const criado = dominio.criarPedido({ id: "p2", clienteId: "c1",
+        itens: [{ sku: "a", precoCentavos: 100, quantidade: 1 }] });
+      const cancelado = dominio.transicionar(criado, "cancelar");
+      t.eq(cancelado.estado, "cancelado");
+      t.eq(criado.estado, "criado", "entrada intacta");
+      t.lanca(function () {
+        dominio.transicionar(criado, "enviar");
+      }, Error);
+    }}
+  ]
+},
+{
+  id: "pf2", capitulo: 14, numero: 11, xp: 50, dificuldade: "Projeto final", secao: "Projeto final · dados e cache",
+  projetoFinal: true,
+  titulo: "Projeto final 2: camada de dados com cache SWR compartilhada",
+  desc: "criarCamadaDados({ buscar, agora, ttlMs }): stale-while-revalidate, deduplicação e erro que preserva o cache.",
+  enunciado: `
+<p>Segunda peça: a camada de dados que web e mobile compartilham (capítulo 5 encontra o capítulo 14). Ela serve do cache na hora e revalida em segundo plano quando o dado envelhece:</p>
+<pre><code>const dados = criarCamadaDados({
+  buscar: async (chave) =&gt; api.get(chave), agora: () =&gt; relogio, ttlMs: 30000 });
+await dados.obter("produto:42");
+// { dados: {...}, origem: "rede", stale: false }
+await dados.obter("produto:42");
+// { dados: {...}, origem: "cache", stale: false }</code></pre>
+<ul>
+<li>Sem cache: busca, guarda com o carimbo de <code>agora()</code> e devolve <code>origem: "rede"</code>. Com cache dentro do TTL: devolve <code>origem: "cache", stale: false</code> sem buscar.</li>
+<li>Cache vencido: devolve <strong>imediatamente</strong> o valor velho com <code>stale: true</code> e dispara a revalidação em segundo plano; quando ela termina, o cache está novo para a próxima chamada. <code>dados.aguardar()</code> espera as revalidações pendentes (para testes e para o desligamento limpo do app).</li>
+<li><strong>Deduplicação:</strong> chamadas simultâneas à mesma chave sem cache compartilham uma única busca.</li>
+<li>Erro de rede sem cache propaga; erro na revalidação <strong>preserva</strong> o cache velho. <code>invalidar(prefixo)</code> apaga as chaves que começam com o prefixo e devolve quantas foram.</li>
+</ul>`,
+  starter: String.raw`function criarCamadaDados(opcoes) {
+  // opcoes: { buscar(chave), agora?, ttlMs }
+  // -> { obter(chave), invalidar(prefixo), aguardar() }
+}`,
+  exporta: ["criarCamadaDados"],
+  dicas: [
+    "Cache: mapa chave -> { valor, em }. Em voo: mapa chave -> promessa.",
+    "Revalidação em segundo plano não pode rejeitar sem tratamento.",
+    "aguardar: Promise.all das promessas em voo no momento da chamada."
+  ],
+  solucao: String.raw`function criarCamadaDados(opcoes) {
+  const agora = opcoes.agora || function () { return Date.now(); };
+  const cache = {};
+  const emVoo = {};
+  function buscarEGuardar(chave) {
+    if (emVoo[chave]) return emVoo[chave];
+    const promessa = Promise.resolve()
+      .then(function () { return opcoes.buscar(chave); })
+      .then(function (valor) {
+        cache[chave] = { valor: valor, em: agora() };
+        return valor;
+      })
+      .finally(function () { delete emVoo[chave]; });
+    emVoo[chave] = promessa;
+    return promessa;
+  }
+  return {
+    obter: async function (chave) {
+      const entrada = cache[chave];
+      if (!entrada) {
+        const valor = await buscarEGuardar(chave);
+        return { dados: valor, origem: "rede", stale: false };
+      }
+      const idade = agora() - entrada.em;
+      if (idade < opcoes.ttlMs) {
+        return { dados: entrada.valor, origem: "cache",
+          stale: false };
+      }
+      buscarEGuardar(chave).catch(function () {});
+      return { dados: entrada.valor, origem: "cache",
+        stale: true };
+    },
+    invalidar: function (prefixo) {
+      let removidas = 0;
+      Object.keys(cache).forEach(function (chave) {
+        if (chave.indexOf(prefixo) === 0) {
+          delete cache[chave];
+          removidas += 1;
+        }
+      });
+      return removidas;
+    },
+    aguardar: function () {
+      return Promise.all(Object.keys(emVoo).map(function (chave) {
+        return emVoo[chave].catch(function () {});
+      })).then(function () { return undefined; });
+    }
+  };
+}`,
+  testes: [
+    { nome: "rede, cache fresco e stale com revalidação", fn: async function (api, t) {
+      let relogio = 0;
+      let buscas = 0;
+      const dados = api.criarCamadaDados({
+        agora: function () { return relogio; },
+        ttlMs: 30000,
+        buscar: async function (chave) {
+          buscas += 1;
+          return { chave: chave, versao: buscas };
+        }
+      });
+      const primeira = await dados.obter("produto:42");
+      t.eqProfundo(primeira, { dados: { chave: "produto:42", versao: 1 },
+        origem: "rede", stale: false });
+      relogio = 10000;
+      const segunda = await dados.obter("produto:42");
+      t.eq(segunda.origem, "cache");
+      t.eq(segunda.stale, false);
+      t.eq(buscas, 1);
+      relogio = 40000;
+      const terceira = await dados.obter("produto:42");
+      t.eq(terceira.stale, true);
+      t.eq(terceira.dados.versao, 1, "serviu o velho na hora");
+      await dados.aguardar();
+      const quarta = await dados.obter("produto:42");
+      t.eq(quarta.dados.versao, 2);
+      t.eq(quarta.stale, false);
+    }},
+    { nome: "deduplica simultâneas e erro preserva o cache", fn: async function (api, t) {
+      let relogio = 0;
+      let buscas = 0;
+      let falhar = false;
+      const dados = api.criarCamadaDados({
+        agora: function () { return relogio; },
+        ttlMs: 1000,
+        buscar: async function () {
+          buscas += 1;
+          await new Promise(function (r) { setTimeout(r, 5); });
+          if (falhar) throw new Error("offline");
+          return { versao: buscas };
+        }
+      });
+      const resultados = await Promise.all([
+        dados.obter("k"), dados.obter("k"), dados.obter("k")]);
+      t.eq(buscas, 1, "uma busca para três chamadas");
+      t.eq(resultados[0].dados.versao, 1);
+      relogio = 5000;
+      falhar = true;
+      const stale = await dados.obter("k");
+      t.eq(stale.stale, true);
+      await dados.aguardar();
+      const depois = await dados.obter("k");
+      t.eq(depois.dados.versao, 1, "cache velho preservado no erro");
+      await dados.aguardar();
+    }},
+    { nome: "erro sem cache propaga e invalidar conta as chaves", fn: async function (api, t) {
+      const dados = api.criarCamadaDados({
+        ttlMs: 60000,
+        buscar: async function (chave) {
+          if (chave === "quebrada") throw new Error("500");
+          return { chave: chave };
+        }
+      });
+      let propagou = false;
+      try { await dados.obter("quebrada"); } catch (e) {
+        propagou = true;
+      }
+      t.eq(propagou, true);
+      await dados.obter("produto:1");
+      await dados.obter("produto:2");
+      await dados.obter("cliente:1");
+      t.eq(dados.invalidar("produto:"), 2);
+      t.eq(dados.invalidar("produto:"), 0);
+    }}
+  ]
+},
+{
+  id: "pf3", capitulo: 14, numero: 12, xp: 50, dificuldade: "Projeto final", secao: "Projeto final · qualidade medida",
+  projetoFinal: true,
+  titulo: "Projeto final 3: portão de lançamento com orçamentos",
+  desc: "auditarLancamento(metricas): Core Web Vitals, bundle, contraste e alvo de toque viram decisão de CI.",
+  enunciado: `
+<p>Terceira peça: o portão que decide se o produto pode lançar (capítulos 6, 8, 10 e 11 virando código). As métricas chegam medidas — RUM no web, aparelho real no mobile — e a auditoria devolve a decisão:</p>
+<pre><code>auditarLancamento({ lcpMs: 2100, inpMs: 150, cls: 0.05,
+  bundleKb: 180, contraste: 7.1, alvoToquePx: 48 });
+// { aprovado: true, violacoes: [] }</code></pre>
+<ul>
+<li>Orçamentos: <code>lcpMs ≤ 2500</code>, <code>inpMs ≤ 200</code>, <code>cls ≤ 0.1</code>, <code>bundleKb ≤ 200</code>, <code>contraste ≥ 4.5</code>, <code>alvoToquePx ≥ 44</code>. Métrica ausente não é auditada.</li>
+<li>Cada violação: <code>{ metrica, valor, limite, severidade }</code>. Severidade <code>"critica"</code> quando o estouro passa de 50% do limite (para contraste/alvo, quando fica abaixo de 2/3 do limite); senão <code>"alta"</code>.</li>
+<li>Violações ordenadas: críticas primeiro; dentro da severidade, pela ordem da lista de orçamentos acima. <code>aprovado</code> só sem nenhuma violação.</li>
+</ul>`,
+  starter: String.raw`function auditarLancamento(metricas) {
+  // metricas: { lcpMs?, inpMs?, cls?, bundleKb?,
+  //             contraste?, alvoToquePx? }
+  // -> { aprovado, violacoes: [{ metrica, valor, limite, severidade }] }
+}`,
+  exporta: ["auditarLancamento"],
+  dicas: [
+    "Tabela de orçamentos com direção: teto (≤) ou piso (≥).",
+    "Crítica: valor > limite*1.5 no teto; valor < limite*2/3 no piso.",
+    "Ordene por severidade mantendo a ordem da tabela (sort estável)."
+  ],
+  solucao: String.raw`function auditarLancamento(metricas) {
+  const orcamentos = [
+    { metrica: "lcpMs", limite: 2500, teto: true },
+    { metrica: "inpMs", limite: 200, teto: true },
+    { metrica: "cls", limite: 0.1, teto: true },
+    { metrica: "bundleKb", limite: 200, teto: true },
+    { metrica: "contraste", limite: 4.5, teto: false },
+    { metrica: "alvoToquePx", limite: 44, teto: false }
+  ];
+  const violacoes = [];
+  orcamentos.forEach(function (orcamento) {
+    const valor = metricas[orcamento.metrica];
+    if (valor === undefined || valor === null) return;
+    const estourou = orcamento.teto
+      ? valor > orcamento.limite
+      : valor < orcamento.limite;
+    if (!estourou) return;
+    const critica = orcamento.teto
+      ? valor > orcamento.limite * 1.5
+      : valor < orcamento.limite * (2 / 3);
+    violacoes.push({
+      metrica: orcamento.metrica,
+      valor: valor,
+      limite: orcamento.limite,
+      severidade: critica ? "critica" : "alta"
+    });
+  });
+  violacoes.sort(function (a, b) {
+    const peso = { critica: 0, alta: 1 };
+    return peso[a.severidade] - peso[b.severidade];
+  });
+  return { aprovado: violacoes.length === 0,
+    violacoes: violacoes };
+}`,
+  testes: [
+    { nome: "dentro do orçamento aprova; ausente não audita", fn: function (api, t) {
+      t.eqProfundo(api.auditarLancamento({ lcpMs: 2100, inpMs: 150,
+        cls: 0.05, bundleKb: 180, contraste: 7.1, alvoToquePx: 48 }),
+        { aprovado: true, violacoes: [] });
+      t.eqProfundo(api.auditarLancamento({ lcpMs: 2500 }),
+        { aprovado: true, violacoes: [] });
+      t.eqProfundo(api.auditarLancamento({}),
+        { aprovado: true, violacoes: [] });
+    }},
+    { nome: "violações com severidade e ordem determinísticas", fn: function (api, t) {
+      const resultado = api.auditarLancamento({
+        lcpMs: 3000, inpMs: 500, cls: 0.08,
+        bundleKb: 260, contraste: 2.9, alvoToquePx: 40 });
+      t.eq(resultado.aprovado, false);
+      t.eqProfundo(resultado.violacoes, [
+        { metrica: "inpMs", valor: 500, limite: 200, severidade: "critica" },
+        { metrica: "contraste", valor: 2.9, limite: 4.5, severidade: "critica" },
+        { metrica: "lcpMs", valor: 3000, limite: 2500, severidade: "alta" },
+        { metrica: "bundleKb", valor: 260, limite: 200, severidade: "alta" },
+        { metrica: "alvoToquePx", valor: 40, limite: 44, severidade: "alta" }
+      ]);
+    }}
+  ]
+},
+{
+  id: "pf4", capitulo: 14, numero: 13, xp: 50, dificuldade: "Projeto final", secao: "Projeto final · produto completo",
+  projetoFinal: true,
+  titulo: "Projeto final 4: o produto inteiro, com ADRs",
+  desc: "criarProduto({ agora }): auth, pedidos do domínio, fila offline do mobile e registro de decisões de arquitetura.",
+  enunciado: `
+<p>Peça final: o produto montado — a mesma lógica servindo web e mobile, com as decisões registradas como ADRs (Architecture Decision Records). Depois deste exercício, registre seus ADRs de verdade na aba Ferramentas:</p>
+<pre><code>const produto = criarProduto({ agora: () =&gt; relogio });
+produto.cadastrar({ email: "ana@loja.exemplo", senha: "segredo-forte" });
+const sessao = produto.entrar("ana@loja.exemplo", "segredo-forte");
+const pedido = produto.criarPedido(sessao.token, {
+  itens: [{ sku: "tenis", precoCentavos: 19990, quantidade: 1 }],
+  origem: "mobile", offline: true });
+produto.relatorio();
+// { usuarios: 1, pedidos: 1, pendentesSync: 1, adrs: 0 }</code></pre>
+<ul>
+<li><strong>Auth:</strong> <code>cadastrar({ email, senha })</code> exige senha com 8+ caracteres e e-mail ainda não cadastrado (senão <code>Error</code>); a senha nunca aparece em retorno nem relatório. <code>entrar(email, senha)</code> devolve <code>{ token, email }</code> com token opaco único por sessão; credencial errada lança <code>Error</code> genérico. <code>sair(token)</code> invalida a sessão.</li>
+<li><strong>Pedidos:</strong> <code>criarPedido(token, { itens, origem, offline })</code> exige sessão válida, usa as regras do domínio (itens validados, total com desconto) e devolve o pedido com <code>id</code> sequencial (<code>"pedido-1"</code>), <code>clienteEmail</code>, <code>origem</code> (<code>"web"</code> ou <code>"mobile"</code>), <code>totalCentavos</code> e <code>pendenteSync</code> igual a <code>offline</code>. <code>sincronizar()</code> confirma os pendentes e devolve quantos foram.</li>
+<li><strong>ADRs:</strong> <code>registrarADR({ titulo, contexto, decisao, consequencias })</code> exige os quatro campos não vazios, numera a partir de 1 e carimba <code>registradoEm: agora()</code>; <code>adrs()</code> lista cópias em ordem. <code>relatorio()</code> resume usuários, pedidos, pendentes e ADRs — sem nenhum segredo.</li>
+</ul>`,
+  starter: String.raw`function criarProduto(opcoes) {
+  // opcoes: { agora? }
+  // -> { cadastrar, entrar, sair, criarPedido,
+  //      sincronizar, registrarADR, adrs, relatorio }
+}`,
+  exporta: ["criarProduto"],
+  dicas: [
+    "Mapas: usuários por e-mail, sessões por token, pedidos em array.",
+    "Reaproveite as regras do domínio: validação e desconto progressivo.",
+    "Token opaco: contador + prefixo basta para a simulação rotulada."
+  ],
+  solucao: String.raw`function criarProduto(opcoes) {
+  const agora = (opcoes && opcoes.agora) ||
+    function () { return Date.now(); };
+  const usuarios = {};
+  const sessoes = {};
+  const pedidos = [];
+  const listaAdrs = [];
+  let seqSessao = 0;
+  let seqPedido = 0;
+  function copiar(v) { return JSON.parse(JSON.stringify(v)); }
+  function totalCentavos(itens) {
+    const subtotal = itens.reduce(function (soma, item) {
+      return soma + item.precoCentavos * item.quantidade;
+    }, 0);
+    let desconto = 0;
+    if (subtotal >= 50000) desconto = Math.floor(subtotal * 0.10);
+    else if (subtotal >= 20000) {
+      desconto = Math.floor(subtotal * 0.05);
+    }
+    return subtotal - desconto;
+  }
+  return {
+    cadastrar: function (dados) {
+      if (!dados.senha || dados.senha.length < 8) {
+        throw new Error("senha precisa de 8+ caracteres");
+      }
+      if (usuarios[dados.email]) {
+        throw new Error("email ja cadastrado");
+      }
+      usuarios[dados.email] = { email: dados.email,
+        senha: dados.senha };
+      return { email: dados.email };
+    },
+    entrar: function (email, senha) {
+      const usuario = usuarios[email];
+      if (!usuario || usuario.senha !== senha) {
+        throw new Error("credenciais invalidas");
+      }
+      seqSessao += 1;
+      const token = "sessao-" + seqSessao;
+      sessoes[token] = email;
+      return { token: token, email: email };
+    },
+    sair: function (token) { delete sessoes[token]; },
+    criarPedido: function (token, dados) {
+      const email = sessoes[token];
+      if (!email) throw new Error("sessao invalida");
+      if (dados.origem !== "web" && dados.origem !== "mobile") {
+        throw new Error("origem invalida: " + dados.origem);
+      }
+      if (!dados.itens || !dados.itens.length) {
+        throw new Error("pedido sem itens");
+      }
+      dados.itens.forEach(function (item) {
+        if (!Number.isInteger(item.quantidade) ||
+            item.quantidade < 1 ||
+            !Number.isInteger(item.precoCentavos) ||
+            item.precoCentavos < 0) {
+          throw new Error("item invalido: " + item.sku);
+        }
+      });
+      seqPedido += 1;
+      const pedido = {
+        id: "pedido-" + seqPedido,
+        clienteEmail: email,
+        itens: copiar(dados.itens),
+        origem: dados.origem,
+        estado: "criado",
+        totalCentavos: totalCentavos(dados.itens),
+        pendenteSync: !!dados.offline,
+        criadoEm: agora()
+      };
+      pedidos.push(pedido);
+      return copiar(pedido);
+    },
+    sincronizar: function () {
+      let confirmados = 0;
+      pedidos.forEach(function (pedido) {
+        if (pedido.pendenteSync) {
+          pedido.pendenteSync = false;
+          confirmados += 1;
+        }
+      });
+      return confirmados;
+    },
+    registrarADR: function (adr) {
+      ["titulo", "contexto", "decisao", "consequencias"]
+        .forEach(function (campo) {
+          if (!adr[campo] || !String(adr[campo]).trim()) {
+            throw new Error("ADR sem " + campo);
+          }
+        });
+      const registro = {
+        numero: listaAdrs.length + 1,
+        titulo: adr.titulo,
+        contexto: adr.contexto,
+        decisao: adr.decisao,
+        consequencias: adr.consequencias,
+        registradoEm: agora()
+      };
+      listaAdrs.push(registro);
+      return copiar(registro);
+    },
+    adrs: function () { return copiar(listaAdrs); },
+    relatorio: function () {
+      return {
+        usuarios: Object.keys(usuarios).length,
+        pedidos: pedidos.length,
+        pendentesSync: pedidos.filter(function (p) {
+          return p.pendenteSync;
+        }).length,
+        adrs: listaAdrs.length
+      };
+    }
+  };
+}`,
+  testes: [
+    { nome: "auth completa sem vazar senha", fn: function (api, t) {
+      const produto = api.criarProduto({ agora: function () { return 1000; } });
+      t.lanca(function () {
+        produto.cadastrar({ email: "ana@loja.exemplo", senha: "curta" });
+      }, Error);
+      const cadastro = produto.cadastrar(
+        { email: "ana@loja.exemplo", senha: "segredo-forte" });
+      t.eqProfundo(cadastro, { email: "ana@loja.exemplo" });
+      t.lanca(function () {
+        produto.cadastrar({ email: "ana@loja.exemplo", senha: "outra-senha" });
+      }, Error);
+      t.lanca(function () {
+        produto.entrar("ana@loja.exemplo", "errada-123");
+      }, Error);
+      const sessao = produto.entrar("ana@loja.exemplo", "segredo-forte");
+      t.ok(sessao.token, "token emitido");
+      produto.sair(sessao.token);
+      t.lanca(function () {
+        produto.criarPedido(sessao.token, { origem: "web",
+          itens: [{ sku: "a", precoCentavos: 100, quantidade: 1 }] });
+      }, Error);
+      t.ok(JSON.stringify(produto.relatorio())
+        .indexOf("segredo-forte") === -1, "senha fora do relatório");
+    }},
+    { nome: "pedidos web e mobile, offline e sincronização", fn: function (api, t) {
+      const produto = api.criarProduto({ agora: function () { return 2000; } });
+      produto.cadastrar({ email: "ana@loja.exemplo", senha: "segredo-forte" });
+      const sessao = produto.entrar("ana@loja.exemplo", "segredo-forte");
+      const web = produto.criarPedido(sessao.token, { origem: "web",
+        itens: [{ sku: "tenis", precoCentavos: 19990, quantidade: 2 }] });
+      t.eq(web.id, "pedido-1");
+      t.eq(web.totalCentavos, 37981);
+      t.eq(web.pendenteSync, false);
+      const mobile = produto.criarPedido(sessao.token,
+        { origem: "mobile", offline: true,
+          itens: [{ sku: "meia", precoCentavos: 1990, quantidade: 1 }] });
+      t.eq(mobile.pendenteSync, true);
+      t.eqProfundo(produto.relatorio(),
+        { usuarios: 1, pedidos: 2, pendentesSync: 1, adrs: 0 });
+      t.eq(produto.sincronizar(), 1);
+      t.eq(produto.relatorio().pendentesSync, 0);
+      t.lanca(function () {
+        produto.criarPedido(sessao.token, { origem: "tv",
+          itens: [{ sku: "a", precoCentavos: 100, quantidade: 1 }] });
+      }, Error);
+    }},
+    { nome: "ADRs numerados, validados e listados", fn: function (api, t) {
+      const produto = api.criarProduto({ agora: function () { return 3000; } });
+      const adr = produto.registrarADR({
+        titulo: "Domínio compartilhado em pacote core",
+        contexto: "Web e mobile duplicavam regra de desconto",
+        decisao: "core puro sem imports de plataforma, auditado no CI",
+        consequencias: "Uma regra só; fronteira precisa de lint"
+      });
+      t.eq(adr.numero, 1);
+      t.eq(adr.registradoEm, 3000);
+      t.lanca(function () {
+        produto.registrarADR({ titulo: "x", contexto: "y",
+          decisao: "z", consequencias: "  " });
+      }, Error);
+      t.eq(produto.adrs().length, 1);
+      t.eq(produto.relatorio().adrs, 1);
+    }}
+  ]
+}
+);
+
+/* Curso completo: capítulos 1-14 abertos (Fases I-VII) + projeto final. */
 SECOES.forEach(function (sec) { if (!sec.capitulo) sec.capitulo = 1; });
 EXERCICIOS.forEach(function (ex) { if (!ex.capitulo) ex.capitulo = 1; });
 var CAPITULOS = [
@@ -24326,8 +26751,8 @@ var CAPITULOS = [
     desc: "Server × client components e a fronteira de serialização, rotas/layouts/loading/error e rotas paralelas/interceptadas, dados sem waterfall, server actions com idempotência, as quatro camadas de cache e tags/ISR, metadata/SEO, imagens/fontes sem CLS, middleware e edge. Especialista: loja com RSC, actions e cache por tags." },
   { numero: 13, aberto: true, titulo: "Next.js em produção",
     desc: "Auth e sessões com cookies/JWT e DAL, banco e transações no servidor, streaming/Suspense/PPR, route handlers como API, observabilidade sem PII, deploy/rollback expand-contract, monorepo e env validado, custos e quando Next é a escolha errada. Especialista: SaaS multi-tenant de ponta a ponta." },
-  { numero: 14, titulo: "React Native mestre + projeto final",
-    desc: "Nova arquitetura (Fabric, TurboModules, JSI), Reanimated, offline-first e sincronização, OTA e lojas — e o projeto final: produto web (Next) + mobile (RN) compartilhando domínio e design system, com ADRs e certificado de mestre." }
+  { numero: 14, aberto: true, titulo: "React Native mestre + projeto final",
+    desc: "Nova arquitetura (Fabric, TurboModules, JSI, codegen), navegação e deep linking, listas recicladas, gestos e animações a 60fps, módulos nativos, offline-first com conflitos, push, OTA e lojas, testes e compartilhamento web × mobile. Especialista: app offline-first com sincronização completa — e o projeto final de mestre logo abaixo." }
 ];
 var FASES = [
   { nome: "Fase I — Modelo mental", capitulos: [1, 2, 3] },
@@ -24355,14 +26780,27 @@ function exerciciosDoCapitulo(numero) {
 var CHAVE_PROGRESSO = "curso-react:progresso:v1";
 var XP_TOTAL = EXERCICIOS.reduce(function (s, e) { return s + e.xp; }, 0);
 
-function progressoPadrao() { return { concluidos: {}, lidas: {}, rascunhos: {}, dicas: {} }; }
+function progressoPadrao() {
+  return { concluidos: {}, lidas: {}, rascunhos: {}, dicas: {},
+    revisao: {}, diasAtivos: {}, diagnostico: {}, adrs: {},
+    bonusSemDicas: {}, plano: { metaSemanal: 5 },
+    modoSemDicas: false, nomeCertificado: "" };
+}
 function carregarProgresso() {
   try {
     var bruto = localStorage.getItem(CHAVE_PROGRESSO);
     if (!bruto) return progressoPadrao();
     var p = JSON.parse(bruto);
     var base = progressoPadrao();
-    for (var k in base) if (p && typeof p[k] === "object" && p[k]) base[k] = p[k];
+    for (var k in base) {
+      if (!p) continue;
+      if (typeof base[k] === "object" && p[k] &&
+          typeof p[k] === "object") base[k] = p[k];
+      else if (typeof p[k] === typeof base[k]) base[k] = p[k];
+    }
+    if (!base.plano || typeof base.plano.metaSemanal !== "number") {
+      base.plano = { metaSemanal: 5 };
+    }
     return base;
   } catch (e) { return progressoPadrao(); }
 }
@@ -24372,9 +26810,14 @@ function salvarProgresso() {
   atualizarXp();
 }
 function xpAtual() {
-  return EXERCICIOS.reduce(function (s, e) {
+  var base = EXERCICIOS.reduce(function (s, e) {
     return s + (progresso.concluidos[e.id] ? e.xp : 0);
   }, 0);
+  var bonus = Object.keys(progresso.bonusSemDicas || {})
+    .reduce(function (s, id) {
+      return s + (progresso.bonusSemDicas[id] || 0);
+    }, 0);
+  return base + bonus;
 }
 function atualizarXp() {
   var el = document.getElementById("xpPill");
@@ -24660,9 +27103,9 @@ function itemExercicio(ex) {
 function caixaProgresso() {
   var feitos = EXERCICIOS.filter(function (e) { return progresso.concluidos[e.id]; }).length;
   var lidas = SECOES.filter(function (s) { return progresso.lidas[s.id]; }).length;
-  var pct = Math.round((xpAtual() / XP_TOTAL) * 100);
+  var pct = Math.min(100, Math.round((xpAtual() / XP_TOTAL) * 100));
   return '<div class="progresso-caixa"><div class="linha">' +
-    "<span><b>Capítulos 1–13</b> · " + lidas + " de " + SECOES.length + " seções lidas · " +
+    "<span><b>Curso completo · 14 capítulos + projeto final</b> · " + lidas + " de " + SECOES.length + " seções lidas · " +
     feitos + " de " + EXERCICIOS.length + " desafios concluídos</span>" +
     "<span><b>" + xpAtual() + " XP</b> de " + XP_TOTAL + " (" + pct + "%)</span></div>" +
     '<div class="barra" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100">' +
@@ -24684,17 +27127,17 @@ function telaCurso() {
   var html =
     '<div class="wrap">' +
       '<div class="hero"><div>' +
-        '<span class="selo">Fases I–VI abertas · Capítulos 1–13 de 14</span>' +
-        "<h1>React <span class=\"azul\">por dentro</span>: modelo mental, interface, performance, arquitetura, segurança e Next.js</h1>" +
+        '<span class="selo">Curso completo · 14 capítulos + projeto final de mestre</span>' +
+        "<h1>React <span class=\"azul\">por dentro</span>: do modelo mental ao Next.js, ao React Native e ao produto completo</h1>" +
         '<p class="lead">Um curso para formar um mestre: prever o comportamento do React ' +
         "antes de rodar, projetar APIs que o compilador defende e diagnosticar os bugs " +
         "reais — re-render, closure obsoleta, corrida de efeito, waterfall e tearing. HTML e " +
         "CSS vivem dentro do componente, a arquitetura se prova com testes e o app se " +
-        "endurece com CSP, i18n e telemetria e roda em produção com Next.js — " +
-        "e a trilha segue por React Native " +
-        "até o projeto final.</p>" +
+        "endurece com CSP, i18n e telemetria, roda em produção com Next.js, " +
+        "vive offline no React Native e fecha num projeto final web + mobile " +
+        "com ADRs defendendo cada decisão.</p>" +
         '<div class="chips">' +
-          '<span class="chip"><b>' + abertos.length + '</b> capítulos abertos</span>' +
+          '<span class="chip"><b>' + abertos.length + '</b> capítulos completos</span>' +
           '<span class="chip"><b>' + SECOES.length + '</b> seções de teoria profunda</span>' +
           '<span class="chip"><b>' + EXERCICIOS.length + '</b> desafios com testes</span>' +
           '<span class="chip"><b>' + XP_TOTAL + '</b> XP</span>' +
@@ -24707,7 +27150,7 @@ function telaCurso() {
           (proximo
             ? '<button type="button" class="btn sec" id="btnProximo">Exercício: cap. ' +
               proximo.capitulo + " · " + esc(proximo.titulo) + "</button>"
-            : '<span class="chip"><b>Fases I–VI concluídas.</b> Modelo mental, interface, performance, arquitetura, segurança e Next.js dominados.</span>') +
+            : '<span class="chip"><b>Curso concluído.</b> Gere seu certificado de mestre na aba Ferramentas.</span>') +
         "</div>" +
         '<nav class="cap-nav" aria-label="Capítulos abertos">' +
           abertos.map(function (c) {
@@ -24743,6 +27186,18 @@ function telaCurso() {
   });
 
   html +=
+      '<section class="bloco" id="projeto-final">' +
+      "<h2>Projeto final de mestre</h2>" +
+      '<p class="sub">Um produto completo web (Next) + mobile (React Native) ' +
+      "sobre o mesmo domínio e o mesmo design system: auth, dados com cache " +
+      "e offline, acessibilidade, orçamento de performance, testes e " +
+      "observabilidade. Quatro exercícios guiados integram as sete fases; " +
+      "as decisões de arquitetura você registra como ADRs na aba " +
+      "Ferramentas, e o certificado de mestre fecha o curso.</p>" +
+      '<div class="lista duas" id="listaProjetoFinal"></div>' +
+      "</section>";
+
+  html +=
       '<div class="nota-sim"><span aria-hidden="true">◐</span><span><b>Runtime simulado:</b> ' +
       "o editor executa seu código com uma implementação didática e rotulada de elementos, hooks " +
       "e reconciliação, feita para este curso — não é o React oficial. No capítulo 3, os tipos são " +
@@ -24756,12 +27211,17 @@ function telaCurso() {
       "sanitização, CSP, i18n e RUM são simulados e rotulados com os mesmos contratos " +
       "das ferramentas reais (Intl e CSS lógico dos exemplos são os do navegador). Nos capítulos 12–13, " +
       "o runtime Next é simulado e rotulado: fronteira RSC, rotas, cache por tags, actions, sessões, " +
-      "transações e o SaaS multi-tenant rodam com os mesmos contratos do Next real.</span></div>" +
+      "transações e o SaaS multi-tenant rodam com os mesmos contratos do Next real. " +
+      "No capítulo 14 e no projeto final, o runtime React Native é simulado e rotulado: " +
+      "JSI, navegação, reciclagem, worklets, offline-first, OTA e o produto web + mobile " +
+      "rodam no navegador com os mesmos contratos das plataformas reais.</span></div>" +
 
       '<section class="bloco"><h2>A trilha até mestre: 14 capítulos em 7 fases</h2>' +
-      '<p class="sub">Os capítulos 1 a 13 (Fase I — modelo mental; Fase II — estado e dados; Fase III — interface; Fase IV — performance e concorrência; Fase V — arquitetura e qualidade; Fase VI — Next.js) estão abertos. O próximo ' +
-      "entram em lotes, sempre neste nível: teoria que basta para os exercícios, HTML e CSS " +
-      "integrados e um especialista por capítulo.</p>" +
+      '<p class="sub">A trilha inteira está aberta: Fase I — modelo mental; ' +
+      "Fase II — estado e dados; Fase III — interface; Fase IV — performance " +
+      "e concorrência; Fase V — arquitetura e qualidade; Fase VI — Next.js; " +
+      "Fase VII — React Native e projeto final. Teoria que basta para os " +
+      "exercícios, HTML e CSS integrados e um especialista por capítulo.</p>" +
       '<div id="roteiroFases"></div></section>' +
     "</div>";
   app.innerHTML = html;
@@ -24772,10 +27232,16 @@ function telaCurso() {
       listaSecoes.appendChild(itemSecao(sec));
     });
     var listaEx = $("#listaExercicios-" + cap.numero);
-    exerciciosDoCapitulo(cap.numero).forEach(function (ex) {
-      listaEx.appendChild(itemExercicio(ex));
-    });
+    exerciciosDoCapitulo(cap.numero)
+      .filter(function (ex) { return !ex.projetoFinal; })
+      .forEach(function (ex) {
+        listaEx.appendChild(itemExercicio(ex));
+      });
   });
+
+  var listaPF = $("#listaProjetoFinal");
+  EXERCICIOS.filter(function (ex) { return ex.projetoFinal; })
+    .forEach(function (ex) { listaPF.appendChild(itemExercicio(ex)); });
 
   var roteiroFases = $("#roteiroFases");
   FASES.forEach(function (fase) {
@@ -25007,6 +27473,20 @@ function telaExercicio(ex) {
     renderizarDicas();
   });
   renderizarDicas();
+  if (progresso.modoSemDicas && ex.dificuldade === "Especialista") {
+    var btnDicaSD = $("#dica");
+    btnDicaSD.disabled = true;
+    btnDicaSD.textContent = "Sem dicas (modo ativo)";
+    var btnSolSD = $("#solucaoBtn");
+    btnSolSD.disabled = true;
+    btnSolSD.textContent = "Solução oculta (modo sem dicas)";
+    dicasCaixa.appendChild(el(
+      '<div class="dica"><b>Modo sem dicas ativo.</b> ' +
+      ((progresso.dicas[ex.id] > 0)
+        ? "Você já usou dicas neste especialista, então o bônus de " +
+          "+35 XP não vale aqui — vale nos próximos."
+        : "Vença sem dicas e ganhe +35 XP de bônus.") + "</div>"));
+  }
 
   /* solução opcional */
   var solucaoCaixa = $("#solucao");
@@ -25081,12 +27561,15 @@ function telaExercicio(ex) {
       var jaTinha = !!progresso.concluidos[ex.id];
       progresso.concluidos[ex.id] = true;
       progresso.rascunhos[ex.id] = area.getCodigo();
+      var bonusSemDicas = registrarResolucao(ex);
       salvarProgresso();
       resultado.appendChild(el(
         '<div class="vitoria"><b>Exercício dominado.</b> ' +
         (jaTinha ? "Você já tinha os " + ex.xp + " XP — e confirmou que continua sabendo."
                  : "+" + ex.xp + " XP. Total: " + xpAtual() + " de " + XP_TOTAL + " XP.") +
-        (seguinte ? " Próximo: " + esc(seguinte.titulo) + "." : " Era o último desafio aberto — Fases I–VI completas, rumo a mestre.")
+        (bonusSemDicas ? " Bônus sem dicas: +" + bonusSemDicas + " XP." : "") +
+        " Revisão espaçada agendada em Ferramentas." +
+        (seguinte ? " Próximo: " + esc(seguinte.titulo) + "." : " Era o último desafio — curso completo. Gere seu certificado em Ferramentas.")
         + "</div>"
       ));
     }
@@ -25105,11 +27588,11 @@ function telaContinuar() {
       "<h2>Continuar de onde parou</h2>" +
       '<p class="sub">Seu progresso fica salvo neste navegador. ' +
       (feitos === EXERCICIOS.length
-        ? "Fases I–VI completas — o capítulo 14 (React Native + projeto final) entra no próximo lote."
+        ? "Curso completo — confira a fila de revisão e gere seu certificado em Ferramentas."
         : "Retome pelo próximo passo abaixo, sem perder código nem XP.") + "</p>" +
       caixaProgresso() +
       '<div class="lista" id="proximosPassos" style="margin-top:18px"></div>' +
-      '<h2 style="font-family:var(--display);margin:34px 0 6px">Pendentes dos capítulos abertos</h2>' +
+      '<h2 style="font-family:var(--display);margin:34px 0 6px">Pendentes do curso</h2>' +
       '<p class="sub">Seções ainda não lidas e desafios ainda não vencidos.</p>' +
       '<div class="lista duas" id="pendentes"></div>' +
     "</section></div>";
@@ -25118,8 +27601,8 @@ function telaContinuar() {
   if (proximo) passos.appendChild(itemExercicio(proximo));
   if (!secao && !proximo) {
     passos.appendChild(el(
-      '<div class="vitoria"><b>Fases I–VI concluídas com ' + xpAtual() + " XP.</b> " +
-      "Revise qualquer exercício pela aba Curso — a Fase VII (React Native + projeto final) entra no próximo lote.</div>"
+      '<div class="vitoria"><b>Curso concluído com ' + xpAtual() + " XP.</b> " +
+      "Revise pela fila espaçada ou gere o certificado de mestre na aba Ferramentas.</div>"
     ));
   }
   var pendentes = $("#pendentes");
@@ -25135,81 +27618,664 @@ function telaContinuar() {
   }
 }
 
+/* ---------- ferramentas: revisão, diagnóstico, plano, conquistas ---------- */
+var INTERVALOS_REVISAO = [1, 3, 7, 21];
+function hojeISO(deslocamentoDias) {
+  var d = new Date();
+  d.setDate(d.getDate() + (deslocamentoDias || 0));
+  return d.getFullYear() + "-" +
+    String(d.getMonth() + 1).padStart(2, "0") + "-" +
+    String(d.getDate()).padStart(2, "0");
+}
+function registrarResolucao(ex) {
+  progresso.diasAtivos[hojeISO(0)] = true;
+  var rev = progresso.revisao[ex.id];
+  if (!rev) {
+    progresso.revisao[ex.id] =
+      { etapa: 0, proxima: hojeISO(INTERVALOS_REVISAO[0]) };
+  } else if (rev.proxima && rev.proxima <= hojeISO(0)) {
+    var etapa = rev.etapa + 1;
+    progresso.revisao[ex.id] = etapa < INTERVALOS_REVISAO.length
+      ? { etapa: etapa, proxima: hojeISO(INTERVALOS_REVISAO[etapa]) }
+      : { etapa: etapa, proxima: null };
+  }
+  var bonus = 0;
+  if (ex.dificuldade === "Especialista" && progresso.modoSemDicas &&
+      !(progresso.dicas[ex.id] > 0) &&
+      !progresso.bonusSemDicas[ex.id]) {
+    progresso.bonusSemDicas[ex.id] = 35;
+    bonus = 35;
+  }
+  return bonus;
+}
+function revisoesDevidas() {
+  var hoje = hojeISO(0);
+  return EXERCICIOS.filter(function (ex) {
+    var rev = progresso.revisao[ex.id];
+    return rev && rev.proxima && rev.proxima <= hoje;
+  });
+}
+function sequenciaAtual() {
+  var seq = 0;
+  var desloc = progresso.diasAtivos[hojeISO(0)] ? 0 : -1;
+  while (progresso.diasAtivos[hojeISO(desloc - seq)]) seq++;
+  return seq;
+}
+function diasDaSemana() {
+  var agora = new Date();
+  var diaSemana = (agora.getDay() + 6) % 7; /* segunda = 0 */
+  var rotulos = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
+  var dias = [];
+  for (var i = 0; i < 7; i++) {
+    var iso = hojeISO(i - diaSemana);
+    dias.push({ iso: iso, rotulo: rotulos[i],
+      ativo: !!progresso.diasAtivos[iso], hoje: i === diaSemana });
+  }
+  return dias;
+}
+var DIAGNOSTICO = [
+  { cap: 1, pergunta: "Trocar a key de um item da lista faz o React…",
+    opcoes: ["Reaproveitar o estado do item antigo",
+      "Desmontar o antigo e montar um novo, com estado zerado",
+      "Ignorar, key é só aviso de console"], certa: 1 },
+  { cap: 2, pergunta: "useEffect serve principalmente para…",
+    opcoes: ["Responder a cliques do usuário",
+      "Sincronizar com algo fora do React (rede, assinatura, DOM)",
+      "Calcular valor derivado de props"], certa: 1 },
+  { cap: 3, pergunta: "Dado que vem da rede precisa de…",
+    opcoes: ["Um cast com as para o tipo esperado",
+      "Validação em runtime que produz o tipo na fronteira",
+      "Nada, o TypeScript confere na compilação"], certa: 1 },
+  { cap: 4, pergunta: "Context com valor que muda a cada render causa…",
+    opcoes: ["Re-render de todos os consumidores, sem seletor",
+      "Nenhum custo, context é otimizado",
+      "Erro de tearing sempre"], certa: 0 },
+  { cap: 5, pergunta: "Optimistic update que falha deve…",
+    opcoes: ["Manter o valor otimista e avisar depois",
+      "Reverter para o snapshot anterior e revalidar",
+      "Recarregar a página"], certa: 1 },
+  { cap: 6, pergunta: "Container query responde a…",
+    opcoes: ["Largura da janela do navegador",
+      "Tamanho do contêiner pai do componente",
+      "Resolução física da tela"], certa: 1 },
+  { cap: 7, pergunta: "Num combobox acessível, aria-expanded fica…",
+    opcoes: ["Na lista de opções",
+      "No campo que controla a abertura da lista",
+      "No item selecionado"], certa: 1 },
+  { cap: 8, pergunta: "memo/useMemo valem a pena quando…",
+    opcoes: ["Sempre, em todo componente",
+      "Há custo medido de render ou identidade estável importa",
+      "O componente recebe props primitivas"], certa: 1 },
+  { cap: 9, pergunta: "startTransition marca a atualização como…",
+    opcoes: ["Síncrona e urgente",
+      "Interrompível, de menor prioridade que a digitação",
+      "Executada numa Web Worker"], certa: 1 },
+  { cap: 10, pergunta: "Testing Library recomenda consultar por…",
+    opcoes: ["Classe CSS do elemento",
+      "Papel e nome acessível, como o usuário percebe",
+      "Id interno do componente"], certa: 1 },
+  { cap: 11, pergunta: "Token de sessão no localStorage é problema porque…",
+    opcoes: ["Ocupa espaço demais",
+      "Qualquer XSS na origem lê o token",
+      "Expira rápido demais"], certa: 1 },
+  { cap: 12, pergunta: "Server Component não pode…",
+    opcoes: ["Buscar dados direto do banco",
+      "Usar useState e handlers de clique",
+      "Renderizar Client Components"], certa: 1 },
+  { cap: 13, pergunta: "Autorização de verdade no Next acontece…",
+    opcoes: ["No middleware, que barra a rota",
+      "Na camada de acesso a dados, conferindo dono e permissão",
+      "Escondendo o botão no cliente"], certa: 1 },
+  { cap: 14, pergunta: "Offline-first exige que a escrita…",
+    opcoes: ["Espere a rede confirmar para mostrar na tela",
+      "Aconteça no aparelho e entre numa fila idempotente de sync",
+      "Seja bloqueada sem conexão"], certa: 1 }
+];
+var ADRS_PROJETO = [
+  { chave: "dominio", titulo: "ADR 1 — Domínio compartilhado",
+    pergunta: "O que mora no pacote core (web + mobile) e o que ficou fora? Como a fronteira é verificada?" },
+  { chave: "dados", titulo: "ADR 2 — Estado e dados",
+    pergunta: "Onde mora cada estado (local, servidor, URL/navegação, offline) e qual cache você escolheu? Por quê?" },
+  { chave: "offline", titulo: "ADR 3 — Offline e sincronização",
+    pergunta: "Como conflitos são resolvidos, o que é tombstone e como a fila garante idempotência?" },
+  { chave: "design", titulo: "ADR 4 — Design system multiplataforma",
+    pergunta: "Quais tokens e componentes são únicos, quais divergem por plataforma e como a acessibilidade é garantida nos dois?" },
+  { chave: "qualidade", titulo: "ADR 5 — Performance, testes e observabilidade",
+    pergunta: "Quais orçamentos (CWV, bundle, alvo de toque), quais testes em cada plataforma e o que a telemetria mede sem PII?" }
+];
+function conquistas() {
+  var feitos = EXERCICIOS.filter(function (e) {
+    return progresso.concluidos[e.id];
+  }).length;
+  var especialistas = EXERCICIOS.filter(function (e) {
+    return e.dificuldade === "Especialista" &&
+      progresso.concluidos[e.id];
+  }).length;
+  var totalEspecialistas = EXERCICIOS.filter(function (e) {
+    return e.dificuldade === "Especialista";
+  }).length;
+  var bonus = Object.keys(progresso.bonusSemDicas).length;
+  var capituloCompleto = CAPITULOS.some(function (cap) {
+    var exs = exerciciosDoCapitulo(cap.numero);
+    return exs.length && exs.every(function (e) {
+      return progresso.concluidos[e.id];
+    });
+  });
+  var revisou = Object.keys(progresso.revisao).some(function (id) {
+    return progresso.revisao[id].etapa > 0;
+  });
+  return [
+    { nome: "Primeiro desafio", desc: "Concluir o primeiro exercício",
+      ok: feitos >= 1 },
+    { nome: "Capítulo fechado", desc: "Concluir todos os desafios de um capítulo",
+      ok: capituloCompleto },
+    { nome: "Especialista", desc: "Vencer um desafio especialista",
+      ok: especialistas >= 1 },
+    { nome: "Sem rede de proteção", desc: "Especialista no modo sem dicas (+35 XP)",
+      ok: bonus >= 1 },
+    { nome: "Metade do caminho", desc: "Alcançar metade dos desafios do curso",
+      ok: feitos >= Math.ceil(EXERCICIOS.length / 2) },
+    { nome: "Ritmo de mestre", desc: "Sequência de 7 dias de estudo",
+      ok: sequenciaAtual() >= 7 },
+    { nome: "Memória longa", desc: "Avançar uma revisão espaçada",
+      ok: revisou },
+    { nome: "Diagnóstico feito", desc: "Responder o teste diagnóstico",
+      ok: typeof progresso.diagnostico.nota === "number" },
+    { nome: "Todos os especialistas",
+      desc: "Vencer os " + totalEspecialistas + " desafios especialistas",
+      ok: especialistas === totalEspecialistas },
+    { nome: "Mestre React", desc: "Concluir o curso inteiro, projeto final incluído",
+      ok: feitos === EXERCICIOS.length }
+  ];
+}
+function similaridade(a, b) {
+  function tokens(texto) {
+    var conjunto = {};
+    String(texto || "").toLowerCase()
+      .split(/[^a-z0-9_]+/).forEach(function (tk) {
+        if (tk) conjunto[tk] = true;
+      });
+    return conjunto;
+  }
+  var ta = tokens(a), tb = tokens(b);
+  var chavesA = Object.keys(ta), chavesB = Object.keys(tb);
+  if (!chavesA.length || !chavesB.length) return 0;
+  var comuns = chavesA.filter(function (k) { return tb[k]; }).length;
+  return Math.round((comuns /
+    Math.max(chavesA.length, chavesB.length)) * 100);
+}
+function gerarCertificado() {
+  var nome = (progresso.nomeCertificado || "").trim() || "Aluno(a)";
+  var bonus = Object.keys(progresso.bonusSemDicas).length;
+  var totalEspecialistas = EXERCICIOS.filter(function (e) {
+    return e.dificuldade === "Especialista";
+  }).length;
+  var mestre = bonus >= totalEspecialistas;
+  var canvas = document.createElement("canvas");
+  canvas.width = 1600;
+  canvas.height = 1131;
+  var ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#050708";
+  ctx.fillRect(0, 0, 1600, 1131);
+  ctx.strokeStyle = "#61dafb";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(48, 48, 1504, 1035);
+  ctx.strokeStyle = "#1e4a5a";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(72, 72, 1456, 987);
+  ctx.save();
+  ctx.translate(800, 250);
+  ctx.strokeStyle = "#61dafb";
+  ctx.lineWidth = 5;
+  [0, 60, 120].forEach(function (graus) {
+    ctx.save();
+    ctx.rotate(graus * Math.PI / 180);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 120, 46, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  });
+  ctx.fillStyle = "#61dafb";
+  ctx.beginPath();
+  ctx.arc(0, 0, 16, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#9db4bb";
+  ctx.font = "600 30px 'IBM Plex Sans', sans-serif";
+  ctx.fillText("CURSO DE REACT — 14 CAPÍTULOS RUMO A MESTRE", 800, 440);
+  ctx.fillStyle = "#e8f4f7";
+  ctx.font = "800 84px Archivo, sans-serif";
+  ctx.fillText(mestre ? "Certificado de Mestre"
+    : "Certificado de Conclusão", 800, 540);
+  ctx.fillStyle = "#9db4bb";
+  ctx.font = "400 32px 'IBM Plex Sans', sans-serif";
+  ctx.fillText("Conferido a", 800, 620);
+  ctx.fillStyle = "#61dafb";
+  ctx.font = "700 64px Archivo, sans-serif";
+  ctx.fillText(nome, 800, 700);
+  ctx.fillStyle = "#cfdee3";
+  ctx.font = "400 30px 'IBM Plex Sans', sans-serif";
+  ctx.fillText("por concluir os 14 capítulos e o projeto final: " +
+    EXERCICIOS.length + " desafios, " + xpAtual() + " XP" +
+    (mestre ? ", especialistas sem dicas" : "") + ".", 800, 780);
+  ctx.fillStyle = "#6e868e";
+  ctx.font = "400 26px 'IBM Plex Sans', sans-serif";
+  var data = new Date().toLocaleDateString("pt-BR",
+    { day: "numeric", month: "long", year: "numeric" });
+  ctx.fillText("Modelo mental · interface · performance · arquitetura · " +
+    "segurança · Next.js · React Native", 800, 850);
+  ctx.fillText(data, 800, 960);
+  var a = document.createElement("a");
+  a.href = canvas.toDataURL("image/png");
+  a.download = "certificado-curso-react.png";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
 /* ---------- tela: ferramentas ---------- */
 function telaFerramentas() {
   marcarAba("ferramentas");
-  var feitos = EXERCICIOS.filter(function (e) { return progresso.concluidos[e.id]; }).length;
-  var lidas = SECOES.filter(function (s) { return progresso.lidas[s.id]; }).length;
+  var feitos = EXERCICIOS.filter(function (e) {
+    return progresso.concluidos[e.id];
+  }).length;
+  var lidas = SECOES.filter(function (s) {
+    return progresso.lidas[s.id];
+  }).length;
+  var devidas = revisoesDevidas();
+  var semana = diasDaSemana();
+  var ativosSemana = semana.filter(function (d) {
+    return d.ativo;
+  }).length;
+  var meta = (progresso.plano && progresso.plano.metaSemanal) || 5;
+  var listaConquistas = conquistas();
+  var cursoCompleto = feitos === EXERCICIOS.length;
+
   app.innerHTML =
     '<div class="wrap"><section class="bloco">' +
       "<h2>Ferramentas</h2>" +
-      '<p class="sub">Busque qualquer tema dos capítulos abertos, acompanhe seu progresso e leve suas ' +
-      "soluções com você.</p>" +
+      '<p class="sub">Revisão espaçada, diagnóstico, plano de estudos, ' +
+      "conquistas, ADRs do projeto final, certificado e suas soluções — " +
+      "tudo salvo neste navegador.</p>" +
       '<div class="stats">' +
-        '<div class="stat"><div class="valor">' + xpAtual() + '</div><div class="rotulo">XP de ' + XP_TOTAL + "</div></div>" +
-        '<div class="stat"><div class="valor">' + feitos + "/" + EXERCICIOS.length + '</div><div class="rotulo">desafios concluídos</div></div>' +
-        '<div class="stat"><div class="valor">' + lidas + "/" + SECOES.length + '</div><div class="rotulo">seções lidas</div></div>' +
-        '<div class="stat"><div class="valor">' + Math.round((xpAtual() / XP_TOTAL) * 100) + '%</div><div class="rotulo">dos capítulos abertos</div></div>' +
+        '<div class="stat"><div class="valor">' + xpAtual() +
+        '</div><div class="rotulo">XP de ' + XP_TOTAL +
+        " (+ bônus sem dicas)</div></div>" +
+        '<div class="stat"><div class="valor">' + feitos + "/" +
+        EXERCICIOS.length +
+        '</div><div class="rotulo">desafios concluídos</div></div>' +
+        '<div class="stat"><div class="valor">' + lidas + "/" +
+        SECOES.length +
+        '</div><div class="rotulo">seções lidas</div></div>' +
+        '<div class="stat"><div class="valor">' +
+        Math.min(100, Math.round((feitos / EXERCICIOS.length) * 100)) +
+        '%</div><div class="rotulo">do curso completo</div></div>' +
       "</div>" +
-      '<label for="busca" style="display:block;font-weight:700;margin-bottom:8px">Buscar no curso</label>' +
-      '<input class="campo-busca" id="busca" type="search" placeholder="Ex.: keys, closure, memo, lanes, CLS, tearing…" autocomplete="off">' +
+
+      '<div class="ferramenta-card"><h3>Revisão espaçada — revisar hoje (' +
+      devidas.length + ")</h3>" +
+      '<p class="sub">Cada exercício vencido volta em 1, 3, 7 e 21 dias. ' +
+      "Resolver de novo na data avança a etapa; é assim que o conteúdo " +
+      "fica.</p>" +
+      '<div class="lista" id="filaRevisao"></div></div>' +
+
+      '<div class="ferramenta-card"><h3>Teste diagnóstico</h3>' +
+      '<p class="sub">Uma pergunta por capítulo. Responda e corrija para ' +
+      "descobrir onde reforçar antes de seguir.</p>" +
+      '<div id="diagnostico"></div>' +
+      '<div class="acoes"><button type="button" class="btn" ' +
+      'id="corrigirDiag">Corrigir diagnóstico</button></div>' +
+      '<div id="resultadoDiag"></div></div>' +
+
+      '<div class="ferramenta-card"><h3>Plano de estudos e sequência</h3>' +
+      '<p class="sub">Sequência atual: <strong style="color:var(--texto)">' +
+      sequenciaAtual() + " dia(s)</strong> · esta semana: " +
+      ativosSemana + " de " + meta + " dias da meta.</p>" +
+      '<div class="semana">' + semana.map(function (d) {
+        return '<div class="dia' + (d.ativo ? " ativo" : "") +
+          (d.hoje ? " hoje" : "") + '">' + d.rotulo +
+          "<span>" + (d.ativo ? "✓" : "·") + "</span></div>";
+      }).join("") + "</div>" +
+      '<label for="metaSemanal" style="display:block;font-weight:700;' +
+      'margin:14px 0 8px">Meta semanal (dias de estudo)</label>' +
+      '<select class="campo" id="metaSemanal">' +
+      [3, 5, 7].map(function (n) {
+        return '<option value="' + n + '"' +
+          (n === meta ? " selected" : "") + ">" + n +
+          " dias por semana</option>";
+      }).join("") + "</select></div>" +
+
+      '<div class="ferramenta-card"><h3>Modo sem dicas</h3>' +
+      '<p class="sub">Com o modo ativo, os desafios especialistas escondem ' +
+      "dicas e solução. Vencer um especialista sem nenhuma dica rende " +
+      "<strong style=\"color:var(--texto)\">+35 XP</strong> de bônus. " +
+      "Bônus conquistados: " +
+      Object.keys(progresso.bonusSemDicas).length + ".</p>" +
+      '<div class="acoes"><button type="button" class="btn' +
+      (progresso.modoSemDicas ? "" : " sec") + '" id="alternarSemDicas">' +
+      (progresso.modoSemDicas ? "Modo sem dicas: ATIVO"
+        : "Ativar modo sem dicas") + "</button></div></div>" +
+
+      '<div class="ferramenta-card"><h3>Conquistas (' +
+      listaConquistas.filter(function (c) { return c.ok; }).length +
+      "/" + listaConquistas.length + ")</h3>" +
+      '<div class="conquistas">' + listaConquistas.map(function (c) {
+        return '<div class="conquista' + (c.ok ? " ok" : "") + '">' +
+          "<b>" + (c.ok ? "✓ " : "") + esc(c.nome) + "</b>" +
+          "<span>" + esc(c.desc) + "</span></div>";
+      }).join("") + "</div></div>" +
+
+      '<div class="ferramenta-card"><h3>Comparar com a solução de referência</h3>' +
+      '<p class="sub">Seu código lado a lado com a referência, com ' +
+      "similaridade de vocabulário — perto de 100% pede reescrita com " +
+      "suas palavras; longe demais pede reler a estratégia.</p>" +
+      '<label for="compararEx" style="display:block;font-weight:700;' +
+      'margin-bottom:8px">Exercício</label>' +
+      '<select class="campo" id="compararEx"></select>' +
+      '<div class="acoes"><button type="button" class="btn" ' +
+      'id="mostrarComparacao">Comparar</button></div>' +
+      '<div id="comparacao"></div></div>' +
+
+      '<div class="ferramenta-card"><h3>Projeto final — seus ADRs</h3>' +
+      '<p class="sub">Registre as decisões do produto web + mobile. ' +
+      "Os ADRs entram na exportação do portfólio e são a defesa do seu " +
+      "projeto de mestre.</p>" +
+      ADRS_PROJETO.map(function (adr) {
+        return '<label for="adr-' + adr.chave +
+          '" style="display:block;font-weight:700;margin:16px 0 4px">' +
+          esc(adr.titulo) + "</label>" +
+          '<p class="sub" style="margin:0 0 8px">' +
+          esc(adr.pergunta) + "</p>" +
+          '<textarea class="adr" id="adr-' + adr.chave +
+          '" data-adr="' + adr.chave + '" rows="4" ' +
+          'placeholder="Contexto, decisão e consequências…"></textarea>';
+      }).join("") + "</div>" +
+
+      '<div class="ferramenta-card"><h3>Certificado</h3>' +
+      '<p class="sub">' + (cursoCompleto
+        ? "Curso completo. Gere seu certificado em PNG — especialistas " +
+          "todos sem dicas elevam o título a Mestre."
+        : "Faltam " + (EXERCICIOS.length - feitos) +
+          " desafio(s) para o certificado. Especialistas todos no modo " +
+          "sem dicas elevam o título a Mestre.") + "</p>" +
+      '<label for="nomeCert" style="display:block;font-weight:700;' +
+      'margin-bottom:8px">Nome no certificado</label>' +
+      '<input class="campo" id="nomeCert" type="text" ' +
+      'placeholder="Seu nome" autocomplete="name">' +
+      '<div class="acoes"><button type="button" class="btn" ' +
+      'id="gerarCert"' + (cursoCompleto ? "" : " disabled") +
+      ">Gerar certificado (PNG)</button></div></div>" +
+
+      '<div class="ferramenta-card"><h3>Compartilhar progresso</h3>' +
+      '<textarea class="adr" id="textoProgresso" rows="4" readonly></textarea>' +
+      '<div class="acoes"><button type="button" class="btn" ' +
+      'id="copiarProgresso">Copiar resumo</button>' +
+      '<button type="button" class="btn sec" id="compartilharProgresso">' +
+      "Compartilhar</button></div>" +
+      '<div id="avisoCompartilhar"></div></div>' +
+
+      "<h2 style=\"font-family:var(--display);margin:36px 0 6px\">Buscar no curso</h2>" +
+      '<input class="campo-busca" id="busca" type="search" ' +
+      'placeholder="Ex.: keys, closure, memo, lanes, CLS, offline, JSI…" ' +
+      'autocomplete="off">' +
       '<div class="lista" id="resultados"></div>' +
-      '<h2 style="font-family:var(--display);margin:36px 0 6px">Suas soluções</h2>' +
-      '<p class="sub">Exporte um arquivo Markdown com o código de cada exercício (seu rascunho ' +
-      "atual) e o status de conclusão — ótimo para revisar ou guardar no seu repositório.</p>" +
-      '<div class="acoes"><button type="button" class="btn" id="exportar">Exportar soluções (.md)</button>' +
-      '<button type="button" class="btn sec" id="reiniciar">Reiniciar progresso</button></div>' +
+
+      "<h2 style=\"font-family:var(--display);margin:36px 0 6px\">Suas soluções (portfólio)</h2>" +
+      '<p class="sub">Exporte um Markdown com seu código de cada exercício, ' +
+      "status, ADRs do projeto final e conquistas — pronto para o seu " +
+      "repositório.</p>" +
+      '<div class="acoes"><button type="button" class="btn" ' +
+      'id="exportar">Exportar soluções (.md)</button>' +
+      '<button type="button" class="btn sec" id="reiniciar">' +
+      "Reiniciar progresso</button></div>" +
       '<div id="avisoFerramentas"></div>' +
     "</section></div>";
 
+  /* fila de revisão */
+  var fila = $("#filaRevisao");
+  if (!devidas.length) {
+    fila.appendChild(el('<p style="color:var(--muted);margin:0">' +
+      "Nada vencendo hoje. Vença um exercício e ele volta amanhã " +
+      "para a primeira revisão.</p>"));
+  } else {
+    devidas.forEach(function (ex) {
+      fila.appendChild(itemExercicio(ex));
+    });
+  }
+
+  /* diagnóstico */
+  var respostas = (progresso.diagnostico &&
+    progresso.diagnostico.respostas) || {};
+  var caixaDiag = $("#diagnostico");
+  DIAGNOSTICO.forEach(function (item, indice) {
+    var bloco = el('<div class="diag-item"><p><strong>Cap. ' +
+      item.cap + ".</strong> " + esc(item.pergunta) + "</p></div>");
+    var opcoes = el('<div class="diag-opcoes"></div>');
+    item.opcoes.forEach(function (opcao, oi) {
+      var btn = el('<button type="button" class="diag-opcao' +
+        (respostas[indice] === oi ? " sel" : "") + '">' +
+        esc(opcao) + "</button>");
+      btn.addEventListener("click", function () {
+        respostas[indice] = oi;
+        progresso.diagnostico.respostas = respostas;
+        salvarProgresso();
+        opcoes.querySelectorAll(".diag-opcao").forEach(function (b) {
+          b.classList.remove("sel", "certa", "errada");
+        });
+        btn.classList.add("sel");
+      });
+      opcoes.appendChild(btn);
+    });
+    bloco.appendChild(opcoes);
+    caixaDiag.appendChild(bloco);
+  });
+  $("#corrigirDiag").addEventListener("click", function () {
+    var nota = 0;
+    var fracos = [];
+    DIAGNOSTICO.forEach(function (item, indice) {
+      if (respostas[indice] === item.certa) nota++;
+      else fracos.push(item.cap);
+    });
+    progresso.diagnostico.nota = nota;
+    progresso.diagnostico.data = hojeISO(0);
+    progresso.diagnostico.respostas = respostas;
+    salvarProgresso();
+    var blocos = caixaDiag.querySelectorAll(".diag-item");
+    DIAGNOSTICO.forEach(function (item, indice) {
+      var botoes = blocos[indice].querySelectorAll(".diag-opcao");
+      botoes.forEach(function (b, oi) {
+        b.classList.toggle("certa", oi === item.certa);
+        b.classList.toggle("errada",
+          respostas[indice] === oi && oi !== item.certa);
+      });
+    });
+    $("#resultadoDiag").innerHTML =
+      '<div class="vitoria"><b>' + nota + " de " +
+      DIAGNOSTICO.length + ".</b> " +
+      (fracos.length
+        ? "Reforce os capítulos " + fracos.join(", ") +
+          " — as seções de teoria deles estão na aba Curso."
+        : "Nenhum capítulo fraco: o modelo mental está inteiro.") +
+      "</div>";
+  });
+
+  /* plano */
+  $("#metaSemanal").addEventListener("change", function () {
+    progresso.plano = { metaSemanal: Number(this.value) };
+    salvarProgresso();
+    telaFerramentas();
+  });
+
+  /* modo sem dicas */
+  $("#alternarSemDicas").addEventListener("click", function () {
+    progresso.modoSemDicas = !progresso.modoSemDicas;
+    salvarProgresso();
+    telaFerramentas();
+  });
+
+  /* comparar com a referência */
+  var seletor = $("#compararEx");
+  EXERCICIOS.forEach(function (ex) {
+    var opcao = document.createElement("option");
+    opcao.value = ex.id;
+    opcao.textContent = "Cap. " + ex.capitulo + " · " + ex.numero +
+      ". " + ex.titulo +
+      (progresso.concluidos[ex.id] ? " ✓" : "");
+    seletor.appendChild(opcao);
+  });
+  var primeiroFeito = EXERCICIOS.find(function (e) {
+    return progresso.concluidos[e.id];
+  });
+  if (primeiroFeito) seletor.value = primeiroFeito.id;
+  $("#mostrarComparacao").addEventListener("click", function () {
+    var ex = EXERCICIOS.find(function (e) {
+      return e.id === seletor.value;
+    });
+    var meu = progresso.rascunhos[ex.id] || "";
+    var sim = meu ? similaridade(meu, ex.solucao) : 0;
+    $("#comparacao").innerHTML =
+      '<p style="color:var(--muted)"><strong style="color:var(--texto)">' +
+      "Similaridade de vocabulário: " + sim + "%</strong> · seu código: " +
+      (meu ? meu.split("\n").length : 0) + " linhas · referência: " +
+      ex.solucao.split("\n").length + " linhas.</p>" +
+      '<div class="comparacao">' +
+      "<div><h4>Seu código</h4><pre><code>" +
+      esc(meu || "(sem código salvo ainda — resolva o exercício primeiro)") +
+      "</code></pre></div>" +
+      "<div><h4>Solução de referência</h4><pre><code>" +
+      esc(ex.solucao) + "</code></pre></div></div>";
+  });
+
+  /* ADRs */
+  document.querySelectorAll("textarea[data-adr]").forEach(function (campo) {
+    var chave = campo.getAttribute("data-adr");
+    campo.value = progresso.adrs[chave] || "";
+    var timer = null;
+    campo.addEventListener("input", function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        progresso.adrs[chave] = campo.value;
+        salvarProgresso();
+      }, 350);
+    });
+  });
+
+  /* certificado */
+  var nomeCert = $("#nomeCert");
+  nomeCert.value = progresso.nomeCertificado || "";
+  nomeCert.addEventListener("input", function () {
+    progresso.nomeCertificado = nomeCert.value;
+    salvarProgresso();
+  });
+  $("#gerarCert").addEventListener("click", gerarCertificado);
+
+  /* compartilhar progresso */
+  var resumo = "Curso de React — rumo a mestre: " + feitos + " de " +
+    EXERCICIOS.length + " desafios, " + lidas + " de " +
+    SECOES.length + " seções, " + xpAtual() + " XP" +
+    (cursoCompleto ? ". Curso completo, projeto final incluído!" : ".");
+  $("#textoProgresso").value = resumo;
+  $("#copiarProgresso").addEventListener("click", function () {
+    var campo = $("#textoProgresso");
+    function avisar(texto) {
+      $("#avisoCompartilhar").innerHTML =
+        '<div class="vitoria">' + esc(texto) + "</div>";
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(resumo).then(function () {
+        avisar("Resumo copiado.");
+      }, function () {
+        campo.select();
+        avisar("Selecione e copie o texto acima.");
+      });
+    } else {
+      campo.select();
+      avisar("Selecione e copie o texto acima.");
+    }
+  });
+  $("#compartilharProgresso").addEventListener("click", function () {
+    if (navigator.share) {
+      navigator.share({ title: "Curso de React", text: resumo })
+        .catch(function () {});
+    } else {
+      $("#avisoCompartilhar").innerHTML =
+        '<div class="vitoria">Compartilhamento direto não ' +
+        "disponível aqui — use Copiar resumo.</div>";
+    }
+  });
+
+  /* busca */
   var resultados = $("#resultados");
   function buscar(termo) {
     resultados.innerHTML = "";
     var t = termo.trim().toLowerCase();
     var achou = false;
+    if (!t) {
+      resultados.appendChild(el(
+        '<p style="color:var(--muted);margin:0">Digite um tema ' +
+        "para buscar nas " + SECOES.length + " seções e " +
+        EXERCICIOS.length + " desafios.</p>"));
+      return;
+    }
     SECOES.forEach(function (s) {
-      if (!t || (s.titulo + " " + s.desc).toLowerCase().indexOf(t) !== -1) {
+      if ((s.titulo + " " + s.desc).toLowerCase().indexOf(t) !== -1) {
         resultados.appendChild(itemSecao(s)); achou = true;
       }
     });
     EXERCICIOS.forEach(function (e) {
-      if (!t || (e.titulo + " " + e.desc).toLowerCase().indexOf(t) !== -1) {
+      if ((e.titulo + " " + e.desc).toLowerCase().indexOf(t) !== -1) {
         resultados.appendChild(itemExercicio(e)); achou = true;
-      }
-    });
-    ROTEIRO.forEach(function (cap) {
-      if (t && (cap.titulo + " " + cap.desc).toLowerCase().indexOf(t) !== -1) {
-        resultados.appendChild(el(
-          '<div class="item"><span class="num">' + cap.numero + "</span>" +
-          '<span class="corpo"><span class="titulo">' + esc(cap.titulo) + "</span>" +
-          '<span class="desc" style="display:block">' + esc(cap.desc) + "</span>" +
-          '<span class="meta"><span class="tag">Capítulo futuro</span></span></span></div>'
-        ));
-        achou = true;
       }
     });
     if (!achou) {
       resultados.appendChild(el(
-        '<p style="color:var(--muted)">Nada encontrado para “' + esc(termo) +
-        "”. Tente “keys”, “efeito”, “closure” ou “genéricos”.</p>"
-      ));
+        '<p style="color:var(--muted)">Nada encontrado para “' +
+        esc(termo) + "”. Tente “keys”, “efeito”, “closure”, " +
+        "“offline” ou “genéricos”.</p>"));
     }
   }
-  $("#busca").addEventListener("input", function () { buscar(this.value); });
+  $("#busca").addEventListener("input", function () {
+    buscar(this.value);
+  });
   buscar("");
 
+  /* exportar portfólio */
   $("#exportar").addEventListener("click", function () {
-    var linhas = ["# Curso de React — minhas soluções (capítulos 1–13)", "",
-      "Progresso: " + xpAtual() + " de " + XP_TOTAL + " XP · " +
-      feitos + " de " + EXERCICIOS.length + " desafios concluídos", ""];
+    var linhas = ["# Curso de React — minhas soluções (curso completo)",
+      "",
+      "Progresso: " + xpAtual() + " XP · " + feitos + " de " +
+      EXERCICIOS.length + " desafios concluídos · " + lidas +
+      " de " + SECOES.length + " seções lidas", ""];
+    var ganhas = conquistas().filter(function (c) { return c.ok; });
+    if (ganhas.length) {
+      linhas.push("## Conquistas", "");
+      ganhas.forEach(function (c) {
+        linhas.push("- " + c.nome + " — " + c.desc);
+      });
+      linhas.push("");
+    }
+    var temAdr = ADRS_PROJETO.some(function (adr) {
+      return (progresso.adrs[adr.chave] || "").trim();
+    });
+    if (temAdr) {
+      linhas.push("## Projeto final — ADRs", "");
+      ADRS_PROJETO.forEach(function (adr) {
+        var texto = (progresso.adrs[adr.chave] || "").trim();
+        if (texto) linhas.push("### " + adr.titulo, "", texto, "");
+      });
+    }
     EXERCICIOS.forEach(function (e) {
-      linhas.push("## Capítulo " + e.capitulo + " · " + e.numero + ". " + e.titulo +
-        (progresso.concluidos[e.id] ? " ✓ (" + e.xp + " XP)" : " (pendente)"), "");
+      linhas.push("## Capítulo " + e.capitulo + " · " + e.numero +
+        ". " + e.titulo +
+        (progresso.concluidos[e.id] ? " ✓ (" + e.xp + " XP)"
+          : " (pendente)"), "");
       var codigo = progresso.rascunhos[e.id];
       if (codigo) linhas.push("```js", codigo, "```", "");
       else linhas.push("_Sem código ainda._", "");
     });
-    var blob = new Blob([linhas.join("\n")], { type: "text/markdown;charset=utf-8" });
+    var blob = new Blob([linhas.join("\n")],
+      { type: "text/markdown;charset=utf-8" });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url;
@@ -25233,9 +28299,11 @@ function telaFerramentas() {
     salvarProgresso();
     telaFerramentas();
     $("#avisoFerramentas").innerHTML =
-      '<div class="vitoria">Progresso reiniciado. Capítulos 1–13 do zero — boa revisão.</div>';
+      '<div class="vitoria">Progresso reiniciado. Curso completo ' +
+      "do zero — boa revisão.</div>";
   });
 }
+
 
 /* ---------- roteador ---------- */
 function rotear() {

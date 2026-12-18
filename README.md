@@ -1,4 +1,4 @@
-# Curso de React — nível especialista
+# Curso de React — do modelo mental ao mestre
 
 Curso avançado de React em português, com HTML e CSS integrados ao conteúdo de React, Next.js e React Native na trilha, e exercícios executáveis direto no navegador.
 
@@ -6,9 +6,10 @@ Curso avançado de React em português, com HTML e CSS integrados ao conteúdo d
 
 ## O que tem dentro
 
-- **Capítulo 1 completo** — "React por dentro: elementos, renderização e a web semântica": 8 seções de teoria profunda com exemplo executável e prévia ao vivo, 8 exercícios difíceis com testes automáticos e o desafio especialista de construir um mini-React com reconciliação e keys (350 XP). O runtime é simulado e rotulado como simulação no navegador.
-- Roteiro: hooks a fundo, estado e dados, HTML/CSS avançados e design system, performance, arquitetura de front-end e testes, Next.js (App Router/RSC e produção), React Native (nova arquitetura e avançado) e projeto final web + mobile.
+- **14 capítulos em 7 fases** e **130 desafios** (112 seções de teoria profunda com exemplo executável e prévia ao vivo), fechando com projeto final web + mobile e certificado de mestre. O runtime é simulado e rotulado como simulação no navegador.
+- Trilha: React por dentro, hooks a fundo, TypeScript para React, arquitetura de estado, dados do servidor e formulários, HTML/CSS avançados e design system, padrões avançados de componentes, performance medida, concorrência e internals, arquitetura de front-end e testes, segurança/i18n/observabilidade, Next.js (App Router/RSC e produção) e React Native mestre.
 - Um **desafio especialista** fechando cada capítulo — a teoria de cada módulo entrega tudo o que é preciso para resolver.
+- Ferramentas de estudo: revisão espaçada, teste diagnóstico, plano com streak, conquistas, certificado, compartilhar progresso e exportar soluções.
 
 O progresso fica salvo no navegador de cada visitante — sem cadastro e sem servidor.
 

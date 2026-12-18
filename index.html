@@ -6,10 +6,10 @@
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
 <title>Curso de React — rumo a mestre</title>
-<meta name="description" content="Curso avançado de React com HTML e CSS integrados, em 14 capítulos até o nível mestre. Capítulos 1 a 9 abertos: React por dentro, hooks, TypeScript, estado, dados, HTML/CSS avançados com design system, padrões avançados de componentes, performance medida e concorrência/internals, com teoria profunda e exercícios executáveis no navegador." />
+<meta name="description" content="Curso avançado de React com HTML e CSS integrados, em 14 capítulos até o nível mestre. Capítulos 1 a 11 abertos: React por dentro, hooks, TypeScript, estado, dados, HTML/CSS avançados com design system, padrões avançados de componentes, performance medida, concorrência/internals, arquitetura e testes, segurança, i18n e observabilidade, com teoria profunda e exercícios executáveis no navegador." />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Curso de React — nível especialista" />
-<meta property="og:description" content="Fases I a IV abertas: modelo mental, estado e dados, interface, performance medida e concorrência. Teoria profunda, exercícios difíceis executáveis e um desafio especialista por capítulo." />
+<meta property="og:description" content="Fases I a V abertas: modelo mental, estado e dados, interface, performance e concorrência, arquitetura, testes, segurança e i18n. Teoria profunda, exercícios difíceis executáveis e um desafio especialista por capítulo." />
 <meta property="og:image" content="https://albertosena.github.io/curso-react/og-image.png" />
 <meta property="og:url" content="https://albertosena.github.io/curso-react/" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -279,7 +279,7 @@ footer.rodape .wrap{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-b
 
 <footer class="rodape">
   <div class="wrap">
-    <span>Curso de React · 14 capítulos rumo a mestre · Capítulos 1–9 abertos · HTML e CSS integrados</span>
+    <span>Curso de React · 14 capítulos rumo a mestre · Capítulos 1–11 abertos · HTML e CSS integrados</span>
     <span>Runtime de execução <strong>simulado</strong> no navegador — não é o React oficial.</span>
   </div>
 </footer>
@@ -17931,7 +17931,3348 @@ scheduler.cancelar(id);      // true</code></pre>
 }
 );
 
-/* Capítulos 1-9 abertos (Fases I-IV); 10-14 entram em lotes, neste plano. */
+/* =====================================================================
+   CAPÍTULO 10 — Arquitetura de front-end e testes (Fase V)
+   ===================================================================== */
+SECOES.push(
+{
+  id: "s10-1", capitulo: 10, numero: 1,
+  titulo: "Feature folders × camadas: onde o código mora",
+  desc: "Organizar por domínio, não por tipo de arquivo; coesão, acoplamento e a regra de deletar uma feature.",
+  teoria: `
+<p>Todo projeto React nasce organizado por <strong>tipo</strong>: <code>components/</code>, <code>hooks/</code>, <code>utils/</code>, <code>services/</code>. Funciona com 20 arquivos e apodrece com 500: para mudar "pedidos" você abre seis pastas, e ninguém sabe o que pode ser apagado sem quebrar o resto. A organização de mestre é por <strong>feature (domínio)</strong>: tudo que muda junto mora junto.</p>
+<pre><code>src/
+  app/            // composição: rotas, providers, layout raiz
+  features/
+    pedidos/      // ui/, model/, api/, index.ts (API pública)
+    checkout/
+    conta/
+  shared/         // design system, hooks genéricos, lib pura
+    ui/  lib/  config/</code></pre>
+<h3>Coesão alta, acoplamento baixo — medido, não sentido</h3>
+<ul>
+<li><strong>Coesão:</strong> arquivos da mesma feature mudam nos mesmos commits. Se um hook em <code>shared/</code> só é usado por pedidos e muda sempre com pedidos, ele mora em pedidos — <code>shared</code> prematuro é acoplamento disfarçado de reuso.</li>
+<li><strong>Acoplamento:</strong> quantas features precisam mudar quando uma muda. Feature que importa internos de outra cria acoplamento invisível; a fronteira é a <strong>API pública</strong> (<code>index.ts</code>), e só ela pode ser importada de fora.</li>
+<li><strong>Teste da deleção:</strong> apagar uma feature deveria ser apagar uma pasta e remover uma rota. Se apagar exige caçar arquivos em cinco lugares, a arquitetura falhou — esse é o critério, não estética.</li>
+<li><strong>Camadas dentro da feature:</strong> <code>ui</code> (componentes) depende de <code>model</code> (estado, regras puras) e <code>api</code> (rede); <code>model</code> não depende de <code>ui</code> nem de React. Regra pura testável sem render é o dividendo.</li>
+</ul>
+<div class="destaque"><b>Regra de ouro do capítulo:</b> arquitetura é o conjunto de decisões que você consegue <em>verificar automaticamente</em>. Fronteira que depende de boa vontade em code review não é fronteira — é sugestão. As próximas seções transformam cada regra em teste, lint ou pipeline.</div>
+<div class="armadilha"><b>Armadilha:</b> barrel file (<code>index.ts</code> reexportando tudo) dentro da própria feature gera ciclos de import e quebra tree-shaking em alguns bundlers. API pública é para <em>fora</em>; dentro da feature, importe o arquivo direto.</div>
+<p>No exemplo, alterne entre os dois layouts e veja quantas pastas uma mudança em "pedidos" toca em cada um.</p>`,
+  exemploTitulo: "Mudar uma feature: quantas pastas você abre?",
+  exemplo: String.raw`// Comparador de layouts (simulado e rotulado)
+const POR_TIPO = ["components/ListaPedidos", "components/CardPedido",
+  "hooks/usePedidos", "services/pedidosApi", "utils/formatarPedido",
+  "types/pedido", "pages/Pedidos"];
+const POR_FEATURE = ["features/pedidos/ui/ListaPedidos",
+  "features/pedidos/ui/CardPedido", "features/pedidos/model/usePedidos",
+  "features/pedidos/api/pedidosApi", "features/pedidos/model/formatar",
+  "features/pedidos/model/tipos", "features/pedidos/index (rota)"];
+
+function App() {
+  const [feature, setFeature] = useState(true);
+  const arquivos = feature ? POR_FEATURE : POR_TIPO;
+  const pastas = {};
+  arquivos.forEach(function (a) { pastas[a.split("/")[0]] = true; });
+  return h("div", null,
+    h("div", { style: { display: "flex", gap: 10 } },
+      h("button", { onClick: function () { setFeature(false); } },
+        "Por tipo"),
+      h("button", { className: "sec2",
+        onClick: function () { setFeature(true); } }, "Por feature")),
+    h("ul", { style: { fontFamily: "monospace", fontSize: 14,
+        color: "#9db4bb" } },
+      arquivos.map(function (a) {
+        return h("li", { key: a }, a);
+      })),
+    h("p", { style: { color: "#9db4bb", fontSize: 14 } },
+      "Pastas tocadas: ", Object.keys(pastas).length, ". ",
+      feature
+        ? "Apagar pedidos = apagar uma pasta e uma rota."
+        : "Apagar pedidos = caçar em cada pasta e torcer."));
+}
+montar(h(App));`
+},
+{
+  id: "s10-2", capitulo: 10, numero: 2,
+  titulo: "Fronteiras verificáveis: grafo de dependências e ciclos",
+  desc: "Regras de import como código: quem pode importar quem, detecção de ciclos e ordem topológica.",
+  teoria: `
+<p>Um import é uma <strong>aresta num grafo dirigido</strong>. Arquitetura de front-end, no fundo, é desenhar esse grafo e impedir que ele degenere: sem ciclos, dependências apontando para dentro (app → features → shared), features falando só pela API pública. E tudo isso é verificável por máquina: ESLint (<code>import/no-restricted-paths</code>, <code>boundaries</code>), dependency-cruiser, ou o teste que você escreve no exercício 1.</p>
+<h3>As três regras que sustentam o resto</h3>
+<ul>
+<li><strong>Direção:</strong> <code>app</code> importa features e shared; feature importa shared e a API pública de outra feature; <code>shared</code> não importa feature nem app. Se shared precisa de algo da feature, o desenho está invertido: extraia a parte genérica ou mova o código.</li>
+<li><strong>Sem ciclos:</strong> A importa B importa A. Ciclo em JS não é só feio: com ESM, um dos lados lê <code>undefined</code> na inicialização dependendo da ordem de avaliação — bug intermitente que some ao reordenar imports. Detectar ciclo é DFS com pilha (exercício 2).</li>
+<li><strong>API pública única:</strong> importar <code>features/pedidos/model/interno</code> de fora fura o encapsulamento; o contrato é <code>features/pedidos</code> (o index). É o mesmo princípio de props como contrato do capítulo 3, aplicado a módulos.</li>
+</ul>
+<h3>Ordem topológica: o grafo vira plano</h3>
+<p>Sem ciclos, o grafo tem <strong>ordem topológica</strong>: uma sequência em que cada módulo vem depois das suas dependências. É assim que bundler, monorepo (seção 3) e CI decidem o que construir primeiro e o que pode rodar em paralelo. Com ciclo, não existe ordem — por isso ciclo é erro de arquitetura, não de estilo.</p>
+<div class="armadilha"><b>Armadilha:</b> tipos importados com <code>import type</code> somem em runtime e não criam ciclo real — mas criam acoplamento de desenho. Permita o ciclo de tipos só quando ele for deliberado e documentado; a ferramenta deve distinguir os dois.</div>
+<p>No exemplo, adicione imports e veja o validador apontar violações de fronteira em tempo real.</p>`,
+  exemploTitulo: "Validador de fronteiras ao vivo",
+  exemplo: String.raw`// Regras: shared nao importa feature; feature so importa
+// a API publica (index) de outra feature.
+function violacao(de, para) {
+  const fDe = de.split("/")[1], fPara = para.split("/")[1];
+  if (de.indexOf("shared/") === 0 &&
+      para.indexOf("features/") === 0) return "shared -> feature";
+  if (de.indexOf("features/") === 0 &&
+      para.indexOf("features/") === 0 && fDe !== fPara &&
+      para !== "features/" + fPara + "/index")
+    return "interno de outra feature";
+  return null;
+}
+const CANDIDATOS = [
+  ["features/pedidos/ui/Lista", "shared/ui/Botao"],
+  ["features/pedidos/ui/Lista", "features/conta/model/sessao"],
+  ["shared/ui/Botao", "features/pedidos/model/tipos"],
+  ["features/checkout/ui/Pagar", "features/pedidos/index"],
+  ["app/rotas", "features/pedidos/index"]
+];
+
+function App() {
+  const [n, setN] = useState(2);
+  const ativos = CANDIDATOS.slice(0, n);
+  return h("div", null,
+    h("button", { onClick: function () {
+        setN(Math.min(CANDIDATOS.length, n + 1));
+      } }, "Adicionar import"),
+    h("ul", { style: { fontFamily: "monospace", fontSize: 13.5,
+        color: "#9db4bb" } },
+      ativos.map(function (par, i) {
+        const v = violacao(par[0], par[1]);
+        return h("li", { key: i, style: {
+            color: v ? "#fb7185" : "#4ade80" } },
+          (v ? "✕ " : "✓ ") + par[0] + " -> " + par[1] +
+          (v ? "  (" + v + ")" : ""));
+      })),
+    h("p", { style: { color: "#9db4bb", fontSize: 14 } },
+      "O CI roda esta mesma regra em todos os imports: ",
+      "fronteira violada quebra o build, nao vira comentario ",
+      "em code review."));
+}
+montar(h(App));`
+},
+{
+  id: "s10-3", capitulo: 10, numero: 3,
+  titulo: "Monorepo: pacotes compartilhados, cache e tarefas",
+  desc: "pnpm workspaces e Turborepo: grafo de pacotes, cache por hash, afetados e versionamento interno.",
+  teoria: `
+<p>Quando web, mobile (capítulo 14), design system e domínio precisam compartilhar código, o <strong>monorepo</strong> coloca tudo num repositório com pacotes internos versionados: <code>apps/web</code>, <code>apps/mobile</code>, <code>packages/ui</code>, <code>packages/dominio</code>, <code>packages/config</code> (tsconfig/eslint compartilhados). <strong>pnpm workspaces</strong> liga os pacotes com symlinks e um lockfile único; o <strong>Turborepo</strong> orquestra as tarefas sobre o grafo de dependências.</p>
+<h3>O que o orquestrador faz por você</h3>
+<ul>
+<li><strong>Ordem e paralelismo:</strong> <code>turbo build</code> lê o grafo (seção 2 em escala de pacotes), constrói dependências antes dos dependentes e paraleliza o que é independente.</li>
+<li><strong>Cache por hash:</strong> a chave é o hash das entradas (arquivos do pacote + dependências + variáveis declaradas). Entrada igual → saída restaurada do cache, sem executar. É o <code>useMemo</code> do capítulo 8 aplicado a builds: memoização com critério, invalidação por conteúdo, não por relógio.</li>
+<li><strong>Afetados:</strong> mudou <code>packages/dominio</code>? Só quem depende dele (transitivamente) precisa testar. CI que roda tudo sempre é CI que ninguém espera — e que logo é desligado.</li>
+<li><strong>Contrato de pacote:</strong> cada pacote expõe API pública pelo <code>exports</code> do package.json; importar caminho interno de outro pacote é a mesma violação de fronteira da seção 2, agora imposta pelo Node.</li>
+</ul>
+<div class="destaque"><b>Modelo mental:</b> monorepo não é "um repositório grande"; é um grafo de pacotes com fronteiras explícitas e cache endereçado por conteúdo. Sem fronteiras, é só um monolito com pastas a mais.</div>
+<div class="armadilha"><b>Armadilha:</b> variável de ambiente não declarada nas entradas da tarefa = cache envenenado: build verde local, quebrado em produção, com o mesmo hash. Declare tudo que influencia a saída — ou desconfie do cache.</div>
+<p>No exemplo, marque pacotes alterados e veja quem precisa reconstruir e quem sai do cache. O exercício 3 implementa esse planejador.</p>`,
+  exemploTitulo: "Planejador de tarefas: afetados × cache",
+  exemplo: String.raw`// Grafo de pacotes (simulado): quem depende de quem
+const PACOTES = [
+  { nome: "dominio", deps: [] },
+  { nome: "ui", deps: ["dominio"] },
+  { nome: "web", deps: ["ui", "dominio"] },
+  { nome: "mobile", deps: ["ui", "dominio"] },
+  { nome: "docs", deps: [] }
+];
+function afetados(alterado) {
+  const saida = [alterado];
+  let mudou = true;
+  while (mudou) {
+    mudou = false;
+    PACOTES.forEach(function (p) {
+      if (saida.indexOf(p.nome) < 0 &&
+          p.deps.some(function (d) {
+            return saida.indexOf(d) >= 0;
+          })) { saida.push(p.nome); mudou = true; }
+    });
+  }
+  return saida;
+}
+
+function App() {
+  const [alterado, setAlterado] = useState("dominio");
+  const lista = afetados(alterado);
+  return h("div", null,
+    h("div", { style: { display: "flex", gap: 8, flexWrap: "wrap" } },
+      PACOTES.map(function (p) {
+        return h("button", { key: p.nome,
+          className: p.nome === alterado ? "" : "sec2",
+          onClick: function () { setAlterado(p.nome); } },
+          "mexeu em " + p.nome);
+      })),
+    h("ul", { style: { fontFamily: "monospace", fontSize: 14,
+        color: "#9db4bb" } },
+      PACOTES.map(function (p) {
+        const roda = lista.indexOf(p.nome) >= 0;
+        return h("li", { key: p.nome, style: {
+            color: roda ? "#fbbf24" : "#4ade80" } },
+          p.nome + (roda ? " — reconstruir e testar"
+                         : " — cache (hash igual)"));
+      })),
+    h("p", { style: { color: "#9db4bb", fontSize: 14 } },
+      "Mudar o dominio afeta web e mobile; mudar docs nao ",
+      "acorda ninguem. E o grafo decidindo, nao o relogio."));
+}
+montar(h(App));`
+},
+{
+  id: "s10-4", capitulo: 10, numero: 4,
+  titulo: "Testing Library: testar comportamento, não implementação",
+  desc: "Queries acessíveis por prioridade, user-event, e o que deliberadamente não testar.",
+  teoria: `
+<p>A regra de ouro dos testes de interface: <strong>quanto mais o teste se parece com o uso real, mais confiança ele dá</strong>. Testing Library impõe isso pela API: você não alcança estado interno nem classe CSS; você pergunta à tela como um usuário — e como um leitor de tela — perguntaria.</p>
+<h3>Prioridade das queries (da melhor para a última)</h3>
+<ol>
+<li><code>getByRole("button", { name: "Salvar" })</code> — papel + nome acessível. Se o teste não acha, o usuário de tecnologia assistiva também não: o teste vira auditoria de acessibilidade gratuita (capítulos 1 e 6).</li>
+<li><code>getByLabelText("E-mail")</code> — o <code>&lt;label&gt;</code> associado; prova que o formulário é rotulado.</li>
+<li><code>getByPlaceholderText</code>, <code>getByText</code> — conteúdo visível.</li>
+<li><code>getByTestId</code> — último recurso: invisível ao usuário, não prova nada sobre a experiência. Aceitável para o que não tem semântica (um gráfico canvas), suspeito em botão.</li>
+</ol>
+<h3>Interagir como usuário</h3>
+<p><code>user-event</code> simula a sequência real (pointerdown, focus, keydown, input, keyup) em vez de disparar um clique sintético isolado — é assim que bugs de foco, ordem de tabulação e <code>:focus-visible</code> aparecem no teste. E consultas assíncronas (<code>findByRole</code>, <code>waitFor</code>) esperam a interface <em>chegar</em> ao estado, sem <code>sleep</code> mágico: espera por condição, não por tempo (a mesma lição do auto-wait da seção 6).</p>
+<ul>
+<li><strong>Não teste:</strong> estado interno, nome de classe, que um hook foi chamado, snapshot gigante de árvore inteira. Isso acopla o teste à implementação e quebra em refatoração inocente — o oposto do que teste deve fazer (seção 8).</li>
+<li><strong>Teste:</strong> o que aparece, o que some, o que fica desabilitado, para onde o foco vai, o que é anunciado (<code>role="alert"</code>), e o contrato com a rede (seção 5).</li>
+<li>Um teste, um comportamento; nome do teste é frase de especificação: "desabilita salvar enquanto envia".</li>
+</ul>
+<div class="armadilha"><b>Armadilha:</b> <code>getByText</code> com texto quebrado em vários elementos ou duplicado (título e botão com o mesmo nome) — a correção é usar papel + nome, não afrouxar o matcher até passar.</div>
+<p>No exemplo, escolha uma query e veja o que ela encontra — e o que ela prova sobre acessibilidade. O exercício 4 implementa o resolvedor de queries.</p>`,
+  exemploTitulo: "A mesma tela, quatro perguntas",
+  exemplo: String.raw`// Tela simulada: elementos com papel e nome acessivel
+const TELA = [
+  { papel: "heading", nome: "Pedidos" },
+  { papel: "button", nome: "Salvar" },
+  { papel: "button", nome: "Cancelar" },
+  { papel: "textbox", nome: "E-mail" },
+  { papel: "link", nome: "Ver detalhes" },
+  { papel: null, nome: "", testId: "grafico-vendas" }
+];
+const CONSULTAS = [
+  { rotulo: "getByRole('button', {name:'Salvar'})",
+    prova: "botao existe, tem nome acessivel e e operavel",
+    acha: function (e) {
+      return e.papel === "button" && e.nome === "Salvar"; } },
+  { rotulo: "getByLabelText('E-mail')",
+    prova: "campo rotulado: label associado de verdade",
+    acha: function (e) {
+      return e.papel === "textbox" && e.nome === "E-mail"; } },
+  { rotulo: "getByTestId('grafico-vendas')",
+    prova: "nada sobre o usuario; so que o no existe",
+    acha: function (e) { return e.testId === "grafico-vendas"; } }
+];
+
+function App() {
+  const [i, setI] = useState(0);
+  const c = CONSULTAS[i];
+  const achados = TELA.filter(c.acha);
+  return h("div", null,
+    h("div", { style: { display: "flex", gap: 8, flexWrap: "wrap" } },
+      CONSULTAS.map(function (q, j) {
+        return h("button", { key: q.rotulo,
+          className: j === i ? "" : "sec2",
+          onClick: function () { setI(j); } }, q.rotulo);
+      })),
+    h("p", { style: { fontFamily: "monospace", fontSize: 14,
+        color: "#4ade80" } },
+      achados.length + " elemento(s) encontrado(s)"),
+    h("p", { style: { color: "#9db4bb", fontSize: 14 } },
+      "O que este teste prova: ", c.prova, "."));
+}
+montar(h(App));`
+}
+);
+SECOES.push(
+{
+  id: "s10-5", capitulo: 10, numero: 5,
+  titulo: "Integração e MSW: a rede como fronteira de teste",
+  desc: "Mockar na camada de rede, não na função: handlers, overrides por teste e cenários de erro.",
+  teoria: `
+<p>Teste de integração de front-end responde: "componente + estado + rede (simulada) produzem a experiência certa?". A decisão de mestre é <strong>onde</strong> mockar. Mockar a função <code>buscarPedidos()</code> testa que você chamou sua própria função — e deixa URL errada, header faltando e parsing quebrado passarem. O <strong>MSW (Mock Service Worker)</strong> intercepta na camada de rede: seu código faz fetch de verdade, e o handler responde como o servidor responderia.</p>
+<h3>Handlers como contrato</h3>
+<ul>
+<li>Handlers padrão descrevem o servidor feliz: <code>GET /api/pedidos → 200 [...]</code>. São compartilhados entre testes, Storybook (capítulo 6) e desenvolvimento local — um único contrato executável.</li>
+<li><strong>Override por teste</strong> (<code>server.use(...)</code>): o teste do erro 500 substitui só aquele handler, só naquele teste; <code>resetHandlers()</code> no fim restaura o padrão. Isolamento sem duplicar fixtures.</li>
+<li>Cenários que só a rede revela: latência (skeleton aparece?), 401 (redireciona?), JSON malformado, lista vazia, retry com backoff (capítulo 5). Cada um é um handler, não um mock de função.</li>
+<li><code>onUnhandledRequest: "error"</code>: requisição sem handler quebra o teste. É a regra da seção 2 de novo — fronteira verificável: nada fala com a rede sem contrato declarado.</li>
+</ul>
+<div class="destaque"><b>Modelo mental:</b> mock na fronteira mais externa que você controla. Rede é fronteira; função interna é implementação. Testar implementação congela o desenho; testar fronteira protege o comportamento.</div>
+<div class="armadilha"><b>Armadilha:</b> handler que devolve exatamente o formato que o componente espera (porque você escreveu os dois) não prova contrato com o servidor real. Fixtures devem nascer do contrato da API — idealmente geradas/validadas contra o schema (Zod do capítulo 5 na fronteira).</div>
+<p>No exemplo, dispare a mesma busca contra handlers diferentes — sucesso, vazio, erro — e veja os três estados da interface. O exercício 5 implementa o servidor mock.</p>`,
+  exemploTitulo: "Um fetch, três servidores",
+  exemplo: String.raw`// Handlers simulados no estilo MSW
+const HANDLERS = {
+  sucesso: { status: 200, corpo: ["Pedido #1042 — entregue",
+    "Pedido #1043 — a caminho"] },
+  vazio: { status: 200, corpo: [] },
+  erro: { status: 500, corpo: null }
+};
+
+function App() {
+  const [cenario, setCenario] = useState("sucesso");
+  const [estado, setEstado] = useState("ocioso");
+  function buscar() {
+    setEstado("carregando");
+    const resposta = HANDLERS[cenario];
+    setTimeout(function () {
+      setEstado(resposta.status === 200
+        ? (resposta.corpo.length ? "pronto" : "vazio")
+        : "erro");
+    }, 450);
+  }
+  return h("div", null,
+    h("div", { style: { display: "flex", gap: 8, flexWrap: "wrap" } },
+      Object.keys(HANDLERS).map(function (nome) {
+        return h("button", { key: nome,
+          className: nome === cenario ? "" : "sec2",
+          onClick: function () { setCenario(nome); } },
+          "handler: " + nome);
+      }),
+      h("button", { onClick: buscar }, "Buscar pedidos")),
+    h("div", { role: "status", style: { marginTop: 12,
+        fontFamily: "monospace", fontSize: 14, color: "#9db4bb" } },
+      estado === "ocioso" && "nada buscado ainda",
+      estado === "carregando" && "skeleton (aria-busy)…",
+      estado === "pronto" && HANDLERS.sucesso.corpo.join(" · "),
+      estado === "vazio" && "Nenhum pedido ainda. Que tal o primeiro?",
+      estado === "erro" && "Algo falhou (500). Tentar de novo?"),
+    h("p", { style: { color: "#9db4bb", fontSize: 14 } },
+      "O componente nao sabe que e mock: ele fez fetch, ",
+      "recebeu status e corpo, e reagiu. E isso que o ",
+      "teste de integracao prova."));
+}
+montar(h(App));`
+},
+{
+  id: "s10-6", capitulo: 10, numero: 6,
+  titulo: "E2E com Playwright: auto-wait, locators e flakiness",
+  desc: "O navegador de verdade: acionabilidade, espera por condição, traces e paralelismo sem instabilidade.",
+  teoria: `
+<p>Teste end-to-end roda o produto inteiro num navegador real: build, rede (ou MSW), roteamento, foco, teclado. É o teste mais caro e o mais próximo da verdade — por isso a pirâmide: muitos unitários/integração, poucos e2e cobrindo os <strong>fluxos que pagam as contas</strong> (login, checkout, a tarefa central). O Playwright venceu essa camada por três ideias.</p>
+<h3>Auto-wait e acionabilidade</h3>
+<p>Antes de clicar, o Playwright espera o elemento estar <strong>visível, estável</strong> (sem animação movendo), <strong>habilitado</strong> e <strong>recebendo eventos</strong> no ponto do clique — e tenta de novo até o timeout. Nada de <code>sleep(2000)</code>: espera-se por <em>condição</em>, com polling. O exercício 6 implementa essa máquina. <strong>Locators</strong> seguem a mesma filosofia da Testing Library: <code>getByRole</code>, <code>getByLabel</code> — seletor CSS frágil é o <code>getByTestId</code> do e2e.</p>
+<h3>Flakiness é bug, não azar</h3>
+<ul>
+<li>Teste instável quase sempre denuncia produto instável: corrida entre render e clique, animação que move o alvo, dado compartilhado entre testes, relógio real. Corrija a causa; retry que esconde flake é dívida com juros.</li>
+<li><strong>Isolamento:</strong> cada teste com seu usuário/dado (seed por API, não pela UI), contexto de navegador novo, relógio e rede controlados quando importa.</li>
+<li><strong>Trace viewer:</strong> falha grava DOM, rede, console e screenshots passo a passo — depurar e2e sem trace é adivinhação.</li>
+<li><strong>Paralelismo e sharding:</strong> testes independentes rodam em paralelo e divididos entre máquinas do CI; a suíte de 20 min vira 3 sem perder cobertura.</li>
+</ul>
+<div class="armadilha"><b>Armadilha:</b> e2e testando cada variação de formulário. Variação é integração (seção 5, milissegundos); e2e prova que as peças se encaixam no navegador real — um caminho feliz e os erros críticos por fluxo.</div>
+<p>No exemplo, avance o relógio e veja o auto-wait só clicar quando o botão fica acionável.</p>`,
+  exemploTitulo: "Auto-wait: clicar só quando dá",
+  exemplo: String.raw`// Linha do tempo simulada de um botao
+const AMOSTRAS = [
+  { t: 0,   visivel: false, estavel: false, habilitado: false },
+  { t: 120, visivel: true,  estavel: false, habilitado: false },
+  { t: 260, visivel: true,  estavel: true,  habilitado: false },
+  { t: 480, visivel: true,  estavel: true,  habilitado: true }
+];
+
+function App() {
+  const [i, setI] = useState(0);
+  const a = AMOSTRAS[i];
+  const acionavel = a.visivel && a.estavel && a.habilitado;
+  function linha(rotulo, ok) {
+    return h("li", { style: { color: ok ? "#4ade80" : "#fb7185" } },
+      (ok ? "✓ " : "✕ ") + rotulo);
+  }
+  return h("div", null,
+    h("button", { onClick: function () {
+        setI(Math.min(AMOSTRAS.length - 1, i + 1));
+      } }, "Avançar o relógio (t=" + a.t + "ms)"),
+    h("ul", { style: { fontFamily: "monospace", fontSize: 14,
+        color: "#9db4bb" } },
+      linha("visível", a.visivel),
+      linha("estável (sem animação)", a.estavel),
+      linha("habilitado", a.habilitado)),
+    h("p", { style: { color: acionavel ? "#4ade80" : "#9db4bb",
+        fontSize: 14 } },
+      acionavel
+        ? "Acionável: o clique acontece agora, sem sleep."
+        : "Esperando condição… (polling, não tempo fixo)"));
+}
+montar(h(App));`
+},
+{
+  id: "s10-7", capitulo: 10, numero: 7,
+  titulo: "Testes visuais e acessibilidade automatizada",
+  desc: "Screenshot diff com máscaras, axe-core e os limites honestos da automação de a11y.",
+  teoria: `
+<p>Há regressões que nenhum assert de comportamento pega: o botão que desceu 40px, o contraste que caiu, o modal atrás do header. Duas camadas cobrem esse flanco — e ambas exigem conhecer seus limites.</p>
+<h3>Regressão visual</h3>
+<ul>
+<li>Captura-se a tela (ou o componente no Storybook) e compara-se pixel a pixel com a referência aprovada. Diferença acima do limiar = falha com diff visual para revisar.</li>
+<li><strong>Determinismo é tudo:</strong> fonte carregada, animação desligada (<code>prefers-reduced-motion</code> no teste), relógio congelado, dados fixos. Conteúdo dinâmico legítimo (avatar, data) ganha <strong>máscara</strong> — região ignorada declarada, não limiar afrouxado global.</li>
+<li>Atualizar referência é ato de revisão: o diff entra no PR e um humano aprova a nova imagem. Aceitar tudo automaticamente transforma o teste em carimbo.</li>
+</ul>
+<h3>Acessibilidade automatizada (axe-core)</h3>
+<p>O axe audita o DOM renderizado: imagem sem <code>alt</code>, botão sem nome, campo sem label, contraste insuficiente, ordem de headings quebrada, <code>aria-*</code> inválido. Roda no teste de integração e no e2e, e quebra o CI. Mas seja preciso sobre o limite: automação pega talvez um terço dos problemas reais — ela não sabe se o texto alternativo <em>faz sentido</em>, se a ordem de tabulação é lógica ou se o anúncio do leitor de tela é compreensível. O resto é teclado na mão, leitor de tela de verdade e as queries da seção 4, que já forçam nome acessível em tudo que o teste toca.</p>
+<div class="destaque"><b>HTML/CSS integrados:</b> contraste é calculado da luminância relativa das cores (capítulo 6); o exercício 7 implementa a auditoria — incluindo a fórmula WCAG — sobre uma árvore de elementos.</div>
+<p>No exemplo, alterne o tema e veja a auditoria de contraste aprovar ou reprovar o botão.</p>`,
+  exemploTitulo: "Contraste WCAG ao vivo",
+  exemplo: String.raw`// Luminancia relativa e razao de contraste (WCAG 2.x)
+function luminancia(hex) {
+  const canais = [1, 3, 5].map(function (i) {
+    const c = parseInt(hex.substr(i, 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92
+      : Math.pow((c + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * canais[0] + 0.7152 * canais[1] +
+    0.0722 * canais[2];
+}
+function contraste(a, b) {
+  const la = luminancia(a), lb = luminancia(b);
+  const maior = Math.max(la, lb), menor = Math.min(la, lb);
+  return (maior + 0.05) / (menor + 0.05);
+}
+const TEMAS = [
+  { nome: "azul sobre branco", texto: "#ffffff", fundo: "#0b5cad" },
+  { nome: "cinza claro", texto: "#9aa5ad", fundo: "#ffffff" },
+  { nome: "preto sobre amarelo", texto: "#111111", fundo: "#f5c518" }
+];
+
+function App() {
+  const [i, setI] = useState(0);
+  const tema = TEMAS[i];
+  const razao = contraste(tema.texto, tema.fundo);
+  const aa = razao >= 4.5;
+  return h("div", null,
+    h("div", { style: { display: "flex", gap: 8, flexWrap: "wrap" } },
+      TEMAS.map(function (t, j) {
+        return h("button", { key: t.nome,
+          className: j === i ? "" : "sec2",
+          onClick: function () { setI(j); } }, t.nome);
+      })),
+    h("p", null, h("span", { style: {
+        background: tema.fundo, color: tema.texto,
+        padding: "10px 18px", borderRadius: 8,
+        fontWeight: 700 } }, "Salvar pedido")),
+    h("p", { style: { fontFamily: "monospace", fontSize: 14,
+        color: aa ? "#4ade80" : "#fb7185" } },
+      "contraste " + razao.toFixed(2) + ":1 — " +
+      (aa ? "passa AA (≥ 4.5)" : "reprova AA (< 4.5)")));
+}
+montar(h(App));`
+},
+{
+  id: "s10-8", capitulo: 10, numero: 8,
+  titulo: "CI e refatoração segura: o pipeline como contrato",
+  desc: "Lint, typecheck, testes e orçamentos em paralelo; characterization tests e estrangulamento.",
+  teoria: `
+<p>CI é onde todas as regras do capítulo viram <strong>portões</strong>: nenhum código entra sem passar. O desenho de mestre equilibra rigor e velocidade — pipeline lento demais é contornado, frouxo demais é teatro.</p>
+<h3>Anatomia de um pipeline de front-end</h3>
+<ul>
+<li><strong>Rápidos primeiro, em paralelo:</strong> lint (incluindo fronteiras da seção 2), typecheck, testes unitários/integração dos pacotes afetados (seção 3). Falha em 2 minutos, não em 20.</li>
+<li><strong>Orçamentos como teste:</strong> tamanho de bundle (capítulo 8), cobertura mínima das áreas críticas, auditoria de acessibilidade, regressão visual. Orçamento estourado quebra o build com o número na mensagem.</li>
+<li><strong>E2E por último e fatiado</strong> (sharding), com trace publicado como artefato na falha.</li>
+<li><strong>Cache em tudo:</strong> dependências, tarefas do monorepo, browsers do Playwright. CI sem cache paga o mesmo trabalho mil vezes.</li>
+</ul>
+<h3>Refatorar sem medo</h3>
+<p>Refatoração segura é mudar estrutura sem mudar comportamento — e a prova é a suíte verde antes e depois. Para código legado sem testes, <strong>characterization tests</strong> registram o comportamento atual (mesmo o esquisito) antes de mexer: eles não dizem o que é certo, dizem o que <em>é</em>. Para substituir um sistema inteiro, <strong>estrangulamento</strong> (strangler): a feature nova nasce ao lado, o tráfego migra por flag (capítulo 11), o velho morre quando ninguém mais o chama. Codemods fazem a parte mecânica em escala; revisão humana guarda a semântica.</p>
+<div class="armadilha"><b>Armadilha:</b> cobertura como meta. 100% de linhas com asserts fracos vale menos que os fluxos críticos bem especificados. Cobertura é termômetro de áreas esquecidas, não nota.</div>
+<p>No exemplo, monte o pipeline e veja o caminho crítico decidir o tempo total. O exercício 8 implementa o avaliador de portões.</p>`,
+  exemploTitulo: "Pipeline: paralelo × caminho crítico",
+  exemplo: String.raw`// Etapas simuladas com dependencias e duracoes (min)
+const ETAPAS = [
+  { nome: "lint+fronteiras", min: 1, deps: [] },
+  { nome: "typecheck", min: 2, deps: [] },
+  { nome: "unit+integracao", min: 3, deps: [] },
+  { nome: "build+orcamento", min: 2, deps: ["typecheck"] },
+  { nome: "e2e (shards)", min: 4, deps: ["build+orcamento"] },
+  { nome: "visual+a11y", min: 2, deps: ["build+orcamento"] }
+];
+function caminhoCritico() {
+  const fim = {};
+  let total = 0;
+  ETAPAS.forEach(function (e) {
+    const inicio = e.deps.reduce(function (m, d) {
+      return Math.max(m, fim[d] || 0);
+    }, 0);
+    fim[e.nome] = inicio + e.min;
+    total = Math.max(total, fim[e.nome]);
+  });
+  return { fim: fim, total: total };
+}
+
+function App() {
+  const [paralelo, setParalelo] = useState(true);
+  const soma = ETAPAS.reduce(function (s, e) {
+    return s + e.min;
+  }, 0);
+  const critico = caminhoCritico();
+  return h("div", null,
+    h("div", { style: { display: "flex", gap: 10 } },
+      h("button", { onClick: function () { setParalelo(false); } },
+        "Sequencial"),
+      h("button", { className: "sec2",
+        onClick: function () { setParalelo(true); } },
+        "Paralelo (grafo)")),
+    h("ul", { style: { fontFamily: "monospace", fontSize: 14,
+        color: "#9db4bb" } },
+      ETAPAS.map(function (e) {
+        return h("li", { key: e.nome },
+          e.nome + " — " + e.min + " min" +
+          (paralelo ? " (termina aos " + critico.fim[e.nome] + ")"
+                    : ""));
+      })),
+    h("p", { style: { color: "#9db4bb", fontSize: 14 } },
+      "Tempo total: ", paralelo ? critico.total : soma, " min. ",
+      paralelo
+        ? "Quem manda e o caminho critico, nao a soma."
+        : "Sequencial paga cada etapa esperando a anterior."));
+}
+montar(h(App));`
+}
+);
+
+EXERCICIOS.push(
+{
+  id: "e10-1", capitulo: 10, numero: 1, xp: 35, dificuldade: "Difícil", secao: "Seções 1 e 2",
+  titulo: "O validador de fronteiras",
+  desc: "analisarImports(importacoes): direção app → features → shared e API pública única.",
+  enunciado: `
+<p>Implemente a regra de fronteiras das seções 1 e 2, como rodaria no CI:</p>
+<pre><code>analisarImports([
+  { de: "features/pedidos/ui/Lista", para: "shared/ui/Botao" },
+  { de: "features/pedidos/ui/Lista", para: "features/conta/model/sessao" },
+  { de: "shared/lib/data", para: "features/pedidos/model/tipos" },
+  { de: "app/rotas", para: "features/pedidos/index" }
+]);
+// { ok: false, violacoes: [
+//   { de: "features/pedidos/ui/Lista",
+//     para: "features/conta/model/sessao",
+//     motivo: "interno-de-outra-feature" },
+//   { de: "shared/lib/data", para: "features/pedidos/model/tipos",
+//     motivo: "shared-depende-de-feature" } ] }</code></pre>
+<ul>
+<li>Caminhos começam com <code>app/</code>, <code>features/&lt;nome&gt;/</code> ou <code>shared/</code>; qualquer outro lança <code>Error</code>.</li>
+<li>Motivos: <code>shared-depende-de-feature</code>, <code>shared-depende-de-app</code>, <code>feature-depende-de-app</code>, <code>interno-de-outra-feature</code> (feature importando de outra feature algo que não seja <code>features/&lt;outra&gt;/index</code>) e <code>interno-de-feature</code> (app importando interno de feature).</li>
+<li>Dentro da mesma feature tudo é permitido; importar <code>shared</code> é sempre permitido; <code>app</code> importa <code>shared</code> e APIs públicas.</li>
+<li>Violações na ordem de entrada, sem duplicar o mesmo par (de, para). <code>ok</code> é <code>true</code> só sem violações.</li>
+</ul>`,
+  starter: String.raw`function analisarImports(importacoes) {
+  // -> { ok, violacoes: [{ de, para, motivo }] }
+}`,
+  exporta: ["analisarImports"],
+  dicas: [
+    "Classifique cada caminho: camada (app/features/shared) e, se feature, o nome dela.",
+    "A API pública de uma feature é exatamente features/<nome>/index.",
+    "Um Set com de + '->' + para elimina duplicatas mantendo a ordem.",
+    "Valide os dois lados: caminho desconhecido é Error, não violação."
+  ],
+  solucao: String.raw`function analisarImports(importacoes) {
+  function classificar(caminho) {
+    const partes = String(caminho).split("/");
+    if (partes[0] === "app" && partes.length > 1)
+      return { camada: "app", feature: null };
+    if (partes[0] === "shared" && partes.length > 1)
+      return { camada: "shared", feature: null };
+    if (partes[0] === "features" && partes.length > 2)
+      return { camada: "features", feature: partes[1] };
+    throw new Error("caminho desconhecido: " + caminho);
+  }
+  const violacoes = [];
+  const vistos = new Set();
+  importacoes.forEach(function (imp) {
+    const de = classificar(imp.de);
+    const para = classificar(imp.para);
+    let motivo = null;
+    if (de.camada === "shared" && para.camada === "features")
+      motivo = "shared-depende-de-feature";
+    else if (de.camada === "shared" && para.camada === "app")
+      motivo = "shared-depende-de-app";
+    else if (de.camada === "features" && para.camada === "app")
+      motivo = "feature-depende-de-app";
+    else if (de.camada === "features" && para.camada === "features" &&
+             de.feature !== para.feature &&
+             imp.para !== "features/" + para.feature + "/index")
+      motivo = "interno-de-outra-feature";
+    else if (de.camada === "app" && para.camada === "features" &&
+             imp.para !== "features/" + para.feature + "/index")
+      motivo = "interno-de-feature";
+    if (motivo) {
+      const chave = imp.de + "->" + imp.para;
+      if (!vistos.has(chave)) {
+        vistos.add(chave);
+        violacoes.push({ de: imp.de, para: imp.para, motivo: motivo });
+      }
+    }
+  });
+  return { ok: violacoes.length === 0, violacoes: violacoes };
+}`,
+  testes: [
+    { nome: "imports saudáveis passam", fn: function (api, t) {
+      const r = api.analisarImports([
+        { de: "features/pedidos/ui/Lista", para: "shared/ui/Botao" },
+        { de: "features/pedidos/ui/Lista",
+          para: "features/pedidos/model/tipos" },
+        { de: "features/checkout/ui/Pagar",
+          para: "features/pedidos/index" },
+        { de: "app/rotas", para: "features/pedidos/index" },
+        { de: "app/rotas", para: "shared/config/tema" }
+      ]);
+      t.eq(r.ok, true);
+      t.eqProfundo(r.violacoes, []);
+    }},
+    { nome: "cada motivo de violação", fn: function (api, t) {
+      const r = api.analisarImports([
+        { de: "features/pedidos/ui/Lista",
+          para: "features/conta/model/sessao" },
+        { de: "shared/lib/data", para: "features/pedidos/model/tipos" },
+        { de: "shared/lib/data", para: "app/rotas" },
+        { de: "features/pedidos/model/x", para: "app/rotas" },
+        { de: "app/rotas", para: "features/pedidos/model/tipos" }
+      ]);
+      t.eq(r.ok, false);
+      t.eqProfundo(r.violacoes.map(function (v) { return v.motivo; }),
+        ["interno-de-outra-feature", "shared-depende-de-feature",
+         "shared-depende-de-app", "feature-depende-de-app",
+         "interno-de-feature"]);
+    }},
+    { nome: "duplicatas contam uma vez e caminho inválido lança", fn: function (api, t) {
+      const imp = { de: "shared/ui/Botao",
+        para: "features/pedidos/index" };
+      const r = api.analisarImports([imp, imp, imp]);
+      t.eq(r.violacoes.length, 1);
+      t.lanca(function () {
+        api.analisarImports([{ de: "utils/x", para: "shared/ui/Botao" }]);
+      }, Error);
+      t.lanca(function () {
+        api.analisarImports([{ de: "app/rotas", para: "features/pedidos" }]);
+      }, Error);
+    }}
+  ]
+},
+{
+  id: "e10-2", capitulo: 10, numero: 2, xp: 35, dificuldade: "Muito difícil", secao: "Seção 2",
+  titulo: "Ciclos e ordem topológica",
+  desc: "encontrarCiclo() e ordemTopologica(): o grafo que decide build, CI e bundler.",
+  enunciado: `
+<p>Implemente as duas operações de grafo da seção 2. Uma aresta <code>["a", "b"]</code> significa <strong>a depende de b</strong> (b vem antes):</p>
+<pre><code>const nos = ["web", "ui", "dominio", "docs"];
+const arestas = [["web", "ui"], ["web", "dominio"], ["ui", "dominio"]];
+ordemTopologica(nos, arestas);
+// ["docs", "dominio", "ui", "web"]  (desempate alfabético)
+encontrarCiclo(nos, arestas);        // null
+encontrarCiclo(["a", "b"], [["a", "b"], ["b", "a"]]);
+// ["a", "b", "a"]</code></pre>
+<ul>
+<li><code>ordemTopologica</code>: dependências antes dos dependentes; entre nós prontos, o menor alfabeticamente primeiro; devolve <code>null</code> se houver ciclo.</li>
+<li><code>encontrarCiclo</code>: devolve o ciclo como caminho fechado (primeiro = último), explorando nós e vizinhos em ordem alfabética para ser determinístico; <code>null</code> se acíclico. Auto-dependência é ciclo: <code>["a", "a"]</code>.</li>
+<li>Aresta citando nó fora da lista lança <code>Error</code>. Não mute as entradas.</li>
+</ul>`,
+  starter: String.raw`function ordemTopologica(nos, arestas) {
+  // -> array de nos ou null (ciclo)
+}
+function encontrarCiclo(nos, arestas) {
+  // -> caminho fechado do ciclo ou null
+}`,
+  exporta: ["ordemTopologica", "encontrarCiclo"],
+  dicas: [
+    "Monte o mapa de dependências: nó -> lista de quem ele depende.",
+    "Kahn: prontos são nós cujas dependências já saíram; escolha o menor alfabético.",
+    "Ciclo: DFS com cores (visitando/visitado) e pilha do caminho atual.",
+    "Ao achar vizinho que está na pilha, o ciclo é o trecho da pilha a partir dele, fechado."
+  ],
+  solucao: String.raw`function mapaDependencias(nos, arestas) {
+  const conhecidos = new Set(nos);
+  const deps = {};
+  nos.forEach(function (n) { deps[n] = []; });
+  arestas.forEach(function (aresta) {
+    const de = aresta[0], para = aresta[1];
+    if (!conhecidos.has(de) || !conhecidos.has(para))
+      throw new Error("aresta com nó desconhecido: " + de + " -> " + para);
+    if (deps[de].indexOf(para) < 0) deps[de].push(para);
+  });
+  Object.keys(deps).forEach(function (n) { deps[n].sort(); });
+  return deps;
+}
+function ordemTopologica(nos, arestas) {
+  const deps = mapaDependencias(nos, arestas);
+  const feitos = new Set();
+  const ordem = [];
+  const restantes = nos.slice();
+  while (restantes.length) {
+    const prontos = restantes.filter(function (n) {
+      return deps[n].every(function (d) { return feitos.has(d); });
+    }).sort();
+    if (!prontos.length) return null;
+    const escolhido = prontos[0];
+    ordem.push(escolhido);
+    feitos.add(escolhido);
+    restantes.splice(restantes.indexOf(escolhido), 1);
+  }
+  return ordem;
+}
+function encontrarCiclo(nos, arestas) {
+  const deps = mapaDependencias(nos, arestas);
+  const estado = {}; // 1 = na pilha, 2 = concluído
+  const pilha = [];
+  let ciclo = null;
+  function visitar(no) {
+    if (ciclo) return;
+    estado[no] = 1;
+    pilha.push(no);
+    for (let i = 0; i < deps[no].length; i++) {
+      const vizinho = deps[no][i];
+      if (estado[vizinho] === 1) {
+        ciclo = pilha.slice(pilha.indexOf(vizinho)).concat([vizinho]);
+        return;
+      }
+      if (!estado[vizinho]) visitar(vizinho);
+      if (ciclo) return;
+    }
+    pilha.pop();
+    estado[no] = 2;
+  }
+  nos.slice().sort().forEach(function (no) {
+    if (!estado[no] && !ciclo) visitar(no);
+  });
+  return ciclo;
+}`,
+  testes: [
+    { nome: "ordem com desempate alfabético", fn: function (api, t) {
+      t.eqProfundo(api.ordemTopologica(
+        ["web", "ui", "dominio", "docs"],
+        [["web", "ui"], ["web", "dominio"], ["ui", "dominio"]]),
+        ["docs", "dominio", "ui", "web"]);
+      t.eqProfundo(api.ordemTopologica([], []), []);
+      t.eqProfundo(api.ordemTopologica(["b", "a"], []), ["a", "b"]);
+    }},
+    { nome: "ciclo anula a ordem e é encontrado", fn: function (api, t) {
+      t.eq(api.ordemTopologica(["a", "b"],
+        [["a", "b"], ["b", "a"]]), null);
+      t.eqProfundo(api.encontrarCiclo(["a", "b"],
+        [["a", "b"], ["b", "a"]]), ["a", "b", "a"]);
+      t.eqProfundo(api.encontrarCiclo(["a"], [["a", "a"]]), ["a", "a"]);
+      t.eq(api.encontrarCiclo(["a", "b"], [["a", "b"]]), null);
+    }},
+    { nome: "ciclo escondido e nó desconhecido", fn: function (api, t) {
+      const nos = ["app", "x", "y", "z"];
+      const arestas = [["app", "x"], ["x", "y"], ["y", "z"], ["z", "y"]];
+      t.eqProfundo(api.encontrarCiclo(nos, arestas), ["y", "z", "y"]);
+      t.lanca(function () {
+        api.ordemTopologica(["a"], [["a", "fantasma"]]);
+      }, Error);
+    }}
+  ]
+},
+{
+  id: "e10-3", capitulo: 10, numero: 3, xp: 35, dificuldade: "Muito difícil", secao: "Seção 3",
+  titulo: "O planejador do monorepo",
+  desc: "planejarTarefas(pacotes, alterados, cache): afetados transitivos, ordem e cache por hash.",
+  enunciado: `
+<p>Implemente o planejador da seção 3 (o cérebro do Turborepo):</p>
+<pre><code>planejarTarefas([
+  { nome: "dominio", deps: [], hash: "h2" },
+  { nome: "ui", deps: ["dominio"], hash: "h5" },
+  { nome: "web", deps: ["ui"], hash: "h9" },
+  { nome: "docs", deps: [], hash: "h1" }
+], ["dominio"], { dominio: "h1", ui: "h5", web: "h8", docs: "h1" });
+// { executar: ["dominio", "web"],   // hash difere do cache
+//   doCache: ["ui"],                // afetado, mas hash igual
+//   ignorados: ["docs"] }           // fora do alcance</code></pre>
+<ul>
+<li><strong>Afetados</strong> = alterados + quem depende deles, transitivamente.</li>
+<li>Entre os afetados, quem tem <code>cache[nome] === hash</code> sai do cache; o resto executa. Ambos em ordem topológica (dependências antes, desempate alfabético).</li>
+<li><code>ignorados</code> em ordem alfabética. Pacote alterado desconhecido, dependência desconhecida ou ciclo lançam <code>Error</code>.</li>
+</ul>`,
+  starter: String.raw`function planejarTarefas(pacotes, alterados, cache) {
+  // -> { executar, doCache, ignorados }
+}`,
+  exporta: ["planejarTarefas"],
+  dicas: [
+    "Inverta o grafo: de cada pacote, quem são os dependentes diretos?",
+    "Afetados é uma busca (BFS/DFS) a partir dos alterados seguindo dependentes.",
+    "Ordem topológica só sobre os afetados, reusando a ideia do exercício 2.",
+    "Cache compara hash atual com o guardado; ausência no cache é miss."
+  ],
+  solucao: String.raw`function planejarTarefas(pacotes, alterados, cache) {
+  const porNome = {};
+  pacotes.forEach(function (p) { porNome[p.nome] = p; });
+  pacotes.forEach(function (p) {
+    p.deps.forEach(function (d) {
+      if (!porNome[d]) throw new Error("dependência desconhecida: " + d);
+    });
+  });
+  alterados.forEach(function (nome) {
+    if (!porNome[nome]) throw new Error("pacote desconhecido: " + nome);
+  });
+  const dependentes = {};
+  pacotes.forEach(function (p) { dependentes[p.nome] = []; });
+  pacotes.forEach(function (p) {
+    p.deps.forEach(function (d) { dependentes[d].push(p.nome); });
+  });
+  const afetados = new Set(alterados);
+  const fila = alterados.slice();
+  while (fila.length) {
+    const atual = fila.shift();
+    dependentes[atual].forEach(function (dep) {
+      if (!afetados.has(dep)) { afetados.add(dep); fila.push(dep); }
+    });
+  }
+  const feitos = new Set();
+  const ordem = [];
+  const restantes = Array.from(afetados);
+  while (restantes.length) {
+    const prontos = restantes.filter(function (nome) {
+      return porNome[nome].deps.every(function (d) {
+        return !afetados.has(d) || feitos.has(d);
+      });
+    }).sort();
+    if (!prontos.length) throw new Error("ciclo entre pacotes");
+    const escolhido = prontos[0];
+    ordem.push(escolhido);
+    feitos.add(escolhido);
+    restantes.splice(restantes.indexOf(escolhido), 1);
+  }
+  const executar = [], doCache = [];
+  ordem.forEach(function (nome) {
+    if (cache && cache[nome] === porNome[nome].hash) doCache.push(nome);
+    else executar.push(nome);
+  });
+  const ignorados = pacotes.map(function (p) { return p.nome; })
+    .filter(function (nome) { return !afetados.has(nome); }).sort();
+  return { executar: executar, doCache: doCache, ignorados: ignorados };
+}`,
+  testes: [
+    { nome: "afetados, cache e ignorados", fn: function (api, t) {
+      const r = api.planejarTarefas([
+        { nome: "dominio", deps: [], hash: "h2" },
+        { nome: "ui", deps: ["dominio"], hash: "h5" },
+        { nome: "web", deps: ["ui"], hash: "h9" },
+        { nome: "docs", deps: [], hash: "h1" }
+      ], ["dominio"],
+        { dominio: "h1", ui: "h5", web: "h8", docs: "h1" });
+      t.eqProfundo(r, { executar: ["dominio", "web"],
+        doCache: ["ui"], ignorados: ["docs"] });
+    }},
+    { nome: "mudança na folha não acorda a base", fn: function (api, t) {
+      const pacotes = [
+        { nome: "dominio", deps: [], hash: "a" },
+        { nome: "web", deps: ["dominio"], hash: "b" },
+        { nome: "mobile", deps: ["dominio"], hash: "c" }
+      ];
+      const r = api.planejarTarefas(pacotes, ["web"], {});
+      t.eqProfundo(r.executar, ["web"]);
+      t.eqProfundo(r.ignorados, ["dominio", "mobile"]);
+      const r2 = api.planejarTarefas(pacotes, ["dominio"], {});
+      t.eqProfundo(r2.executar, ["dominio", "mobile", "web"]);
+    }},
+    { nome: "erros de grafo", fn: function (api, t) {
+      t.lanca(function () {
+        api.planejarTarefas([{ nome: "a", deps: [], hash: "1" }],
+          ["fantasma"], {});
+      }, Error);
+      t.lanca(function () {
+        api.planejarTarefas([
+          { nome: "a", deps: ["b"], hash: "1" },
+          { nome: "b", deps: ["a"], hash: "1" }
+        ], ["a"], {});
+      }, Error);
+      t.lanca(function () {
+        api.planejarTarefas([{ nome: "a", deps: ["x"], hash: "1" }],
+          ["a"], {});
+      }, Error);
+    }}
+  ]
+}
+);
+
+EXERCICIOS.push(
+{
+  id: "e10-4", capitulo: 10, numero: 4, xp: 35, dificuldade: "Muito difícil", secao: "Seção 4",
+  titulo: "O resolvedor de queries acessíveis",
+  desc: "resolverConsulta() com papéis implícitos e nome acessível; pontuarConsulta() pela prioridade.",
+  enunciado: `
+<p>Implemente o coração da Testing Library (seção 4) sobre uma lista de elementos <code>{ tag, tipo?, papel?, nome?, label?, texto?, testId?, href? }</code>:</p>
+<pre><code>const tela = [
+  { tag: "h1", texto: "Pedidos" },
+  { tag: "button", texto: "Salvar" },
+  { tag: "input", tipo: "email", label: "E-mail" },
+  { tag: "a", href: "/pedidos/1", texto: "Ver detalhes" },
+  { tag: "div", testId: "grafico" }
+];
+resolverConsulta(tela, { tipo: "role", papel: "button", nome: "salvar" });
+// o elemento do botão (nome ignora caixa e espaços extras)
+pontuarConsulta({ tipo: "role" });   // { pontos: 100, nivel: "excelente" }
+pontuarConsulta({ tipo: "testId" }); // { pontos: 10, nivel: "ultimo-recurso" }</code></pre>
+<ul>
+<li><strong>Papel implícito:</strong> <code>button→button</code>, <code>a</code> com href→<code>link</code> (sem href, nenhum), <code>input</code> checkbox/radio→idem, demais tipos (ou sem tipo)→<code>textbox</code>, <code>select→combobox</code>, <code>textarea→textbox</code>, <code>h1–h6→heading</code>, <code>img→img</code>, <code>nav→navigation</code>, <code>main→main</code>. <code>papel</code> explícito vence o implícito.</li>
+<li><strong>Nome acessível</strong> = <code>nome</code>, senão <code>label</code>, senão <code>texto</code>; comparação sem caixa, espaços colapsados. Consulta <code>role</code> sem <code>nome</code> casa qualquer nome.</li>
+<li>Consultas <code>label</code>, <code>text</code> e <code>testId</code> casam com <code>consulta.nome</code> nos campos respectivos (testId é exato, com caixa).</li>
+<li>Zero achados lança <code>Error</code> com "nenhum elemento"; mais de um lança com "múltiplos elementos". Tipo de consulta desconhecido lança <code>Error</code>.</li>
+<li><code>pontuarConsulta</code>: role 100, label 90, text 70, placeholder 50, testId 10; níveis: ≥90 "excelente", ≥70 "boa", ≥50 "aceitavel", senão "ultimo-recurso".</li>
+</ul>`,
+  starter: String.raw`function resolverConsulta(elementos, consulta) {
+  // -> o elemento unico, ou Error
+}
+function pontuarConsulta(consulta) {
+  // -> { pontos, nivel }
+}`,
+  exporta: ["resolverConsulta", "pontuarConsulta"],
+  dicas: [
+    "Normalize texto: trim, colapse espaços, caixa baixa — dos dois lados.",
+    "Papel implícito é uma tabela tag/tipo -> papel; explícito tem precedência.",
+    "Filtre todos os que casam antes de decidir: 0, 1 ou muitos são três destinos.",
+    "A mensagem de erro faz parte do contrato: inclua as frases pedidas."
+  ],
+  solucao: String.raw`function normalizarTexto(valor) {
+  return String(valor == null ? "" : valor)
+    .replace(/\s+/g, " ").trim().toLowerCase();
+}
+function papelDe(el) {
+  if (el.papel) return el.papel;
+  const tag = String(el.tag || "").toLowerCase();
+  if (tag === "button") return "button";
+  if (tag === "a") return el.href ? "link" : null;
+  if (tag === "input") {
+    if (el.tipo === "checkbox") return "checkbox";
+    if (el.tipo === "radio") return "radio";
+    return "textbox";
+  }
+  if (tag === "select") return "combobox";
+  if (tag === "textarea") return "textbox";
+  if (/^h[1-6]$/.test(tag)) return "heading";
+  if (tag === "img") return "img";
+  if (tag === "nav") return "navigation";
+  if (tag === "main") return "main";
+  return null;
+}
+function nomeAcessivel(el) {
+  if (el.nome != null) return el.nome;
+  if (el.label != null) return el.label;
+  return el.texto || "";
+}
+function resolverConsulta(elementos, consulta) {
+  let achados;
+  if (consulta.tipo === "role") {
+    achados = elementos.filter(function (el) {
+      if (papelDe(el) !== consulta.papel) return false;
+      if (consulta.nome == null) return true;
+      return normalizarTexto(nomeAcessivel(el)) ===
+        normalizarTexto(consulta.nome);
+    });
+  } else if (consulta.tipo === "label") {
+    achados = elementos.filter(function (el) {
+      return el.label != null &&
+        normalizarTexto(el.label) === normalizarTexto(consulta.nome);
+    });
+  } else if (consulta.tipo === "text") {
+    achados = elementos.filter(function (el) {
+      return normalizarTexto(el.texto) ===
+        normalizarTexto(consulta.nome);
+    });
+  } else if (consulta.tipo === "testId") {
+    achados = elementos.filter(function (el) {
+      return el.testId === consulta.nome;
+    });
+  } else {
+    throw new Error("consulta desconhecida: " + consulta.tipo);
+  }
+  if (achados.length === 0)
+    throw new Error("nenhum elemento encontrado para a consulta");
+  if (achados.length > 1)
+    throw new Error("múltiplos elementos encontrados (" +
+      achados.length + "); refine a consulta");
+  return achados[0];
+}
+function pontuarConsulta(consulta) {
+  const tabela = { role: 100, label: 90, text: 70,
+    placeholder: 50, testId: 10 };
+  if (!(consulta.tipo in tabela))
+    throw new Error("consulta desconhecida: " + consulta.tipo);
+  const pontos = tabela[consulta.tipo];
+  const nivel = pontos >= 90 ? "excelente"
+    : pontos >= 70 ? "boa"
+    : pontos >= 50 ? "aceitavel" : "ultimo-recurso";
+  return { pontos: pontos, nivel: nivel };
+}`,
+  testes: [
+    { nome: "papéis implícitos e nome acessível", fn: function (api, t) {
+      const tela = [
+        { tag: "h1", texto: "Pedidos" },
+        { tag: "button", texto: "  Salvar   pedido " },
+        { tag: "input", tipo: "email", label: "E-mail" },
+        { tag: "a", href: "/p/1", texto: "Ver detalhes" },
+        { tag: "a", texto: "Sem href" },
+        { tag: "div", papel: "alert", texto: "Falhou" }
+      ];
+      t.eq(api.resolverConsulta(tela,
+        { tipo: "role", papel: "button", nome: "salvar pedido" }),
+        tela[1]);
+      t.eq(api.resolverConsulta(tela,
+        { tipo: "role", papel: "textbox", nome: "E-mail" }), tela[2]);
+      t.eq(api.resolverConsulta(tela,
+        { tipo: "role", papel: "link" }), tela[3]);
+      t.eq(api.resolverConsulta(tela,
+        { tipo: "role", papel: "alert" }), tela[5]);
+      t.eq(api.resolverConsulta(tela,
+        { tipo: "label", nome: "e-mail" }), tela[2]);
+    }},
+    { nome: "zero, muitos e testId exato", fn: function (api, t) {
+      const tela = [
+        { tag: "button", texto: "Salvar" },
+        { tag: "button", texto: "Salvar" },
+        { tag: "div", testId: "Grafico" }
+      ];
+      t.lanca(function () {
+        api.resolverConsulta(tela,
+          { tipo: "role", papel: "button", nome: "Salvar" });
+      }, Error);
+      t.lanca(function () {
+        api.resolverConsulta(tela,
+          { tipo: "role", papel: "heading" });
+      }, Error);
+      t.eq(api.resolverConsulta(tela,
+        { tipo: "testId", nome: "Grafico" }), tela[2]);
+      t.lanca(function () {
+        api.resolverConsulta(tela, { tipo: "testId", nome: "grafico" });
+      }, Error);
+    }},
+    { nome: "pontuação pela prioridade", fn: function (api, t) {
+      t.eqProfundo(api.pontuarConsulta({ tipo: "role" }),
+        { pontos: 100, nivel: "excelente" });
+      t.eqProfundo(api.pontuarConsulta({ tipo: "label" }),
+        { pontos: 90, nivel: "excelente" });
+      t.eqProfundo(api.pontuarConsulta({ tipo: "text" }),
+        { pontos: 70, nivel: "boa" });
+      t.eqProfundo(api.pontuarConsulta({ tipo: "placeholder" }),
+        { pontos: 50, nivel: "aceitavel" });
+      t.eqProfundo(api.pontuarConsulta({ tipo: "testId" }),
+        { pontos: 10, nivel: "ultimo-recurso" });
+    }}
+  ]
+},
+{
+  id: "e10-5", capitulo: 10, numero: 5, xp: 35, dificuldade: "Muito difícil", secao: "Seção 5",
+  titulo: "O servidor mock estilo MSW",
+  desc: "criarServidorMock(handlers): padrões :param, overrides, umaVez, reset e registro de chamadas.",
+  enunciado: `
+<p>Implemente o servidor da seção 5:</p>
+<pre><code>const servidor = criarServidorMock([
+  { metodo: "GET", caminho: "/api/pedidos", corpo: [{ id: 1 }] },
+  { metodo: "GET", caminho: "/api/pedidos/:id",
+    corpo: { id: "um" } }
+]);
+servidor.requisitar("get", "/api/pedidos/42?detalhe=1");
+// { status: 200, corpo: { id: "um" }, params: { id: "42" } }
+servidor.usar({ metodo: "GET", caminho: "/api/pedidos",
+  status: 500, corpo: { erro: "boom" } });
+servidor.requisitar("GET", "/api/pedidos").status;  // 500 (override)
+servidor.resetar();
+servidor.requisitar("GET", "/api/pedidos").status;  // 200 de novo</code></pre>
+<ul>
+<li>Handler: <code>{ metodo, caminho, status = 200, corpo = null, umaVez = false }</code>. Segmentos <code>:nome</code> capturam um segmento e vão para <code>params</code>. Query string é ignorada; método ignora caixa.</li>
+<li><code>usar(handler)</code> adiciona override com prioridade sobre os padrões (o mais recente primeiro). Handler <code>umaVez</code> é consumido após responder.</li>
+<li>Sem handler que case: <code>{ status: 404, corpo: { erro: "sem handler" }, params: {} }</code>.</li>
+<li><code>chamadas()</code> devolve cópia de <code>[{ metodo, caminho }]</code> (método em maiúsculas, caminho sem query). <code>resetar()</code> remove overrides e zera as chamadas.</li>
+</ul>`,
+  starter: String.raw`function criarServidorMock(handlers) {
+  // -> { requisitar, usar, resetar, chamadas }
+}`,
+  exporta: ["criarServidorMock"],
+  dicas: [
+    "Case por segmentos: mesmo número de partes, literais iguais, :param captura.",
+    "Mantenha duas listas: padrões e overrides; procure nos overrides primeiro.",
+    "umaVez: remova o handler da lista dele depois de responder.",
+    "chamadas() devolve cópia para o teste não mutar o registro."
+  ],
+  solucao: String.raw`function criarServidorMock(handlers) {
+  let padroes = (handlers || []).slice();
+  let overrides = [];
+  let registro = [];
+  function casar(padrao, caminho) {
+    const a = padrao.split("/").filter(Boolean);
+    const b = caminho.split("/").filter(Boolean);
+    if (a.length !== b.length) return null;
+    const params = {};
+    for (let i = 0; i < a.length; i++) {
+      if (a[i].charAt(0) === ":") params[a[i].slice(1)] = b[i];
+      else if (a[i] !== b[i]) return null;
+    }
+    return params;
+  }
+  function procurar(lista, metodo, caminho) {
+    for (let i = 0; i < lista.length; i++) {
+      const h = lista[i];
+      if (String(h.metodo).toUpperCase() !== metodo) continue;
+      const params = casar(h.caminho, caminho);
+      if (params) return { handler: h, params: params, indice: i };
+    }
+    return null;
+  }
+  return {
+    requisitar: function (metodo, caminhoBruto) {
+      const metodoNorm = String(metodo).toUpperCase();
+      const caminho = String(caminhoBruto).split("?")[0];
+      registro.push({ metodo: metodoNorm, caminho: caminho });
+      let achado = procurar(overrides, metodoNorm, caminho);
+      let lista = overrides;
+      if (!achado) { achado = procurar(padroes, metodoNorm, caminho);
+        lista = padroes; }
+      if (!achado)
+        return { status: 404, corpo: { erro: "sem handler" },
+          params: {} };
+      if (achado.handler.umaVez) lista.splice(achado.indice, 1);
+      return {
+        status: achado.handler.status == null ? 200
+          : achado.handler.status,
+        corpo: achado.handler.corpo === undefined ? null
+          : achado.handler.corpo,
+        params: achado.params
+      };
+    },
+    usar: function (handler) { overrides.unshift(handler); },
+    resetar: function () { overrides = []; registro = []; },
+    chamadas: function () {
+      return registro.map(function (c) {
+        return { metodo: c.metodo, caminho: c.caminho };
+      });
+    }
+  };
+}`,
+  testes: [
+    { nome: "padrões, params e query", fn: function (api, t) {
+      const s = api.criarServidorMock([
+        { metodo: "GET", caminho: "/api/pedidos", corpo: [{ id: 1 }] },
+        { metodo: "GET", caminho: "/api/pedidos/:id",
+          corpo: { id: "um" } }
+      ]);
+      t.eqProfundo(s.requisitar("get", "/api/pedidos/42?detalhe=1"),
+        { status: 200, corpo: { id: "um" }, params: { id: "42" } });
+      t.eqProfundo(s.requisitar("POST", "/api/pedidos"),
+        { status: 404, corpo: { erro: "sem handler" }, params: {} });
+      t.eqProfundo(s.chamadas(), [
+        { metodo: "GET", caminho: "/api/pedidos/42" },
+        { metodo: "POST", caminho: "/api/pedidos" }
+      ]);
+    }},
+    { nome: "override, umaVez e reset", fn: function (api, t) {
+      const s = api.criarServidorMock([
+        { metodo: "GET", caminho: "/api/pedidos", corpo: [] }
+      ]);
+      s.usar({ metodo: "GET", caminho: "/api/pedidos",
+        status: 500, corpo: { erro: "boom" }, umaVez: true });
+      t.eq(s.requisitar("GET", "/api/pedidos").status, 500);
+      t.eq(s.requisitar("GET", "/api/pedidos").status, 200,
+        "umaVez consumido, volta o padrão");
+      s.usar({ metodo: "GET", caminho: "/api/pedidos", status: 503 });
+      t.eq(s.requisitar("GET", "/api/pedidos").status, 503);
+      s.resetar();
+      t.eq(s.requisitar("GET", "/api/pedidos").status, 200);
+      t.eq(s.chamadas().length, 1, "reset zerou o registro");
+    }},
+    { nome: "override mais recente vence", fn: function (api, t) {
+      const s = api.criarServidorMock([]);
+      s.usar({ metodo: "GET", caminho: "/x", corpo: "primeiro" });
+      s.usar({ metodo: "GET", caminho: "/x", corpo: "segundo" });
+      t.eq(s.requisitar("GET", "/x").corpo, "segundo");
+    }}
+  ]
+},
+{
+  id: "e10-6", capitulo: 10, numero: 6, xp: 35, dificuldade: "Difícil", secao: "Seção 6",
+  titulo: "Auto-wait e o diagnóstico de flakiness",
+  desc: "esperarAcionavel(amostras, opcoes) e diagnosticarInstabilidade(execucoes).",
+  enunciado: `
+<p>Implemente a máquina de espera da seção 6 sobre amostras no tempo <code>{ t, visivel, estavel, habilitado, recebeEventos }</code> (campo ausente = falso):</p>
+<pre><code>esperarAcionavel([
+  { t: 0, visivel: true },
+  { t: 120, visivel: true, estavel: true, habilitado: true },
+  { t: 300, visivel: true, estavel: true, habilitado: true,
+    recebeEventos: true }
+], { timeout: 1000 });
+// { ok: true, tempo: 300, tentativas: 3 }</code></pre>
+<ul>
+<li>Polling na ordem das amostras com <code>t &lt;= timeout</code> (timeout padrão 5000). Primeira amostra com as quatro condições verdadeiras vence.</li>
+<li>Sem vencer: <code>{ ok: false, tempo: timeout, tentativas, faltando }</code>, onde <code>faltando</code> lista as condições falsas da última amostra dentro do timeout (ou as quatro, se nenhuma amostra coube).</li>
+<li><code>diagnosticarInstabilidade(execucoes)</code> recebe <code>"passou"/"falhou"</code> e devolve <code>{ total, falhas, taxa, classificacao }</code>: sem falhas "estavel", todas falhas "quebrado", mistura "instavel". Lista vazia lança <code>Error</code>.</li>
+</ul>`,
+  starter: String.raw`function esperarAcionavel(amostras, opcoes) {
+  // -> { ok, tempo, tentativas, faltando? }
+}
+function diagnosticarInstabilidade(execucoes) {
+  // -> { total, falhas, taxa, classificacao }
+}`,
+  exporta: ["esperarAcionavel", "diagnosticarInstabilidade"],
+  dicas: [
+    "As quatro condições são uma lista fixa; faltando é o filtro das falsas.",
+    "tentativas conta só amostras dentro do timeout, incluindo a vencedora.",
+    "taxa é falhas/total como fração exata.",
+    "Instável é mistura: nem sempre verde, nem sempre vermelho."
+  ],
+  solucao: String.raw`function esperarAcionavel(amostras, opcoes) {
+  const timeout = opcoes && opcoes.timeout != null
+    ? opcoes.timeout : 5000;
+  const condicoes = ["visivel", "estavel", "habilitado",
+    "recebeEventos"];
+  let tentativas = 0;
+  let ultima = null;
+  for (let i = 0; i < amostras.length; i++) {
+    const amostra = amostras[i];
+    if (amostra.t > timeout) break;
+    tentativas++;
+    ultima = amostra;
+    const pronta = condicoes.every(function (c) {
+      return !!amostra[c];
+    });
+    if (pronta)
+      return { ok: true, tempo: amostra.t, tentativas: tentativas };
+  }
+  const faltando = condicoes.filter(function (c) {
+    return !ultima || !ultima[c];
+  });
+  return { ok: false, tempo: timeout, tentativas: tentativas,
+    faltando: faltando };
+}
+function diagnosticarInstabilidade(execucoes) {
+  if (!execucoes || !execucoes.length)
+    throw new Error("sem execuções para diagnosticar");
+  let falhas = 0;
+  execucoes.forEach(function (e) {
+    if (e === "falhou") falhas++;
+    else if (e !== "passou")
+      throw new Error("resultado desconhecido: " + e);
+  });
+  const total = execucoes.length;
+  const classificacao = falhas === 0 ? "estavel"
+    : falhas === total ? "quebrado" : "instavel";
+  return { total: total, falhas: falhas, taxa: falhas / total,
+    classificacao: classificacao };
+}`,
+  testes: [
+    { nome: "vence na primeira amostra acionável", fn: function (api, t) {
+      t.eqProfundo(api.esperarAcionavel([
+        { t: 0, visivel: true },
+        { t: 120, visivel: true, estavel: true, habilitado: true },
+        { t: 300, visivel: true, estavel: true, habilitado: true,
+          recebeEventos: true },
+        { t: 400, visivel: true, estavel: true, habilitado: true,
+          recebeEventos: true }
+      ], { timeout: 1000 }),
+        { ok: true, tempo: 300, tentativas: 3 });
+    }},
+    { nome: "timeout reporta o que falta", fn: function (api, t) {
+      t.eqProfundo(api.esperarAcionavel([
+        { t: 0, visivel: true, estavel: true },
+        { t: 900, visivel: true, estavel: true, habilitado: true },
+        { t: 2000, visivel: true, estavel: true, habilitado: true,
+          recebeEventos: true }
+      ], { timeout: 1000 }),
+        { ok: false, tempo: 1000, tentativas: 2,
+          faltando: ["recebeEventos"] });
+      const semAmostra = api.esperarAcionavel(
+        [{ t: 50, visivel: true }], { timeout: 10 });
+      t.eq(semAmostra.tentativas, 0);
+      t.eqProfundo(semAmostra.faltando,
+        ["visivel", "estavel", "habilitado", "recebeEventos"]);
+    }},
+    { nome: "classificação de instabilidade", fn: function (api, t) {
+      t.eqProfundo(api.diagnosticarInstabilidade(
+        ["passou", "passou", "passou"]),
+        { total: 3, falhas: 0, taxa: 0, classificacao: "estavel" });
+      t.eqProfundo(api.diagnosticarInstabilidade(
+        ["passou", "falhou", "passou", "passou"]),
+        { total: 4, falhas: 1, taxa: 0.25,
+          classificacao: "instavel" });
+      t.eq(api.diagnosticarInstabilidade(
+        ["falhou", "falhou"]).classificacao, "quebrado");
+      t.lanca(function () {
+        api.diagnosticarInstabilidade([]);
+      }, Error);
+    }}
+  ]
+}
+);
+
+EXERCICIOS.push(
+{
+  id: "e10-7", capitulo: 10, numero: 7, xp: 35, dificuldade: "Muito difícil", secao: "Seção 7",
+  titulo: "A auditoria de acessibilidade",
+  desc: "auditarAcessibilidade(elementos) estilo axe + razaoContraste() pela fórmula WCAG.",
+  enunciado: `
+<p>Implemente a auditoria da seção 7 sobre elementos <code>{ tag, alt?, nome?, label?, texto?, nivel?, cor?, fundo?, tamanhoFonte?, negrito? }</code>:</p>
+<pre><code>auditarAcessibilidade([
+  { tag: "h1", texto: "Pedidos" },
+  { tag: "img", texto: "" },              // sem alt
+  { tag: "img", alt: "" },                // decorativa: ok
+  { tag: "button" },                      // sem nome
+  { tag: "input", label: "E-mail" },
+  { tag: "h3", texto: "Detalhes" }        // salto h1 -> h3
+]);
+// [ { indice: 1, regra: "img-sem-alt", severidade: "critica" },
+//   { indice: 3, regra: "botao-sem-nome", severidade: "critica" },
+//   { indice: 5, regra: "salto-de-heading", severidade: "moderada" } ]
+razaoContraste("#000000", "#ffffff");     // 21</code></pre>
+<ul>
+<li>Regras: <code>img-sem-alt</code> (alt ausente; <code>alt: ""</code> é decorativa e passa), <code>botao-sem-nome</code> e <code>link-sem-nome</code> (nome e texto vazios), <code>campo-sem-label</code> (input/select/textarea sem label e sem nome) — severidade "critica".</li>
+<li><code>salto-de-heading</code>: heading (tag h1–h6 ou <code>nivel</code>) mais de um nível abaixo do heading anterior — "moderada". O primeiro heading nunca é salto.</li>
+<li><code>contraste-insuficiente</code>: com <code>cor</code> e <code>fundo</code> em <code>#rrggbb</code>, razão abaixo de 4.5 — ou abaixo de 3 para texto grande (<code>tamanhoFonte &gt;= 24</code>, ou <code>&gt;= 18.66</code> com <code>negrito</code>) — "seria".</li>
+<li>Achados na ordem dos elementos. <code>razaoContraste</code> usa luminância relativa WCAG e é simétrica.</li>
+</ul>`,
+  starter: String.raw`function razaoContraste(corA, corB) {
+  // -> numero >= 1 (21 = preto sobre branco)
+}
+function auditarAcessibilidade(elementos) {
+  // -> [{ indice, regra, severidade }]
+}`,
+  exporta: ["razaoContraste", "auditarAcessibilidade"],
+  dicas: [
+    "Canal sRGB: normalize, linearize (limiar 0.03928), some com pesos 0.2126/0.7152/0.0722.",
+    "alt ausente é diferente de alt vazio: undefined reprova, '' aprova.",
+    "Guarde o nível do último heading; salto é nivel > anterior + 1.",
+    "Texto grande tem limiar menor: 3 em vez de 4.5."
+  ],
+  solucao: String.raw`function luminancia(hex) {
+  const canais = [1, 3, 5].map(function (i) {
+    const c = parseInt(hex.substr(i, 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92
+      : Math.pow((c + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * canais[0] + 0.7152 * canais[1] +
+    0.0722 * canais[2];
+}
+function razaoContraste(corA, corB) {
+  const la = luminancia(corA), lb = luminancia(corB);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+function auditarAcessibilidade(elementos) {
+  const achados = [];
+  let ultimoNivel = null;
+  function vazio(v) { return v == null || String(v).trim() === ""; }
+  elementos.forEach(function (el, indice) {
+    const tag = String(el.tag || "").toLowerCase();
+    function registrar(regra, severidade) {
+      achados.push({ indice: indice, regra: regra,
+        severidade: severidade });
+    }
+    if (tag === "img" && el.alt === undefined)
+      registrar("img-sem-alt", "critica");
+    if (tag === "button" && vazio(el.nome) && vazio(el.texto))
+      registrar("botao-sem-nome", "critica");
+    if (tag === "a" && vazio(el.nome) && vazio(el.texto) &&
+        vazio(el.alt))
+      registrar("link-sem-nome", "critica");
+    if ((tag === "input" || tag === "select" ||
+         tag === "textarea") && vazio(el.label) && vazio(el.nome))
+      registrar("campo-sem-label", "critica");
+    let nivel = el.nivel;
+    if (nivel == null && /^h[1-6]$/.test(tag))
+      nivel = Number(tag.charAt(1));
+    if (nivel != null) {
+      if (ultimoNivel != null && nivel > ultimoNivel + 1)
+        registrar("salto-de-heading", "moderada");
+      ultimoNivel = nivel;
+    }
+    if (el.cor && el.fundo) {
+      const grande = (el.tamanhoFonte || 16) >= 24 ||
+        ((el.tamanhoFonte || 16) >= 18.66 && el.negrito);
+      const limiar = grande ? 3 : 4.5;
+      if (razaoContraste(el.cor, el.fundo) < limiar)
+        registrar("contraste-insuficiente", "seria");
+    }
+  });
+  return achados;
+}`,
+  testes: [
+    { nome: "razão de contraste WCAG", fn: function (api, t) {
+      t.ok(Math.abs(api.razaoContraste("#000000", "#ffffff") - 21) < 0.01);
+      t.ok(Math.abs(api.razaoContraste("#ffffff", "#000000") - 21) < 0.01,
+        "simétrica");
+      t.ok(Math.abs(api.razaoContraste("#777777", "#ffffff") - 4.48) < 0.05);
+      t.eq(api.razaoContraste("#123456", "#123456"), 1);
+    }},
+    { nome: "regras estruturais", fn: function (api, t) {
+      const achados = api.auditarAcessibilidade([
+        { tag: "h1", texto: "Pedidos" },
+        { tag: "img" },
+        { tag: "img", alt: "" },
+        { tag: "img", alt: "Gráfico de vendas" },
+        { tag: "button" },
+        { tag: "button", nome: "Salvar" },
+        { tag: "a", href: "/x" },
+        { tag: "input" },
+        { tag: "input", label: "E-mail" },
+        { tag: "h3", texto: "Detalhes" },
+        { tag: "h2", texto: "Resumo" }
+      ]);
+      t.eqProfundo(achados, [
+        { indice: 1, regra: "img-sem-alt", severidade: "critica" },
+        { indice: 4, regra: "botao-sem-nome", severidade: "critica" },
+        { indice: 6, regra: "link-sem-nome", severidade: "critica" },
+        { indice: 7, regra: "campo-sem-label", severidade: "critica" },
+        { indice: 9, regra: "salto-de-heading", severidade: "moderada" }
+      ]);
+    }},
+    { nome: "contraste e texto grande", fn: function (api, t) {
+      const achados = api.auditarAcessibilidade([
+        { tag: "p", texto: "fraco", cor: "#9aa5ad", fundo: "#ffffff" },
+        { tag: "p", texto: "forte", cor: "#111111", fundo: "#ffffff" },
+        { tag: "p", texto: "grande", cor: "#8a8a8a", fundo: "#ffffff",
+          tamanhoFonte: 28 },
+        { tag: "p", texto: "pequeno", cor: "#8a8a8a",
+          fundo: "#ffffff", tamanhoFonte: 14 }
+      ]);
+      t.eqProfundo(achados.map(function (a) { return a.indice; }),
+        [0, 3]);
+      t.eq(achados[0].regra, "contraste-insuficiente");
+      t.eq(achados[0].severidade, "seria");
+    }}
+  ]
+},
+{
+  id: "e10-8", capitulo: 10, numero: 8, xp: 35, dificuldade: "Muito difícil", secao: "Seção 8",
+  titulo: "O avaliador de portões do CI",
+  desc: "avaliarPipeline(etapas, orcamentos): caminho crítico, falhas e estouros de orçamento.",
+  enunciado: `
+<p>Implemente o avaliador da seção 8. Etapas: <code>{ nome, duracao, deps, status }</code> com status <code>"passou" | "falhou" | "pulado"</code>:</p>
+<pre><code>avaliarPipeline([
+  { nome: "lint", duracao: 1, deps: [], status: "passou" },
+  { nome: "typecheck", duracao: 2, deps: [], status: "passou" },
+  { nome: "build", duracao: 2, deps: ["typecheck"], status: "passou" },
+  { nome: "e2e", duracao: 4, deps: ["build"], status: "falhou" }
+], { bundleKB: 240, limiteBundleKB: 200,
+     cobertura: 82, coberturaMinima: 80 });
+// { aprovado: false, falhas: ["e2e"],
+//   estouros: [{ metrica: "bundle", valor: 240, limite: 200 }],
+//   tempoTotal: 8, bloqueadoPor: "e2e" }</code></pre>
+<ul>
+<li><code>tempoTotal</code> é o caminho crítico: cada etapa termina em <code>max(fim das deps) + duracao</code>; o total é o maior fim. Etapas puladas têm duração zero no cálculo.</li>
+<li><code>falhas</code> na ordem de entrada; <code>bloqueadoPor</code> é a primeira falha que terminaria mais cedo (desempate: ordem de entrada), ou <code>null</code>.</li>
+<li>Estouros: <code>bundle</code> se <code>bundleKB &gt; limiteBundleKB</code>; <code>cobertura</code> se <code>cobertura &lt; coberturaMinima</code> (valor = cobertura, limite = mínima). Campos ausentes em <code>orcamentos</code> não geram estouro.</li>
+<li><code>aprovado</code> só sem falhas e sem estouros. Dependência desconhecida ou ciclo lançam <code>Error</code>.</li>
+</ul>`,
+  starter: String.raw`function avaliarPipeline(etapas, orcamentos) {
+  // -> { aprovado, falhas, estouros, tempoTotal, bloqueadoPor }
+}`,
+  exporta: ["avaliarPipeline"],
+  dicas: [
+    "Processe em ordem topológica guardando o fim de cada etapa.",
+    "Pulado dura zero, mas ainda propaga o fim das dependências.",
+    "bloqueadoPor compara tempos de fim entre as falhas.",
+    "Orçamento ausente é orçamento não configurado: ignore."
+  ],
+  solucao: String.raw`function avaliarPipeline(etapas, orcamentos) {
+  const porNome = {};
+  etapas.forEach(function (e) { porNome[e.nome] = e; });
+  etapas.forEach(function (e) {
+    (e.deps || []).forEach(function (d) {
+      if (!porNome[d])
+        throw new Error("dependência desconhecida: " + d);
+    });
+  });
+  const fim = {};
+  const restantes = etapas.slice();
+  while (restantes.length) {
+    const prontas = restantes.filter(function (e) {
+      return (e.deps || []).every(function (d) {
+        return d in fim;
+      });
+    });
+    if (!prontas.length) throw new Error("ciclo no pipeline");
+    prontas.forEach(function (e) {
+      const inicio = (e.deps || []).reduce(function (m, d) {
+        return Math.max(m, fim[d]);
+      }, 0);
+      fim[e.nome] = inicio +
+        (e.status === "pulado" ? 0 : e.duracao);
+      restantes.splice(restantes.indexOf(e), 1);
+    });
+  }
+  const tempoTotal = etapas.reduce(function (m, e) {
+    return Math.max(m, fim[e.nome]);
+  }, 0);
+  const falhas = etapas.filter(function (e) {
+    return e.status === "falhou";
+  }).map(function (e) { return e.nome; });
+  let bloqueadoPor = null;
+  falhas.forEach(function (nome) {
+    if (bloqueadoPor === null || fim[nome] < fim[bloqueadoPor])
+      bloqueadoPor = nome;
+  });
+  const estouros = [];
+  const orc = orcamentos || {};
+  if (orc.bundleKB != null && orc.limiteBundleKB != null &&
+      orc.bundleKB > orc.limiteBundleKB)
+    estouros.push({ metrica: "bundle", valor: orc.bundleKB,
+      limite: orc.limiteBundleKB });
+  if (orc.cobertura != null && orc.coberturaMinima != null &&
+      orc.cobertura < orc.coberturaMinima)
+    estouros.push({ metrica: "cobertura", valor: orc.cobertura,
+      limite: orc.coberturaMinima });
+  return {
+    aprovado: falhas.length === 0 && estouros.length === 0,
+    falhas: falhas, estouros: estouros,
+    tempoTotal: tempoTotal, bloqueadoPor: bloqueadoPor
+  };
+}`,
+  testes: [
+    { nome: "caminho crítico, falha e estouro", fn: function (api, t) {
+      const r = api.avaliarPipeline([
+        { nome: "lint", duracao: 1, deps: [], status: "passou" },
+        { nome: "typecheck", duracao: 2, deps: [], status: "passou" },
+        { nome: "build", duracao: 2, deps: ["typecheck"],
+          status: "passou" },
+        { nome: "e2e", duracao: 4, deps: ["build"], status: "falhou" }
+      ], { bundleKB: 240, limiteBundleKB: 200,
+           cobertura: 82, coberturaMinima: 80 });
+      t.eqProfundo(r, { aprovado: false, falhas: ["e2e"],
+        estouros: [{ metrica: "bundle", valor: 240, limite: 200 }],
+        tempoTotal: 8, bloqueadoPor: "e2e" });
+    }},
+    { nome: "pipeline verde e pulados", fn: function (api, t) {
+      const r = api.avaliarPipeline([
+        { nome: "lint", duracao: 1, deps: [], status: "passou" },
+        { nome: "visual", duracao: 9, deps: ["lint"],
+          status: "pulado" },
+        { nome: "unit", duracao: 3, deps: [], status: "passou" }
+      ], { cobertura: 90, coberturaMinima: 80 });
+      t.eq(r.aprovado, true);
+      t.eq(r.tempoTotal, 3, "pulado não conta duração");
+      t.eq(r.bloqueadoPor, null);
+    }},
+    { nome: "bloqueio mais cedo e erros de grafo", fn: function (api, t) {
+      const r = api.avaliarPipeline([
+        { nome: "lento", duracao: 10, deps: [], status: "falhou" },
+        { nome: "rapido", duracao: 1, deps: [], status: "falhou" }
+      ], { cobertura: 50, coberturaMinima: 80 });
+      t.eq(r.bloqueadoPor, "rapido");
+      t.eqProfundo(r.estouros,
+        [{ metrica: "cobertura", valor: 50, limite: 80 }]);
+      t.lanca(function () {
+        api.avaliarPipeline([
+          { nome: "a", duracao: 1, deps: ["b"], status: "passou" },
+          { nome: "b", duracao: 1, deps: ["a"], status: "passou" }
+        ], {});
+      }, Error);
+    }}
+  ]
+},
+{
+  id: "esp10", capitulo: 10, numero: 9, xp: 70, dificuldade: "Especialista", secao: "Capítulo inteiro",
+  titulo: "Especialista: a suíte completa de uma feature",
+  desc: "criarSuiteDeFeature(handlers): runner com isolamento, MSW simulado, retry e relatório.",
+  enunciado: `
+<p>Junte o capítulo: implemente o runner que executa a suíte de uma feature com rede mockada, isolamento entre testes e relatório de CI.</p>
+<pre><code>const suite = criarSuiteDeFeature([
+  { metodo: "GET", caminho: "/api/pedidos", corpo: [{ id: 1 }] }
+]);
+suite.teste("lista pedidos", async function (ctx) {
+  const r = ctx.requisitar("GET", "/api/pedidos");
+  if (r.status !== 200) throw new Error("status " + r.status);
+});
+suite.teste("erro 500 mostra retry", async function (ctx) {
+  ctx.servidor.usar({ metodo: "GET", caminho: "/api/pedidos",
+    status: 500, corpo: null });
+  const r = ctx.requisitar("GET", "/api/pedidos");
+  if (r.status !== 500) throw new Error("esperava 500");
+});
+const relatorio = await suite.executar();
+// relatorio.aprovado === true
+// relatorio.resumo === { total: 2, passaram: 2, falharam: 0, instaveis: 0 }</code></pre>
+<ul>
+<li><code>criarSuiteDeFeature(handlers)</code> devolve <code>{ servidor, teste, executar }</code>. O servidor é o mock do exercício 5 (padrões, <code>usar</code>, <code>resetar</code>, <code>chamadas</code>, params <code>:id</code>, 404 sem handler).</li>
+<li><code>teste(nome, fn, opcoes?)</code> registra; nome duplicado lança <code>Error</code>. <code>opcoes.tentativas</code> (padrão 1) permite retry: falhou e depois passou = status <code>"instavel"</code> (conta como não-falha, mas aparece no resumo).</li>
+<li><code>executar()</code> é assíncrono, roda em ordem de registro e <strong>reseta o servidor antes de cada tentativa</strong> (override de um teste nunca vaza para o próximo). Cada <code>fn</code> recebe <code>ctx = { servidor, requisitar }</code>.</li>
+<li>Relatório: <code>{ resultados: [{ nome, status, erro, tentativasUsadas }], resumo: { total, passaram, falharam, instaveis }, aprovado }</code>. <code>erro</code> é a mensagem da última falha ou <code>null</code>. <code>aprovado</code> exige pelo menos um teste e zero falhas.</li>
+</ul>`,
+  starter: String.raw`function criarSuiteDeFeature(handlers) {
+  // -> { servidor, teste(nome, fn, opcoes), executar() }
+  // servidor: o mock do exercicio 5
+}`,
+  exporta: ["criarSuiteDeFeature"],
+  dicas: [
+    "Reaproveite o desenho do exercício 5 dentro da sua solução.",
+    "Reset antes de cada tentativa, não só de cada teste: retry também isola.",
+    "instavel só quando houve falha antes do sucesso dentro do mesmo teste.",
+    "Guarde a mensagem do último erro; sucesso limpa o erro."
+  ],
+  solucao: String.raw`function criarSuiteDeFeature(handlers) {
+  let padroes = (handlers || []).slice();
+  let overrides = [];
+  let registro = [];
+  function casar(padrao, caminho) {
+    const a = padrao.split("/").filter(Boolean);
+    const b = caminho.split("/").filter(Boolean);
+    if (a.length !== b.length) return null;
+    const params = {};
+    for (let i = 0; i < a.length; i++) {
+      if (a[i].charAt(0) === ":") params[a[i].slice(1)] = b[i];
+      else if (a[i] !== b[i]) return null;
+    }
+    return params;
+  }
+  function procurar(lista, metodo, caminho) {
+    for (let i = 0; i < lista.length; i++) {
+      const h = lista[i];
+      if (String(h.metodo).toUpperCase() !== metodo) continue;
+      const params = casar(h.caminho, caminho);
+      if (params) return { handler: h, params: params, indice: i };
+    }
+    return null;
+  }
+  const servidor = {
+    requisitar: function (metodo, caminhoBruto) {
+      const metodoNorm = String(metodo).toUpperCase();
+      const caminho = String(caminhoBruto).split("?")[0];
+      registro.push({ metodo: metodoNorm, caminho: caminho });
+      let achado = procurar(overrides, metodoNorm, caminho);
+      let lista = overrides;
+      if (!achado) {
+        achado = procurar(padroes, metodoNorm, caminho);
+        lista = padroes;
+      }
+      if (!achado)
+        return { status: 404, corpo: { erro: "sem handler" },
+          params: {} };
+      if (achado.handler.umaVez) lista.splice(achado.indice, 1);
+      return {
+        status: achado.handler.status == null ? 200
+          : achado.handler.status,
+        corpo: achado.handler.corpo === undefined ? null
+          : achado.handler.corpo,
+        params: achado.params
+      };
+    },
+    usar: function (handler) { overrides.unshift(handler); },
+    resetar: function () { overrides = []; registro = []; },
+    chamadas: function () {
+      return registro.map(function (c) {
+        return { metodo: c.metodo, caminho: c.caminho };
+      });
+    }
+  };
+  const testes = [];
+  const nomes = new Set();
+  return {
+    servidor: servidor,
+    teste: function (nome, fn, opcoes) {
+      if (nomes.has(nome))
+        throw new Error("teste duplicado: " + nome);
+      nomes.add(nome);
+      testes.push({ nome: nome, fn: fn,
+        tentativas: opcoes && opcoes.tentativas
+          ? opcoes.tentativas : 1 });
+    },
+    executar: async function () {
+      const resultados = [];
+      for (let i = 0; i < testes.length; i++) {
+        const caso = testes[i];
+        let status = "falhou";
+        let erro = null;
+        let usadas = 0;
+        for (let tentativa = 1; tentativa <= caso.tentativas;
+             tentativa++) {
+          usadas = tentativa;
+          servidor.resetar();
+          try {
+            await caso.fn({ servidor: servidor,
+              requisitar: servidor.requisitar });
+            status = tentativa > 1 ? "instavel" : "passou";
+            erro = null;
+            break;
+          } catch (e) {
+            erro = e && e.message ? e.message : String(e);
+            status = "falhou";
+          }
+        }
+        resultados.push({ nome: caso.nome, status: status,
+          erro: erro, tentativasUsadas: usadas });
+      }
+      const resumo = { total: resultados.length, passaram: 0,
+        falharam: 0, instaveis: 0 };
+      resultados.forEach(function (r) {
+        if (r.status === "passou") resumo.passaram++;
+        else if (r.status === "instavel") resumo.instaveis++;
+        else resumo.falharam++;
+      });
+      return { resultados: resultados, resumo: resumo,
+        aprovado: resumo.total > 0 && resumo.falharam === 0 };
+    }
+  };
+}`,
+  testes: [
+    { nome: "suíte verde com isolamento de override", fn: async function (api, t) {
+      const suite = api.criarSuiteDeFeature([
+        { metodo: "GET", caminho: "/api/pedidos", corpo: [{ id: 1 }] }
+      ]);
+      suite.teste("lista pedidos", async function (ctx) {
+        const r = ctx.requisitar("GET", "/api/pedidos");
+        if (r.status !== 200 || r.corpo.length !== 1)
+          throw new Error("resposta inesperada");
+      });
+      suite.teste("erro 500 via override", async function (ctx) {
+        ctx.servidor.usar({ metodo: "GET", caminho: "/api/pedidos",
+          status: 500, corpo: null });
+        if (ctx.requisitar("GET", "/api/pedidos").status !== 500)
+          throw new Error("esperava 500");
+      });
+      suite.teste("override não vazou", async function (ctx) {
+        if (ctx.requisitar("GET", "/api/pedidos").status !== 200)
+          throw new Error("override vazou entre testes");
+      });
+      const rel = await suite.executar();
+      t.eq(rel.aprovado, true);
+      t.eqProfundo(rel.resumo,
+        { total: 3, passaram: 3, falharam: 0, instaveis: 0 });
+      t.eq(rel.resultados[0].erro, null);
+    }},
+    { nome: "falha, retry instável e relatório", fn: async function (api, t) {
+      const suite = api.criarSuiteDeFeature([]);
+      let chamadas = 0;
+      suite.teste("instável conhecido", async function () {
+        chamadas++;
+        if (chamadas === 1) throw new Error("flake de rede");
+      }, { tentativas: 2 });
+      suite.teste("quebrado de verdade", async function () {
+        throw new Error("assert falhou");
+      });
+      const rel = await suite.executar();
+      t.eq(rel.aprovado, false);
+      t.eqProfundo(rel.resumo,
+        { total: 2, passaram: 0, falharam: 1, instaveis: 1 });
+      t.eq(rel.resultados[0].status, "instavel");
+      t.eq(rel.resultados[0].tentativasUsadas, 2);
+      t.eq(rel.resultados[1].erro, "assert falhou");
+    }},
+    { nome: "duplicado lança e suíte vazia não aprova", fn: async function (api, t) {
+      const suite = api.criarSuiteDeFeature([]);
+      suite.teste("um", async function () {});
+      t.lanca(function () {
+        suite.teste("um", async function () {});
+      }, Error);
+      const vazia = api.criarSuiteDeFeature([]);
+      const rel = await vazia.executar();
+      t.eq(rel.aprovado, false);
+      t.eq(rel.resumo.total, 0);
+    }}
+  ]
+}
+);
+
+/* =====================================================================
+   CAPÍTULO 11 — Segurança, i18n e observabilidade (Fase V)
+   ===================================================================== */
+SECOES.push(
+{
+  id: "s11-1", capitulo: 11, numero: 1,
+  titulo: "XSS: onde o React protege — e onde não protege",
+  desc: "Escape automático, href javascript:, dangerouslySetInnerHTML, DOM direto e JSON embutido.",
+  teoria: `
+<p>O React escapa tudo que você interpola como texto: <code>{comentario}</code> com <code>&lt;script&gt;</code> vira texto inofensivo, porque o React cria nós de texto, não HTML. É uma proteção enorme — e parcial. XSS moderno em React mora exatamente nas saídas dessa proteção:</p>
+<ul>
+<li><strong><code>href</code> controlado pelo usuário:</strong> <code>&lt;a href={url}&gt;</code> com <code>javascript:alertar(1)</code> executa no clique. O React avisa no console, mas não bloqueia. URL de usuário passa por allowlist de protocolos (exercício 1) — incluindo truques com espaços, tabs e caixa alta que o navegador normaliza.</li>
+<li><strong><code>dangerouslySetInnerHTML</code>:</strong> o nome é o aviso. HTML rico de usuário (editor, markdown) exige sanitização com allowlist (seção 2), nunca regex caseira.</li>
+<li><strong>DOM fora do React:</strong> <code>ref.current.innerHTML = ...</code>, bibliotecas que injetam HTML, <code>document.write</code> — tudo fora do escape.</li>
+<li><strong>JSON embutido em <code>&lt;script&gt;</code></strong> (SSR, capítulo 12): <code>&lt;/script&gt;</code> dentro de uma string fecha a tag. Escape <code>&lt;</code> como <code>\\u003c</code> ao serializar estado para a página.</li>
+<li><strong>CSS e atributos:</strong> <code>style</code> com <code>url()</code> de usuário, <code>srcDoc</code> de iframe, <code>formAction</code> — qualquer atributo que vira navegação ou execução merece a mesma desconfiança do href.</li>
+</ul>
+<div class="destaque"><b>Regra de ouro do capítulo:</b> dado de usuário é texto até prova em contrário. Cada vez que ele vira HTML, URL, código ou seletor, uma fronteira foi cruzada — e fronteira cruzada exige validação explícita, como as do capítulo 10.</div>
+<div class="armadilha"><b>Armadilha:</b> "sanitizar na entrada" gravando HTML escapado no banco. Escape é responsabilidade da saída, no contexto certo (HTML, atributo, URL e JS escapam diferente). Grave o dado cru e valide; escape ao renderizar.</div>
+<p>No exemplo, teste URLs contra a allowlist e veja os truques clássicos serem recusados.</p>`,
+  exemploTitulo: "Allowlist de protocolos para href",
+  exemplo: String.raw`// Validador de URL simulado (o exercicio 1 e o completo)
+function urlSegura(url) {
+  const limpa = String(url).replace(/[\u0000-\u0020]/g, "");
+  if (/^(https?:|mailto:|tel:)/i.test(limpa)) return true;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(limpa)) return false;
+  return true; // relativa
+}
+const CANDIDATAS = [
+  "https://exemplo.com/pedidos",
+  "javascript:alertar(1)",
+  "  JaVaScRiPt:alertar(1)",
+  "java\tscript:alertar(1)",
+  "data:text/html,<script>alertar(1)<\/script>",
+  "/pedidos/42",
+  "mailto:ana@exemplo.com"
+];
+
+function App() {
+  const [n, setN] = useState(3);
+  return h("div", null,
+    h("button", { onClick: function () {
+        setN(Math.min(CANDIDATAS.length, n + 1));
+      } }, "Testar próxima URL"),
+    h("ul", { style: { fontFamily: "monospace", fontSize: 13.5,
+        color: "#9db4bb" } },
+      CANDIDATAS.slice(0, n).map(function (url) {
+        const ok = urlSegura(url);
+        return h("li", { key: url, style: {
+            color: ok ? "#4ade80" : "#fb7185" } },
+          (ok ? "✓ " : "✕ ") + url);
+      })),
+    h("p", { style: { color: "#9db4bb", fontSize: 14 } },
+      "O navegador ignora espacos e tabs no protocolo; ",
+      "o validador precisa ignorar tambem — antes de decidir."));
+}
+montar(h(App));`
+},
+{
+  id: "s11-2", capitulo: 11, numero: 2,
+  titulo: "Sanitização e Trusted Types",
+  desc: "Allowlist de tags e atributos, DOMPurify, e a política que torna o perigoso impossível.",
+  teoria: `
+<p>Quando HTML rico é requisito (comentário formatado, e-mail, markdown renderizado), a defesa é <strong>sanitização por allowlist</strong>: parseie o HTML de verdade e reconstrua só o que é permitido — tags conhecidas (<code>p, strong, em, a, ul, li, code</code>), atributos conhecidos (<code>href</code> validado), e nada de handlers (<code>onclick</code>), <code>style</code> arbitrário ou <code>srcdoc</code>. O DOMPurify é a implementação de referência; o exercício 2 constrói um sanitizador didático com o mesmo contrato.</p>
+<h3>Por que blocklist sempre perde</h3>
+<p>Remover <code>&lt;script&gt;</code> e <code>onerror</code> por regex é corrida armamentista contra o parser do navegador: entidades, comentários, namespaces SVG/MathML, atributos sem aspas — cada divergência entre sua regex e o parser é um bypass (mXSS, XSS por mutação, nasce exatamente aí). Allowlist inverte o jogo: o desconhecido é removido por padrão, e o parser que decide é o mesmo do navegador.</p>
+<h3>Trusted Types: o perigoso vira erro de tipo</h3>
+<p>Com a CSP <code>require-trusted-types-for 'script'</code>, atribuir string crua a <code>innerHTML</code> lança exceção; só objetos <code>TrustedHTML</code> criados por uma política nomeada são aceitos. É o capítulo 3 aplicado à segurança: o estado inválido (HTML não sanitizado no DOM) deixa de compilar — aqui, deixa de executar. A política é o único lugar que chama o sanitizador, auditável num grep.</p>
+<ul>
+<li>Sanitize o mais tarde possível, na fronteira do DOM — e uma vez só, na política.</li>
+<li>Links sanitizados ganham <code>rel="noopener noreferrer"</code> quando abrem nova aba (tabnabbing).</li>
+<li>Teste o sanitizador com corpus de payloads conhecidos, não só com o caminho feliz.</li>
+</ul>
+<p>No exemplo, cole mentalmente payloads e veja a allowlist reconstruir só o permitido.</p>`,
+  exemploTitulo: "Allowlist reconstruindo HTML",
+  exemplo: String.raw`// Sanitizador didatico e rotulado (o exercicio 2 e o completo)
+const PERMITIDAS = { p: 1, strong: 1, em: 1, a: 1, ul: 1, li: 1 };
+function sanitizar(html) {
+  return html.replace(/<(\/?)([a-zA-Z0-9]+)([^>]*)>/g,
+    function (tudo, barra, tag, attrs) {
+      tag = tag.toLowerCase();
+      if (!PERMITIDAS[tag]) return "";
+      if (tag === "a" && !barra) {
+        const m = /href\s*=\s*"([^"]*)"/i.exec(attrs);
+        const href = m ? m[1] : "";
+        if (!/^(https?:|\/)/i.test(href)) return "<a>";
+        return '<a href="' + href + '" rel="noopener">';
+      }
+      return "<" + barra + tag + ">";
+    });
+}
+const PAYLOADS = [
+  "<p>Ola <strong>mundo</strong></p>",
+  "<p onclick=\"alertar(1)\">clique</p>",
+  "<script>alertar(1)<\/script><p>oi</p>",
+  "<a href=\"javascript:alertar(1)\">ganhe</a>",
+  "<a href=\"https://exemplo.com\">site</a>"
+];
+
+function App() {
+  const [i, setI] = useState(0);
+  return h("div", null,
+    h("div", { style: { display: "flex", gap: 8, flexWrap: "wrap" } },
+      PAYLOADS.map(function (p, j) {
+        return h("button", { key: j,
+          className: j === i ? "" : "sec2",
+          onClick: function () { setI(j); } }, "payload " + (j + 1));
+      })),
+    h("p", { style: { fontFamily: "monospace", fontSize: 13.5,
+        color: "#fb7185" } }, "entrada: ", PAYLOADS[i]),
+    h("p", { style: { fontFamily: "monospace", fontSize: 13.5,
+        color: "#4ade80" } }, "saida:   ", sanitizar(PAYLOADS[i])),
+    h("p", { style: { color: "#9db4bb", fontSize: 14 } },
+      "Em producao quem faz isso e o DOMPurify com o parser ",
+      "do navegador — a ideia e a mesma: reconstruir o permitido."));
+}
+montar(h(App));`
+},
+{
+  id: "s11-3", capitulo: 11, numero: 3,
+  titulo: "CSP e headers: a rede de segurança do navegador",
+  desc: "Content-Security-Policy com nonce, report-only, frame-ancestors e os headers que importam.",
+  teoria: `
+<p>Se um XSS escapar das seções 1 e 2, a <strong>Content-Security-Policy</strong> é a última linha: ela diz ao navegador de onde scripts, estilos, imagens e conexões podem vir — e script injetado sem nonce simplesmente não executa. CSP bem feita transforma XSS crítico em bug cosmético.</p>
+<pre><code>Content-Security-Policy:
+  default-src 'self';
+  script-src 'self' 'nonce-ALEATORIO_POR_RESPOSTA';
+  style-src 'self' 'unsafe-inline';
+  img-src 'self' data: https:;
+  connect-src 'self' https://api.exemplo.com;
+  object-src 'none'; base-uri 'self';
+  frame-ancestors 'none'; form-action 'self'</code></pre>
+<h3>As decisões que importam</h3>
+<ul>
+<li><strong>Nonce por resposta</strong> (ou hash para scripts fixos): <code>'unsafe-inline'</code> em script-src anula a proteção contra injeção — é o erro mais comum. <code>'strict-dynamic'</code> deixa o script confiável carregar os seus, sem listar cada CDN.</li>
+<li><strong>Comece em report-only:</strong> <code>Content-Security-Policy-Report-Only</code> com <code>report-to</code> coleta violações sem quebrar nada; promova para enforcing quando o relatório secar.</li>
+<li><strong>Diretivas esquecidas:</strong> <code>object-src 'none'</code> (plugins), <code>base-uri</code> (sequestro de URLs relativas), <code>frame-ancestors</code> (clickjacking — substitui X-Frame-Options), <code>form-action</code> (formulário apontado para fora).</li>
+<li><strong>Headers companheiros:</strong> HSTS (só HTTPS), <code>X-Content-Type-Options: nosniff</code>, <code>Referrer-Policy</code>, <code>Permissions-Policy</code> desligando câmera/microfone que você não usa.</li>
+</ul>
+<div class="armadilha"><b>Armadilha:</b> CSP copiada de tutorial com <code>script-src * 'unsafe-inline' 'unsafe-eval'</code> — presença sem proteção, que ainda passa em checklist. O exercício 3 avalia uma CSP e aponta exatamente esses furos.</div>
+<p>No exemplo, monte a política peça a peça e veja a avaliação de risco mudar.</p>`,
+  exemploTitulo: "Montando uma CSP que protege",
+  exemplo: String.raw`// Avaliador didatico de CSP (o exercicio 3 e o completo)
+const PECAS = [
+  { rotulo: "default-src 'self'", risco: -2 },
+  { rotulo: "script-src 'nonce-…'", risco: -3 },
+  { rotulo: "'unsafe-inline' em script", risco: 4 },
+  { rotulo: "object-src 'none'", risco: -1 },
+  { rotulo: "frame-ancestors 'none'", risco: -1 },
+  { rotulo: "script-src *", risco: 4 }
+];
+
+function App() {
+  const [ativas, setAtivas] = useState([true, true, false,
+    true, true, false]);
+  function alternar(i) {
+    const copia = ativas.slice();
+    copia[i] = !copia[i];
+    setAtivas(copia);
+  }
+  const risco = PECAS.reduce(function (s, p, i) {
+    return s + (ativas[i] ? p.risco : 0);
+  }, 5);
+  return h("div", null,
+    h("div", { style: { display: "flex", gap: 8, flexWrap: "wrap" } },
+      PECAS.map(function (p, i) {
+        return h("button", { key: p.rotulo,
+          className: ativas[i] ? "" : "sec2",
+          onClick: function () { alternar(i); } },
+          (ativas[i] ? "✓ " : "") + p.rotulo);
+      })),
+    h("p", { style: { fontFamily: "monospace", fontSize: 14,
+        color: risco <= 0 ? "#4ade80" : "#fb7185" } },
+      "risco residual: ", Math.max(0, risco),
+      risco <= 0 ? " — XSS injetado nao executa"
+                 : " — ainda ha caminho para script injetado"));
+}
+montar(h(App));`
+},
+{
+  id: "s11-4", capitulo: 11, numero: 4,
+  titulo: "Tokens × cookies e CSRF",
+  desc: "Onde a sessão mora, SameSite, refresh rotation e o ataque que só existe com cookie.",
+  teoria: `
+<p>A pergunta "onde guardo o token?" decide quais ataques você precisa temer. Não há resposta grátis — há trade-offs explícitos, que é o que um mestre defende.</p>
+<h3>Cookie HttpOnly × token em JS</h3>
+<ul>
+<li><strong>Cookie <code>HttpOnly; Secure; SameSite=Lax</code>:</strong> o JavaScript não lê a sessão — XSS não rouba o token (ainda pode agir como o usuário enquanto a página vive, mas não exfiltra credencial reutilizável). O preço: o navegador envia o cookie automaticamente, e isso cria o <strong>CSRF</strong>.</li>
+<li><strong>Access token em memória + refresh em cookie HttpOnly</strong> com rotação: o desenho moderno para SPA. Token curto (minutos) vive numa variável, nunca em <code>localStorage</code> (qualquer XSS lê localStorage); refresh rotaciona a cada uso e reuso de refresh velho revoga a família inteira — detecção de roubo.</li>
+<li><strong>localStorage/sessionStorage para token</strong> é a opção que só se defende com CSP e sanitização impecáveis — ou seja, quase nunca.</li>
+</ul>
+<h3>CSRF e suas três defesas em camadas</h3>
+<p>CSRF: um site malicioso faz o navegador enviar um POST autenticado para o seu. Defesas que se somam: <strong>SameSite</strong> (Lax bloqueia POST cross-site; Strict bloqueia até navegação), <strong>token anti-CSRF</strong> (valor imprevisível que o outro site não conhece, conferido no servidor com comparação em tempo constante) e <strong>checar Origin/Referer</strong> em mutações. Método seguro (GET) nunca muda estado — se muda, o desenho já quebrou antes do ataque.</p>
+<div class="destaque"><b>Modelo mental:</b> cookie é credencial ambiente (vai sozinha); header Authorization é credencial explícita (só vai se o seu JS mandar). Ambiente pede defesa CSRF; explícita pede defesa XSS. Escolha sabendo qual batalha você prefere lutar.</div>
+<p>No exemplo, simule requisições cross-site contra cada combinação de defesas. O exercício 4 implementa o juiz.</p>`,
+  exemploTitulo: "CSRF contra as defesas",
+  exemplo: String.raw`// Juiz didatico de CSRF (o exercicio 4 e o completo)
+function permitido(defesas) {
+  if (defesas.sameSite === "Strict") return false;
+  if (defesas.sameSite === "Lax") return false; // POST cross-site
+  if (defesas.token) return false; // atacante nao conhece o token
+  if (defesas.origin) return false;
+  return true;
+}
+
+function App() {
+  const [d, setD] = useState({ sameSite: "None",
+    token: false, origin: false });
+  function alternar(chave) {
+    const copia = Object.assign({}, d);
+    copia[chave] = !copia[chave];
+    setD(copia);
+  }
+  const ataque = permitido(d);
+  return h("div", null,
+    h("div", { style: { display: "flex", gap: 8, flexWrap: "wrap" } },
+      ["Lax", "Strict", "None"].map(function (v) {
+        return h("button", { key: v,
+          className: d.sameSite === v ? "" : "sec2",
+          onClick: function () {
+            setD(Object.assign({}, d, { sameSite: v }));
+          } }, "SameSite=" + v);
+      }),
+      h("button", { className: d.token ? "" : "sec2",
+        onClick: function () { alternar("token"); } },
+        "token anti-CSRF"),
+      h("button", { className: d.origin ? "" : "sec2",
+        onClick: function () { alternar("origin"); } },
+        "checar Origin")),
+    h("p", { style: { fontFamily: "monospace", fontSize: 14,
+        color: ataque ? "#fb7185" : "#4ade80" } },
+      ataque
+        ? "POST cross-site autenticado PASSA — conta esvaziada"
+        : "POST cross-site bloqueado antes de tocar o servidor"),
+    h("p", { style: { color: "#9db4bb", fontSize: 14 } },
+      "Defesa em camadas: qualquer uma segura este ataque; ",
+      "juntas, seguram tambem os primos dele."));
+}
+montar(h(App));`
+}
+);
+SECOES.push(
+{
+  id: "s11-5", capitulo: 11, numero: 5,
+  titulo: "Dependências e supply chain",
+  desc: "Lockfile, scripts de instalação, typosquatting, proveniência e o custo de cada pacote.",
+  teoria: `
+<p>Seu bundle tem centenas de autores que você nunca conheceu. Cada dependência é código executando com os seus privilégios — no navegador do usuário e, pior, no seu CI com acesso a segredos. Supply chain é a superfície de ataque que cresce sozinha.</p>
+<h3>As defesas que funcionam</h3>
+<ul>
+<li><strong>Lockfile versionado e instalação congelada</strong> (<code>pnpm install --frozen-lockfile</code>): o CI instala exatamente o que foi revisado, com hashes de integridade conferidos. Sem lockfile, cada build é uma roleta de versões.</li>
+<li><strong>Scripts de instalação são código:</strong> <code>postinstall</code> roda na máquina de quem instala. Pacote novo com script de instalação merece leitura — ou bloqueio por política (<code>ignore-scripts</code> com allowlist do que realmente precisa compilar).</li>
+<li><strong>Typosquatting e confusão de dependência:</strong> <code>react-dom</code> × <code>react-domm</code>; pacote interno com nome que também existe no registro público. Escopo (<code>@empresa/pacote</code>) e registro privado configurado fecham a segunda porta.</li>
+<li><strong>Proveniência e assinatura</strong> (npm provenance, Sigstore): prova de que o pacote publicado veio daquele repositório e daquele CI — não da conta comprometida de um mantenedor.</li>
+<li><strong>Menos é mais:</strong> dependência de uma função é superfície sem benefício; o capítulo 8 já cobrava o custo em bundle, aqui cobra em risco. Auditoria automática (<code>pnpm audit</code>, Dependabot/Renovate) com atualização contínua e pequena — atualizar 200 pacotes de uma vez por ano é como ninguém atualiza.</li>
+</ul>
+<div class="armadilha"><b>Armadilha:</b> <code>audit fix --force</code> no automático, subindo major sem ler changelog. A ferramenta propõe; o mestre dispõe — com a suíte do capítulo 10 verde como condição.</div>
+<p>No exemplo, audite uma lista de dependências contra a política. O exercício 5 implementa o auditor.</p>`,
+  exemploTitulo: "Auditoria de dependências",
+  exemplo: String.raw`// Auditor didatico (o exercicio 5 e o completo)
+const DEPS = [
+  { nome: "react", versao: "19.0.0", fixada: true, scripts: false,
+    vulneravel: null },
+  { nome: "left-pad-mini", versao: "^1.0.0", fixada: false,
+    scripts: true, vulneravel: null },
+  { nome: "parser-xml", versao: "2.1.0", fixada: true,
+    scripts: false, vulneravel: "alta" },
+  { nome: "@empresa/ui", versao: "3.2.0", fixada: true,
+    scripts: false, vulneravel: null }
+];
+function problemas(dep) {
+  const lista = [];
+  if (!dep.fixada) lista.push("versao flutuante");
+  if (dep.scripts) lista.push("postinstall");
+  if (dep.vulneravel) lista.push("vulnerabilidade " + dep.vulneravel);
+  return lista;
+}
+
+function App() {
+  const [n, setN] = useState(2);
+  return h("div", null,
+    h("button", { onClick: function () {
+        setN(Math.min(DEPS.length, n + 1));
+      } }, "Auditar próxima dependência"),
+    h("ul", { style: { fontFamily: "monospace", fontSize: 13.5,
+        color: "#9db4bb" } },
+      DEPS.slice(0, n).map(function (dep) {
+        const p = problemas(dep);
+        return h("li", { key: dep.nome, style: {
+            color: p.length ? "#fb7185" : "#4ade80" } },
+          dep.nome + "@" + dep.versao +
+          (p.length ? " — " + p.join(", ") : " — ok"));
+      })),
+    h("p", { style: { color: "#9db4bb", fontSize: 14 } },
+      "Politica no CI: vulnerabilidade alta ou postinstall ",
+      "novo quebra o build ate alguem olhar."));
+}
+montar(h(App));`
+},
+{
+  id: "s11-6", capitulo: 11, numero: 6,
+  titulo: "Internacionalização: Intl, plural e mensagens",
+  desc: "Pluralização CLDR, ICU MessageFormat, datas, números, moeda e fusos — sem concatenar strings.",
+  teoria: `
+<p>Internacionalizar não é traduzir strings: é parar de assumir que plural tem duas formas, que data é dd/mm, que moeda tem duas casas e que frase se monta concatenando pedaços. A plataforma já resolve quase tudo — <code>Intl</code> é a biblioteca que você não precisa instalar.</p>
+<h3>O que o Intl faz por você</h3>
+<ul>
+<li><code>Intl.NumberFormat(locale, { style: "currency", currency: "BRL" })</code> — agrupamento, símbolo e casas decimais por moeda (JPY tem zero). <code>Intl.DateTimeFormat</code> com <code>timeZone</code> explícito: guarde instantes em UTC, formate no fuso de quem lê.</li>
+<li><code>Intl.PluralRules(locale).select(n)</code> devolve a categoria CLDR: português tem <code>one/other</code>; russo tem <code>one/few/many</code>; árabe tem seis categorias. <code>n === 1 ? "item" : "itens"</code> é bug esperando o segundo idioma.</li>
+<li><code>Intl.RelativeTimeFormat</code>, <code>ListFormat</code>, <code>Collator</code> (ordenação alfabética por idioma — <code>sort()</code> cru ordena por codepoint e erra acentos).</li>
+</ul>
+<h3>Mensagens com ICU MessageFormat</h3>
+<p>Frase traduzível é um molde com buracos tipados, não concatenação: <code>"{nome} tem {n, plural, one {# pedido} other {# pedidos}}"</code>. O tradutor controla ordem das palavras, plural e gênero (<code>select</code>) sem tocar no código. Concatenar <code>"Você tem " + n + " pedidos"</code> quebra em qualquer idioma com ordem ou plural diferentes — e em português já quebra no singular.</p>
+<div class="destaque"><b>HTML/CSS integrados:</b> <code>lang</code> no <code>&lt;html&gt;</code> (e em trechos estrangeiros) alimenta leitor de tela, hifenização (<code>hyphens: auto</code>) e aspas tipográficas. Sem <code>lang</code> correto, a acessibilidade do capítulo 6 desaba em silêncio.</div>
+<p>No exemplo, a mesma mensagem em três idiomas, com plural de verdade. O exercício 6 implementa o formatador ICU-lite.</p>`,
+  exemploTitulo: "Plural CLDR em três idiomas",
+  exemplo: String.raw`// Intl de verdade, rodando no seu navegador
+const IDIOMAS = [
+  { locale: "pt-BR", molde: function (cat, n) {
+      return n + (cat === "one" ? " pedido" : " pedidos"); } },
+  { locale: "en-US", molde: function (cat, n) {
+      return n + (cat === "one" ? " order" : " orders"); } },
+  { locale: "ru-RU", molde: function (cat, n) {
+      const formas = { one: "заказ", few: "заказа",
+        many: "заказов", other: "заказа" };
+      return n + " " + (formas[cat] || formas.other); } }
+];
+
+function App() {
+  const [n, setN] = useState(1);
+  return h("div", null,
+    h("div", { style: { display: "flex", gap: 8 } },
+      [1, 2, 5, 21].map(function (v) {
+        return h("button", { key: v,
+          className: v === n ? "" : "sec2",
+          onClick: function () { setN(v); } }, "n = " + v);
+      })),
+    h("ul", { style: { fontFamily: "monospace", fontSize: 14,
+        color: "#9db4bb" } },
+      IDIOMAS.map(function (idioma) {
+        const cat = new Intl.PluralRules(idioma.locale).select(n);
+        return h("li", { key: idioma.locale },
+          idioma.locale + " [" + cat + "] " +
+          idioma.molde(cat, n));
+      })),
+    h("p", { style: { color: "#9db4bb", fontSize: 14 } },
+      "Russo tem tres formas de plural; n===1 nao sobrevive ",
+      "ao segundo idioma. Intl.PluralRules sabe as regras CLDR."));
+}
+montar(h(App));`
+},
+{
+  id: "s11-7", capitulo: 11, numero: 7,
+  titulo: "RTL e CSS lógico: o layout que espelha",
+  desc: "dir, propriedades lógicas, bidi e os ícones que não devem espelhar.",
+  teoria: `
+<p>Árabe, hebraico, persa e urdu leem da direita para a esquerda — e a interface inteira espelha: navegação, margens, alinhamento, direção do progresso. Quem escreveu CSS físico (<code>margin-left</code>, <code>text-align: left</code>, <code>left: 0</code>) precisa de uma folha RTL paralela; quem escreveu <strong>CSS lógico</strong> ganha o espelho de graça ao trocar <code>dir="rtl"</code> no <code>&lt;html&gt;</code>.</p>
+<h3>O vocabulário lógico</h3>
+<ul>
+<li><code>margin-inline-start/end</code>, <code>padding-inline-*</code>, <code>inset-inline-start</code> — início/fim da linha, que trocam de lado com a direção.</li>
+<li><code>text-align: start/end</code>, <code>border-inline-start</code>, <code>border-start-start-radius</code> — a mesma ideia para alinhamento e cantos.</li>
+<li>Flexbox e Grid já são lógicos: <code>flex-direction: row</code> segue a direção do texto; a primeira coluna do grid é o início. Quem usou <code>row-reverse</code> para "consertar" RTL quebrou os dois lados.</li>
+<li><strong>Bidi:</strong> texto do usuário em outro alfabeto dentro da frase usa <code>&lt;bdi&gt;</code> ou <code>unicode-bidi: isolate</code> — sem isso, pontuação e números pulam para o lugar errado (o clássico nome árabe quebrando a frase em português).</li>
+<li><strong>Ícones:</strong> setas de navegação e "voltar" espelham; relógio, play de mídia, logo e gráficos de dados, não. A decisão é semântica, ícone a ícone — <code>[dir="rtl"] .espelha { transform: scaleX(-1) }</code> só onde faz sentido.</li>
+</ul>
+<div class="armadilha"><b>Armadilha:</b> número, código e URL são sempre LTR. Campo de telefone ou código de rastreio dentro de página RTL precisa de <code>dir="ltr"</code> explícito, senão o cursor anda ao contrário.</div>
+<p>No exemplo, alterne a direção e veja o mesmo componente espelhar só com propriedades lógicas. O exercício 7 converte CSS físico em lógico.</p>`,
+  exemploTitulo: "Um componente, duas direções",
+  exemplo: String.raw`// CSS logico de verdade na previa
+function App() {
+  const [rtl, setRtl] = useState(false);
+  return h("div", null,
+    h("button", { onClick: function () { setRtl(!rtl); } },
+      rtl ? "Voltar para LTR (pt-BR)" : "Espelhar para RTL (ar-EG)"),
+    h("div", { dir: rtl ? "rtl" : "ltr", style: {
+        border: "1px solid #2b3a42", borderRadius: 10,
+        padding: 14, marginTop: 12 } },
+      h("div", { style: { display: "flex", gap: 10,
+          alignItems: "center" } },
+        h("span", { "aria-hidden": "true", style: {
+            fontSize: 22 } }, rtl ? "→" : "←"),
+        h("strong", null, rtl ? "طلباتي" : "Meus pedidos"),
+        h("span", { style: { marginInlineStart: "auto",
+            color: "#9db4bb", fontSize: 13 } },
+          rtl ? "٣ طلبات" : "3 pedidos")),
+      h("p", { style: { color: "#9db4bb", fontSize: 14,
+          textAlign: "start", borderInlineStart:
+            "3px solid #61dafb", paddingInlineStart: 10 } },
+        rtl ? "آخر طلب تم تسليمه أمس."
+            : "O último pedido foi entregue ontem.")),
+    h("p", { style: { color: "#9db4bb", fontSize: 14 } },
+      "Nenhuma regra RTL separada: margin-inline-start, ",
+      "text-align: start e flex seguiram o dir sozinhos."));
+}
+montar(h(App));`
+},
+{
+  id: "s11-8", capitulo: 11, numero: 8,
+  titulo: "Flags, telemetria e experiência real (RUM)",
+  desc: "Feature flags com rollout determinístico, error tracking sem vazar PII e Core Web Vitals de campo.",
+  teoria: `
+<p>Produção é onde a arquitetura encontra a verdade. Três instrumentos fecham o capítulo: flags para lançar sem medo, telemetria para enxergar o que quebra, e métricas de campo para saber como o usuário real — não o seu notebook — experimenta o produto.</p>
+<h3>Feature flags e experimentos</h3>
+<ul>
+<li>Flag desacopla <strong>deploy</strong> de <strong>lançamento</strong>: código entra desligado, liga para 1%, 10%, 100%, desliga em segundos se algo cheirar mal. É a ferramenta do estrangulamento da seção 8 do capítulo 10.</li>
+<li><strong>Rollout determinístico:</strong> hash estável do id do usuário decide o balde (0–99); o mesmo usuário sempre cai no mesmo lado — sem isso, a feature pisca a cada reload e o experimento não mede nada. O especialista implementa o bucketing.</li>
+<li>Flag velha é dívida: toda flag nasce com dono e data de remoção. Flag eterna vira configuração fantasma que ninguém ousa tocar.</li>
+</ul>
+<h3>Error tracking e analytics sem vazar dados</h3>
+<p>Erro em produção precisa chegar com stack, rota, versão do build (source maps privados) e contexto — mas <strong>sem PII</strong>: e-mail, token e corpo de formulário são removidos (scrubbing) antes de sair do navegador, por política testável. Analytics segue o mesmo princípio: evento com nome e propriedades mínimas, consentimento respeitado, nada de capturar texto digitado "por garantia".</p>
+<h3>RUM: Core Web Vitals de campo</h3>
+<p>O capítulo 8 mediu em laboratório; <strong>RUM</strong> (Real User Monitoring) mede no aparelho real: LCP, INP e CLS agregados no <strong>p75</strong> (o percentil que o Google usa — média esconde a cauda sofrida), segmentados por aparelho, rede e rota. Laboratório diz "pode ser rápido"; campo diz "é rápido para 75% das pessoas". O exercício 8 agrega essas amostras.</p>
+<div class="armadilha"><b>Armadilha:</b> amostragem enviesada — só coletar de quem aceitou cookies, só de desktop, só de sessões longas. Métrica de campo com viés de coleta é laboratório disfarçado.</div>
+<p>No exemplo, arraste o rollout e veja o bucketing determinístico decidir quem entra.</p>`,
+  exemploTitulo: "Rollout determinístico por hash",
+  exemplo: String.raw`// Bucketing estavel: mesmo usuario, mesmo balde
+function balde(id) {
+  let hash = 0;
+  for (let i = 0; i < id.length; i++)
+    hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
+  return hash % 100;
+}
+const USUARIOS = ["ana", "bia", "caio", "duda", "enzo",
+  "fabi", "gabi", "hugo", "iris", "joao"];
+
+function App() {
+  const [pct, setPct] = useState(30);
+  return h("div", null,
+    h("div", { style: { display: "flex", gap: 8, flexWrap: "wrap" } },
+      [0, 10, 30, 50, 100].map(function (v) {
+        return h("button", { key: v,
+          className: v === pct ? "" : "sec2",
+          onClick: function () { setPct(v); } }, v + "%");
+      })),
+    h("ul", { style: { fontFamily: "monospace", fontSize: 14,
+        color: "#9db4bb" } },
+      USUARIOS.map(function (u) {
+        const dentro = balde(u) < pct;
+        return h("li", { key: u, style: {
+            color: dentro ? "#4ade80" : "#9db4bb" } },
+          u + " (balde " + balde(u) + ") " +
+          (dentro ? "— feature ligada" : "— desligada"));
+      })),
+    h("p", { style: { color: "#9db4bb", fontSize: 14 } },
+      "Subir o percentual so adiciona gente; ninguem que ",
+      "entrou sai. E o que torna experimento mensuravel."));
+}
+montar(h(App));`
+}
+);
+
+EXERCICIOS.push(
+{
+  id: "e11-1", capitulo: 11, numero: 1, xp: 35, dificuldade: "Muito difícil", secao: "Seção 1",
+  titulo: "URL segura para href",
+  desc: "urlSegura(url) e escaparHTML(texto): a allowlist que resiste aos truques do navegador.",
+  enunciado: `
+<p>Implemente as duas defesas da seção 1:</p>
+<pre><code>urlSegura("https://exemplo.com");        // true
+urlSegura("  JaVaScRiPt:alertar(1)");     // false
+urlSegura("java\\tscript:alertar(1)");     // false (tab some no navegador)
+urlSegura("data:text/html;base64,PHNjcmlwdD4="); // false
+urlSegura("/pedidos/42");                // true (relativa)
+urlSegura("//cdn.exemplo.com/x.js");     // false (protocol-relative)
+escaparHTML('&lt;b&gt;"Ana" &amp; \'Bia\'&lt;/b&gt;');
+// "&amp;lt;b&amp;gt;&amp;quot;Ana&amp;quot; &amp;amp; &amp;#39;Bia&amp;#39;&amp;lt;/b&amp;gt;"</code></pre>
+<ul>
+<li>Protocolos permitidos: <code>http:</code>, <code>https:</code>, <code>mailto:</code>, <code>tel:</code>. Qualquer outro esquema (<code>javascript:</code>, <code>data:</code>, <code>vbscript:</code>, <code>file:</code>…) é recusado.</li>
+<li>Antes de decidir, remova caracteres de controle e espaços (U+0000–U+0020) de qualquer posição — o navegador faz isso ao interpretar a URL. Entidades HTML no início (<code>&amp;#106;avascript:</code>) também são recusadas: se após decodificar entidades numéricas/hexadecimais surgir esquema proibido, false.</li>
+<li>Relativas (<code>/caminho</code>, <code>pagina</code>, <code>#ancora</code>, <code>?busca=1</code>) são seguras; <code>//host</code> (protocol-relative) não é. String vazia ou só espaços: false.</li>
+<li><code>escaparHTML</code> escapa <code>&amp; &lt; &gt; " '</code> para <code>&amp;amp; &amp;lt; &amp;gt; &amp;quot; &amp;#39;</code>, sem escapar duas vezes o que ele mesmo gerou.</li>
+</ul>`,
+  starter: String.raw`function urlSegura(url) {
+  // -> boolean
+}
+function escaparHTML(texto) {
+  // -> texto escapado para contexto HTML/atributo
+}`,
+  exporta: ["urlSegura", "escaparHTML"],
+  dicas: [
+    "Normalize como o navegador: fora controles e espaços, caixa baixa no esquema.",
+    "Decodifique entidades numéricas antes de procurar o esquema.",
+    "Esquema é o que vem antes de ':' se casar com [a-z][a-z0-9+.-]*.",
+    "No escape, o & é o primeiro — ou use replace com mapa numa passada só."
+  ],
+  solucao: String.raw`function urlSegura(url) {
+  if (url == null) return false;
+  let limpa = String(url)
+    .replace(/&#x([0-9a-fA-F]+);/g, function (_, hex) {
+      return String.fromCharCode(parseInt(hex, 16));
+    })
+    .replace(/&#(\d+);/g, function (_, dec) {
+      return String.fromCharCode(parseInt(dec, 10));
+    })
+    .replace(/[\u0000-\u0020]/g, "");
+  if (limpa === "") return false;
+  if (limpa.indexOf("//") === 0) return false;
+  const esquema = /^([a-zA-Z][a-zA-Z0-9+.-]*):/.exec(limpa);
+  if (!esquema) return true;
+  const permitido = { http: 1, https: 1, mailto: 1, tel: 1 };
+  return !!permitido[esquema[1].toLowerCase()];
+}
+function escaparHTML(texto) {
+  const mapa = { "&": "&amp;", "<": "&lt;", ">": "&gt;",
+    '"': "&quot;", "'": "&#39;" };
+  return String(texto).replace(/[&<>"']/g, function (c) {
+    return mapa[c];
+  });
+}`,
+  testes: [
+    { nome: "protocolos permitidos e relativas", fn: function (api, t) {
+      t.eq(api.urlSegura("https://exemplo.com/pedidos"), true);
+      t.eq(api.urlSegura("http://exemplo.com"), true);
+      t.eq(api.urlSegura("mailto:ana@exemplo.com"), true);
+      t.eq(api.urlSegura("tel:+5531999999999"), true);
+      t.eq(api.urlSegura("/pedidos/42"), true);
+      t.eq(api.urlSegura("pedidos/42"), true);
+      t.eq(api.urlSegura("#resumo"), true);
+      t.eq(api.urlSegura("?busca=teclado"), true);
+    }},
+    { nome: "truques de XSS recusados", fn: function (api, t) {
+      t.eq(api.urlSegura("javascript:alertar(1)"), false);
+      t.eq(api.urlSegura("  JaVaScRiPt:alertar(1)"), false);
+      t.eq(api.urlSegura("java\tscript:alertar(1)"), false);
+      t.eq(api.urlSegura("java\nscript:alertar(1)"), false);
+      t.eq(api.urlSegura("&#106;avascript:alertar(1)"), false);
+      t.eq(api.urlSegura("&#x6a;avascript:alertar(1)"), false);
+      t.eq(api.urlSegura("data:text/html,<script>alertar(1)<\/script>"),
+        false);
+      t.eq(api.urlSegura("vbscript:msgbox"), false);
+      t.eq(api.urlSegura("//cdn.exemplo.com/x.js"), false);
+      t.eq(api.urlSegura(""), false);
+      t.eq(api.urlSegura("   "), false);
+    }},
+    { nome: "escape HTML completo", fn: function (api, t) {
+      t.eq(api.escaparHTML('<b>"Ana" & \'Bia\'</b>'),
+        "&lt;b&gt;&quot;Ana&quot; &amp; &#39;Bia&#39;&lt;/b&gt;");
+      t.eq(api.escaparHTML("sem perigo"), "sem perigo");
+      t.eq(api.escaparHTML("&lt;"), "&amp;lt;",
+        "entrada já escapada é texto, escapa de novo");
+    }}
+  ]
+},
+{
+  id: "e11-2", capitulo: 11, numero: 2, xp: 35, dificuldade: "Muito difícil", secao: "Seção 2",
+  titulo: "O sanitizador por allowlist",
+  desc: "sanitizarHTML(html): reconstruir só tags e atributos permitidos, com href validado.",
+  enunciado: `
+<p>Implemente o sanitizador didático da seção 2 (em produção: DOMPurify):</p>
+<pre><code>sanitizarHTML('<p onclick="alertar(1)">Ola <strong>mundo</strong></p>');
+// "<p>Ola <strong>mundo</strong></p>"
+sanitizarHTML('<script>alertar(1)</' + 'script><p>oi</p>');
+// "<p>oi</p>"  (script some com o conteúdo)
+sanitizarHTML('<a href="javascript:alertar(1)">ganhe</a>');
+// "<a>ganhe</a>"
+sanitizarHTML('<a href="https://exemplo.com" target="_blank">site</a>');
+// '<a href="https://exemplo.com" rel="noopener noreferrer">site</a>'</code></pre>
+<ul>
+<li>Tags permitidas: <code>p, strong, em, a, ul, ol, li, code, blockquote, br, h2, h3</code> (caixa baixa na saída). Qualquer outra tag é removida mantendo o texto interno — exceto <code>script, style, iframe, object, embed, form</code>, que somem <strong>com o conteúdo</strong>.</li>
+<li>Atributos: todos removidos, exceto <code>href</code> em <code>a</code> quando a URL é segura (mesma allowlist do exercício 1: http/https/mailto/tel/relativa, sem truques). <code>target="_blank"</code> vira <code>rel="noopener noreferrer"</code> (sem manter o target).</li>
+<li>Texto é escapado (<code>&amp; &lt; &gt;</code>) — um <code>&lt;</code> solto no texto não vira tag. Comentários HTML são removidos. <code>br</code> sai como <code>&lt;br&gt;</code> sem fechamento.</li>
+</ul>`,
+  starter: String.raw`function sanitizarHTML(html) {
+  // -> HTML seguro reconstruido por allowlist
+}`,
+  exporta: ["sanitizarHTML"],
+  dicas: [
+    "Tokenize: comentários, tags de abertura/fechamento e texto entre elas.",
+    "Tags perigosas com conteúdo: pule tokens até o fechamento correspondente.",
+    "href seguro reusa a lógica do exercício 1 (esquemas permitidos).",
+    "Escape o texto e o valor do href ao reconstruir."
+  ],
+  solucao: String.raw`function sanitizarHTML(html) {
+  const permitidas = { p: 1, strong: 1, em: 1, a: 1, ul: 1,
+    ol: 1, li: 1, code: 1, blockquote: 1, br: 1, h2: 1, h3: 1 };
+  const comConteudo = { script: 1, style: 1, iframe: 1,
+    object: 1, embed: 1, form: 1 };
+  function escaparTexto(texto) {
+    return texto.replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function hrefSeguro(valor) {
+    const limpo = String(valor).replace(/[\u0000-\u0020]/g, "");
+    if (limpo === "" || limpo.indexOf("//") === 0) return false;
+    const esquema = /^([a-zA-Z][a-zA-Z0-9+.-]*):/.exec(limpo);
+    if (!esquema) return true;
+    const ok = { http: 1, https: 1, mailto: 1, tel: 1 };
+    return !!ok[esquema[1].toLowerCase()];
+  }
+  const entrada = String(html).replace(/<!--[\s\S]*?-->/g, "");
+  const tokens = entrada.split(/(<\/?[a-zA-Z][^>]*>)/g);
+  let saida = "";
+  let pulando = null;
+  tokens.forEach(function (token) {
+    const m = /^<(\/?)([a-zA-Z][a-zA-Z0-9]*)([^>]*)>$/.exec(token);
+    if (!m) {
+      if (!pulando) saida += escaparTexto(token);
+      return;
+    }
+    const fechamento = m[1] === "/";
+    const tag = m[2].toLowerCase();
+    const attrs = m[3] || "";
+    if (pulando) {
+      if (fechamento && tag === pulando) pulando = null;
+      return;
+    }
+    if (comConteudo[tag]) {
+      if (!fechamento) pulando = tag;
+      return;
+    }
+    if (!permitidas[tag]) return;
+    if (tag === "br") { if (!fechamento) saida += "<br>"; return; }
+    if (fechamento) { saida += "</" + tag + ">"; return; }
+    if (tag === "a") {
+      const href = /href\s*=\s*"([^"]*)"/i.exec(attrs) ||
+        /href\s*=\s*'([^']*)'/i.exec(attrs);
+      const novaAba = /target\s*=\s*"_blank"/i.test(attrs) ||
+        /target\s*=\s*'_blank'/i.test(attrs);
+      if (href && hrefSeguro(href[1])) {
+        saida += '<a href="' +
+          href[1].replace(/&/g, "&amp;").replace(/"/g, "&quot;") +
+          '"' + (novaAba ? ' rel="noopener noreferrer"' : "") + ">";
+      } else {
+        saida += "<a>";
+      }
+      return;
+    }
+    saida += "<" + tag + ">";
+  });
+  return saida;
+}`,
+  testes: [
+    { nome: "permitido passa, handler cai", fn: function (api, t) {
+      t.eq(api.sanitizarHTML(
+        '<p onclick="alertar(1)">Ola <strong>mundo</strong></p>'),
+        "<p>Ola <strong>mundo</strong></p>");
+      t.eq(api.sanitizarHTML(
+        '<DIV class="x"><P style="color:red">Oi</P></DIV>'),
+        "<p>Oi</p>");
+      t.eq(api.sanitizarHTML("<ul><li>um</li><li>dois</li></ul>"),
+        "<ul><li>um</li><li>dois</li></ul>");
+    }},
+    { nome: "perigoso some com conteúdo", fn: function (api, t) {
+      t.eq(api.sanitizarHTML(
+        "<script>alertar(1)</" + "script><p>oi</p>"), "<p>oi</p>");
+      t.eq(api.sanitizarHTML(
+        '<p>a</p><iframe src="https://mal.example">x</iframe><p>b</p>'),
+        "<p>a</p><p>b</p>");
+      t.eq(api.sanitizarHTML(
+        '<img src=x onerror="alertar(1)">depois'), "depois");
+      t.eq(api.sanitizarHTML("a<!-- comentario -->b"), "ab");
+    }},
+    { nome: "links validados e texto escapado", fn: function (api, t) {
+      t.eq(api.sanitizarHTML(
+        '<a href="javascript:alertar(1)">ganhe</a>'), "<a>ganhe</a>");
+      t.eq(api.sanitizarHTML(
+        '<a href="https://exemplo.com" target="_blank">site</a>'),
+        '<a href="https://exemplo.com" ' +
+        'rel="noopener noreferrer">site</a>');
+      t.eq(api.sanitizarHTML('<a href="/pedidos">pedidos</a>'),
+        '<a href="/pedidos">pedidos</a>');
+      t.eq(api.sanitizarHTML("1 < 2 & 3 > 2"),
+        "1 &lt; 2 &amp; 3 &gt; 2");
+      t.eq(api.sanitizarHTML("linha<br>outra"), "linha<br>outra");
+    }}
+  ]
+},
+{
+  id: "e11-3", capitulo: 11, numero: 3, xp: 35, dificuldade: "Muito difícil", secao: "Seção 3",
+  titulo: "Montar e avaliar uma CSP",
+  desc: "montarCSP(diretivas) canônica e avaliarCSP(csp) apontando os furos clássicos.",
+  enunciado: `
+<p>Implemente as duas faces da seção 3:</p>
+<pre><code>montarCSP({ "script-src": ["'self'", "'nonce-abc'"],
+            "default-src": ["'self'"],
+            "object-src": ["'none'"] });
+// "default-src 'self'; object-src 'none'; script-src 'self' 'nonce-abc'"
+avaliarCSP("default-src 'self'; script-src 'self' 'unsafe-inline'");
+// { nota: 30, achados: [
+//   { diretiva: "script-src", problema: "unsafe-inline" },
+//   { diretiva: "object-src", problema: "ausente" },
+//   { diretiva: "base-uri", problema: "ausente" },
+//   { diretiva: "frame-ancestors", problema: "ausente" } ] }</code></pre>
+<ul>
+<li><code>montarCSP</code>: diretivas em ordem alfabética, valores na ordem dada sem duplicatas, separadas por <code>"; "</code>, sem ponto-e-vírgula final. Diretiva com lista vazia é omitida.</li>
+<li><code>avaliarCSP</code> parte de 100 e desconta: <code>unsafe-inline</code> em script-src −40; <code>unsafe-eval</code> em script-src −25; <code>*</code> em script-src ou default-src −40; <code>data:</code> em script-src −20; cada ausente entre <code>default-src</code> (−30), <code>object-src</code> (−10), <code>base-uri</code> (−10) e <code>frame-ancestors</code> (−10). Nota mínima 0.</li>
+<li>Achados: problemas de script-src primeiro (na ordem unsafe-inline, unsafe-eval, curinga, data), depois default-src curinga, depois ausentes na ordem default-src, object-src, base-uri, frame-ancestors. Problema de curinga chama-se <code>"curinga"</code>; data chama-se <code>"data-uri"</code>.</li>
+<li>Se script-src não existe, vale o default-src para os problemas de script (é assim que o navegador resolve). Sem nenhum dos dois, só os achados de ausência.</li>
+</ul>`,
+  starter: String.raw`function montarCSP(diretivas) {
+  // -> string canonica da politica
+}
+function avaliarCSP(csp) {
+  // -> { nota, achados: [{ diretiva, problema }] }
+}`,
+  exporta: ["montarCSP", "avaliarCSP"],
+  dicas: [
+    "Parse: separe por ';', primeiro token é a diretiva, resto são valores.",
+    "Script efetivo = script-src se existir, senão default-src.",
+    "Descontos e ordem dos achados são contrato: siga a lista do enunciado.",
+    "montarCSP deduplica valores mantendo a primeira ocorrência."
+  ],
+  solucao: String.raw`function montarCSP(diretivas) {
+  return Object.keys(diretivas).sort()
+    .filter(function (nome) {
+      return diretivas[nome] && diretivas[nome].length;
+    })
+    .map(function (nome) {
+      const vistos = new Set();
+      const valores = diretivas[nome].filter(function (v) {
+        if (vistos.has(v)) return false;
+        vistos.add(v);
+        return true;
+      });
+      return nome + " " + valores.join(" ");
+    })
+    .join("; ");
+}
+function avaliarCSP(csp) {
+  const diretivas = {};
+  String(csp).split(";").forEach(function (parte) {
+    const tokens = parte.trim().split(/\s+/).filter(Boolean);
+    if (tokens.length) diretivas[tokens[0]] = tokens.slice(1);
+  });
+  const achados = [];
+  let nota = 100;
+  const script = diretivas["script-src"] || diretivas["default-src"];
+  const nomeScript = diretivas["script-src"] ? "script-src"
+    : "default-src";
+  if (script) {
+    if (script.indexOf("'unsafe-inline'") >= 0) {
+      achados.push({ diretiva: nomeScript,
+        problema: "unsafe-inline" });
+      nota -= 40;
+    }
+    if (script.indexOf("'unsafe-eval'") >= 0) {
+      achados.push({ diretiva: nomeScript,
+        problema: "unsafe-eval" });
+      nota -= 25;
+    }
+    if (script.indexOf("*") >= 0) {
+      achados.push({ diretiva: nomeScript, problema: "curinga" });
+      nota -= 40;
+    }
+    if (script.indexOf("data:") >= 0) {
+      achados.push({ diretiva: nomeScript, problema: "data-uri" });
+      nota -= 20;
+    }
+  }
+  if (diretivas["script-src"] && diretivas["default-src"] &&
+      diretivas["default-src"].indexOf("*") >= 0) {
+    achados.push({ diretiva: "default-src", problema: "curinga" });
+    nota -= 40;
+  }
+  const obrigatorias = [
+    ["default-src", 30], ["object-src", 10],
+    ["base-uri", 10], ["frame-ancestors", 10]
+  ];
+  obrigatorias.forEach(function (par) {
+    if (!diretivas[par[0]]) {
+      achados.push({ diretiva: par[0], problema: "ausente" });
+      nota -= par[1];
+    }
+  });
+  return { nota: Math.max(0, nota), achados: achados };
+}`,
+  testes: [
+    { nome: "montagem canônica", fn: function (api, t) {
+      t.eq(api.montarCSP({
+        "script-src": ["'self'", "'nonce-abc'", "'self'"],
+        "default-src": ["'self'"],
+        "object-src": ["'none'"],
+        "img-src": []
+      }), "default-src 'self'; object-src 'none'; " +
+        "script-src 'self' 'nonce-abc'");
+      t.eq(api.montarCSP({}), "");
+    }},
+    { nome: "CSP forte tira nota alta", fn: function (api, t) {
+      const forte = "default-src 'self'; " +
+        "script-src 'self' 'nonce-xyz' 'strict-dynamic'; " +
+        "object-src 'none'; base-uri 'self'; " +
+        "frame-ancestors 'none'";
+      t.eqProfundo(api.avaliarCSP(forte), { nota: 100, achados: [] });
+    }},
+    { nome: "furos clássicos descontam", fn: function (api, t) {
+      const r = api.avaliarCSP(
+        "default-src 'self'; script-src 'self' 'unsafe-inline'");
+      t.eq(r.nota, 30);
+      t.eqProfundo(r.achados, [
+        { diretiva: "script-src", problema: "unsafe-inline" },
+        { diretiva: "object-src", problema: "ausente" },
+        { diretiva: "base-uri", problema: "ausente" },
+        { diretiva: "frame-ancestors", problema: "ausente" }
+      ]);
+      const herdada = api.avaliarCSP(
+        "default-src * 'unsafe-eval' data:");
+      t.eq(herdada.nota, 0);
+      t.eq(herdada.achados[0].diretiva, "default-src",
+        "sem script-src, vale o default-src");
+    }}
+  ]
+}
+);
+
+EXERCICIOS.push(
+{
+  id: "e11-4", capitulo: 11, numero: 4, xp: 35, dificuldade: "Muito difícil", secao: "Seção 4",
+  titulo: "O juiz de CSRF e o cookie bem-formado",
+  desc: "autorizarRequisicao() com SameSite, token e Origin; montarCookieSessao() com flags seguras.",
+  enunciado: `
+<p>Implemente o juiz da seção 4:</p>
+<pre><code>autorizarRequisicao({ metodo: "POST", mesmoSite: false,
+  sameSite: "Lax", tokenCabecalho: null, tokenCookie: "abc",
+  origem: "https://mal.example", origemEsperada: "https://app.example" });
+// { permitido: false, motivo: "samesite" }
+montarCookieSessao("sessao", "xyz", { maxAgeSegundos: 3600 });
+// "sessao=xyz; Path=/; Max-Age=3600; HttpOnly; Secure; SameSite=Lax"</code></pre>
+<ul>
+<li>Métodos seguros (<code>GET, HEAD, OPTIONS</code>) sempre permitidos, motivo <code>"metodo-seguro"</code>. Requisição do mesmo site (<code>mesmoSite: true</code>) permitida, motivo <code>"mesmo-site"</code>.</li>
+<li>Cross-site com mutação: se <code>sameSite</code> é <code>"Lax"</code> ou <code>"Strict"</code>, o cookie nem viaja: <code>{ permitido: false, motivo: "samesite" }</code>.</li>
+<li>Com <code>sameSite: "None"</code> (ou ausente), exige token: <code>tokenCabecalho</code> igual a <code>tokenCookie</code> (ambos presentes e não vazios, comparação em tempo constante) permite com motivo <code>"token"</code>; senão, se <code>origem</code> é igual a <code>origemEsperada</code>, permite com motivo <code>"origem"</code>; caso contrário <code>{ permitido: false, motivo: "sem-defesa" }</code>.</li>
+<li><code>montarCookieSessao(nome, valor, opcoes)</code>: sempre <code>HttpOnly; Secure</code>; <code>SameSite</code> de <code>opcoes.sameSite</code> (padrão <code>"Lax"</code>); <code>Path</code> de <code>opcoes.path</code> (padrão <code>"/"</code>); <code>Max-Age</code> só se <code>maxAgeSegundos</code> for número. Ordem exata: <code>nome=valor; Path=...; Max-Age=...; HttpOnly; Secure; SameSite=...</code>. Nome ou valor com <code>;</code> ou espaço lança <code>Error</code> (injeção de atributo).</li>
+</ul>`,
+  starter: String.raw`function autorizarRequisicao(req) {
+  // -> { permitido, motivo }
+}
+function montarCookieSessao(nome, valor, opcoes) {
+  // -> string do Set-Cookie
+}`,
+  exporta: ["autorizarRequisicao", "montarCookieSessao"],
+  dicas: [
+    "Ordem das checagens é o contrato: método, mesmo site, SameSite, token, origem.",
+    "Comparação em tempo constante: XOR acumulado sobre todos os caracteres.",
+    "Token vazio dos dois lados não é token: exija presença.",
+    "Cookie: valide nome/valor antes de montar qualquer coisa."
+  ],
+  solucao: String.raw`function iguaisTempoConstante(a, b) {
+  if (typeof a !== "string" || typeof b !== "string") return false;
+  if (a.length !== b.length) return false;
+  let diferenca = 0;
+  for (let i = 0; i < a.length; i++)
+    diferenca |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diferenca === 0;
+}
+function autorizarRequisicao(req) {
+  const metodo = String(req.metodo || "").toUpperCase();
+  if (metodo === "GET" || metodo === "HEAD" ||
+      metodo === "OPTIONS")
+    return { permitido: true, motivo: "metodo-seguro" };
+  if (req.mesmoSite)
+    return { permitido: true, motivo: "mesmo-site" };
+  if (req.sameSite === "Lax" || req.sameSite === "Strict")
+    return { permitido: false, motivo: "samesite" };
+  if (req.tokenCabecalho && req.tokenCookie &&
+      iguaisTempoConstante(req.tokenCabecalho, req.tokenCookie))
+    return { permitido: true, motivo: "token" };
+  if (req.origem && req.origemEsperada &&
+      req.origem === req.origemEsperada)
+    return { permitido: true, motivo: "origem" };
+  return { permitido: false, motivo: "sem-defesa" };
+}
+function montarCookieSessao(nome, valor, opcoes) {
+  const opc = opcoes || {};
+  if (/[\s;=]/.test(String(nome)) || /[\s;]/.test(String(valor)))
+    throw new Error("nome ou valor de cookie inválido");
+  let saida = nome + "=" + valor +
+    "; Path=" + (opc.path || "/");
+  if (typeof opc.maxAgeSegundos === "number")
+    saida += "; Max-Age=" + opc.maxAgeSegundos;
+  saida += "; HttpOnly; Secure; SameSite=" +
+    (opc.sameSite || "Lax");
+  return saida;
+}`,
+  testes: [
+    { nome: "método seguro e mesmo site", fn: function (api, t) {
+      t.eqProfundo(api.autorizarRequisicao({
+        metodo: "GET", mesmoSite: false, sameSite: "None" }),
+        { permitido: true, motivo: "metodo-seguro" });
+      t.eqProfundo(api.autorizarRequisicao({
+        metodo: "POST", mesmoSite: true, sameSite: "Strict" }),
+        { permitido: true, motivo: "mesmo-site" });
+    }},
+    { nome: "SameSite barra o cookie cross-site", fn: function (api, t) {
+      t.eqProfundo(api.autorizarRequisicao({
+        metodo: "POST", mesmoSite: false, sameSite: "Lax",
+        tokenCabecalho: null, tokenCookie: "abc" }),
+        { permitido: false, motivo: "samesite" });
+      t.eq(api.autorizarRequisicao({
+        metodo: "DELETE", mesmoSite: false,
+        sameSite: "Strict" }).permitido, false);
+    }},
+    { nome: "token, origem e sem defesa", fn: function (api, t) {
+      const base = { metodo: "POST", mesmoSite: false,
+        sameSite: "None" };
+      t.eqProfundo(api.autorizarRequisicao(Object.assign({}, base, {
+        tokenCabecalho: "segredo", tokenCookie: "segredo" })),
+        { permitido: true, motivo: "token" });
+      t.eqProfundo(api.autorizarRequisicao(Object.assign({}, base, {
+        tokenCabecalho: "errado", tokenCookie: "segredo",
+        origem: "https://app.example",
+        origemEsperada: "https://app.example" })),
+        { permitido: true, motivo: "origem" });
+      t.eqProfundo(api.autorizarRequisicao(Object.assign({}, base, {
+        tokenCabecalho: "", tokenCookie: "",
+        origem: "https://mal.example",
+        origemEsperada: "https://app.example" })),
+        { permitido: false, motivo: "sem-defesa" });
+    }},
+    { nome: "cookie bem-formado", fn: function (api, t) {
+      t.eq(api.montarCookieSessao("sessao", "xyz",
+        { maxAgeSegundos: 3600 }),
+        "sessao=xyz; Path=/; Max-Age=3600; HttpOnly; " +
+        "Secure; SameSite=Lax");
+      t.eq(api.montarCookieSessao("sessao", "xyz", {}),
+        "sessao=xyz; Path=/; HttpOnly; Secure; SameSite=Lax");
+      t.lanca(function () {
+        api.montarCookieSessao("sessao", "x; Domain=mal.example", {});
+      }, Error);
+    }}
+  ]
+},
+{
+  id: "e11-5", capitulo: 11, numero: 5, xp: 35, dificuldade: "Difícil", secao: "Seção 5",
+  titulo: "O auditor de supply chain",
+  desc: "auditarDependencias(deps, politica): bloqueios e avisos ordenados por severidade.",
+  enunciado: `
+<p>Implemente a política da seção 5 sobre dependências <code>{ nome, versao, fixada, scripts, vulnerabilidade, licenca }</code> (vulnerabilidade: <code>null | "baixa" | "media" | "alta" | "critica"</code>):</p>
+<pre><code>auditarDependencias([
+  { nome: "react", versao: "19.0.0", fixada: true, scripts: false,
+    vulnerabilidade: null, licenca: "MIT" },
+  { nome: "parser-xml", versao: "2.1.0", fixada: true, scripts: false,
+    vulnerabilidade: "alta", licenca: "MIT" },
+  { nome: "mini-utils", versao: "^1.0.0", fixada: false, scripts: true,
+    vulnerabilidade: null, licenca: "GPL-3.0" }
+], { licencasPermitidas: ["MIT", "Apache-2.0"] });
+// { aprovado: false,
+//   bloqueios: [
+//     { nome: "parser-xml", motivo: "vulnerabilidade-alta" },
+//     { nome: "mini-utils", motivo: "licenca-nao-permitida" } ],
+//   avisos: [
+//     { nome: "mini-utils", motivo: "versao-flutuante" },
+//     { nome: "mini-utils", motivo: "script-de-instalacao" } ] }</code></pre>
+<ul>
+<li><strong>Bloqueios:</strong> vulnerabilidade <code>alta</code>/<code>critica</code> (motivo <code>vulnerabilidade-alta</code>/<code>vulnerabilidade-critica</code>) e licença fora de <code>politica.licencasPermitidas</code> (<code>licenca-nao-permitida</code>). Sem política de licenças, licença não bloqueia.</li>
+<li><strong>Avisos:</strong> <code>versao-flutuante</code> (não fixada), <code>script-de-instalacao</code>, <code>vulnerabilidade-media</code> e <code>vulnerabilidade-baixa</code>.</li>
+<li>Ordenação: bloqueios primeiro vulnerabilidades (critica antes de alta), depois licenças; dentro do mesmo grupo, nome alfabético. Avisos por nome, e para o mesmo pacote na ordem vulnerabilidade, versão, script. <code>aprovado</code> é não ter bloqueios.</li>
+</ul>`,
+  starter: String.raw`function auditarDependencias(deps, politica) {
+  // -> { aprovado, bloqueios, avisos }
+}`,
+  exporta: ["auditarDependencias"],
+  dicas: [
+    "Colete achados com uma chave de ordenação (grupo, nome) e ordene no fim.",
+    "Grupos de bloqueio: critica 0, alta 1, licença 2.",
+    "Aviso ordena por nome; desempate pela ordem fixa dos motivos.",
+    "Política ausente ou sem licencasPermitidas: licença livre."
+  ],
+  solucao: String.raw`function auditarDependencias(deps, politica) {
+  const permitidas = politica && politica.licencasPermitidas
+    ? politica.licencasPermitidas : null;
+  const bloqueios = [];
+  const avisos = [];
+  deps.forEach(function (dep) {
+    if (dep.vulnerabilidade === "critica")
+      bloqueios.push({ nome: dep.nome,
+        motivo: "vulnerabilidade-critica", grupo: 0 });
+    else if (dep.vulnerabilidade === "alta")
+      bloqueios.push({ nome: dep.nome,
+        motivo: "vulnerabilidade-alta", grupo: 1 });
+    else if (dep.vulnerabilidade === "media" ||
+             dep.vulnerabilidade === "baixa")
+      avisos.push({ nome: dep.nome,
+        motivo: "vulnerabilidade-" + dep.vulnerabilidade,
+        ordem: 0 });
+    if (permitidas && dep.licenca &&
+        permitidas.indexOf(dep.licenca) < 0)
+      bloqueios.push({ nome: dep.nome,
+        motivo: "licenca-nao-permitida", grupo: 2 });
+    if (!dep.fixada)
+      avisos.push({ nome: dep.nome, motivo: "versao-flutuante",
+        ordem: 1 });
+    if (dep.scripts)
+      avisos.push({ nome: dep.nome,
+        motivo: "script-de-instalacao", ordem: 2 });
+  });
+  bloqueios.sort(function (a, b) {
+    if (a.grupo !== b.grupo) return a.grupo - b.grupo;
+    return a.nome < b.nome ? -1 : a.nome > b.nome ? 1 : 0;
+  });
+  avisos.sort(function (a, b) {
+    if (a.nome !== b.nome) return a.nome < b.nome ? -1 : 1;
+    return a.ordem - b.ordem;
+  });
+  function limpar(lista) {
+    return lista.map(function (item) {
+      return { nome: item.nome, motivo: item.motivo };
+    });
+  }
+  return { aprovado: bloqueios.length === 0,
+    bloqueios: limpar(bloqueios), avisos: limpar(avisos) };
+}`,
+  testes: [
+    { nome: "bloqueios e avisos do enunciado", fn: function (api, t) {
+      const r = api.auditarDependencias([
+        { nome: "react", versao: "19.0.0", fixada: true,
+          scripts: false, vulnerabilidade: null, licenca: "MIT" },
+        { nome: "parser-xml", versao: "2.1.0", fixada: true,
+          scripts: false, vulnerabilidade: "alta", licenca: "MIT" },
+        { nome: "mini-utils", versao: "^1.0.0", fixada: false,
+          scripts: true, vulnerabilidade: null, licenca: "GPL-3.0" }
+      ], { licencasPermitidas: ["MIT", "Apache-2.0"] });
+      t.eq(r.aprovado, false);
+      t.eqProfundo(r.bloqueios, [
+        { nome: "parser-xml", motivo: "vulnerabilidade-alta" },
+        { nome: "mini-utils", motivo: "licenca-nao-permitida" }
+      ]);
+      t.eqProfundo(r.avisos, [
+        { nome: "mini-utils", motivo: "versao-flutuante" },
+        { nome: "mini-utils", motivo: "script-de-instalacao" }
+      ]);
+    }},
+    { nome: "ordenação por severidade e nome", fn: function (api, t) {
+      const r = api.auditarDependencias([
+        { nome: "zeta", fixada: true, scripts: false,
+          vulnerabilidade: "alta", licenca: "MIT" },
+        { nome: "alfa", fixada: true, scripts: false,
+          vulnerabilidade: "critica", licenca: "MIT" },
+        { nome: "beta", fixada: false, scripts: false,
+          vulnerabilidade: "media", licenca: "MIT" }
+      ], {});
+      t.eqProfundo(r.bloqueios.map(function (b) { return b.nome; }),
+        ["alfa", "zeta"]);
+      t.eqProfundo(r.avisos, [
+        { nome: "beta", motivo: "vulnerabilidade-media" },
+        { nome: "beta", motivo: "versao-flutuante" }
+      ]);
+    }},
+    { nome: "tudo limpo aprova", fn: function (api, t) {
+      const r = api.auditarDependencias([
+        { nome: "react", fixada: true, scripts: false,
+          vulnerabilidade: null, licenca: "MIT" }
+      ], { licencasPermitidas: ["MIT"] });
+      t.eqProfundo(r, { aprovado: true, bloqueios: [], avisos: [] });
+    }}
+  ]
+},
+{
+  id: "e11-6", capitulo: 11, numero: 6, xp: 35, dificuldade: "Muito difícil", secao: "Seção 6",
+  titulo: "O formatador de mensagens ICU-lite",
+  desc: "formatarMensagem(locale, molde, valores): interpolação, plural CLDR e select.",
+  enunciado: `
+<p>Implemente o formatador da seção 6:</p>
+<pre><code>formatarMensagem("pt-BR",
+  "{nome} tem {n, plural, one {# pedido} other {# pedidos}}",
+  { nome: "Ana", n: 1 });   // "Ana tem 1 pedido"
+formatarMensagem("pt-BR",
+  "{n, plural, one {# pedido} other {# pedidos}}", { n: 5 });
+  // "5 pedidos"
+formatarMensagem("en-US",
+  "{genero, select, feminino {Ela} masculino {Ele} other {A pessoa}} chegou",
+  { genero: "feminino" });  // "Ela chegou"</code></pre>
+<ul>
+<li>Interpolação simples <code>{nome}</code> usa <code>String(valores.nome)</code>; valor ausente lança <code>Error</code>.</li>
+<li><code>plural</code>: a categoria vem de <code>Intl.PluralRules(locale).select(n)</code>; usa o ramo da categoria ou <code>other</code> (obrigatório — sem ele, <code>Error</code>). Dentro do ramo, <code>#</code> vira o número formatado com <code>Intl.NumberFormat(locale)</code>.</li>
+<li><code>select</code>: ramo pela igualdade com <code>String(valores[chave])</code>, senão <code>other</code> (obrigatório).</li>
+<li>Ramos podem conter interpolação simples (<code>{nome}</code>) e texto livre; espaços ao redor das chaves e vírgulas são ignorados na sintaxe, mas o texto do ramo é preservado (sem espaços das bordas).</li>
+</ul>`,
+  starter: String.raw`function formatarMensagem(locale, molde, valores) {
+  // -> string formatada (ICU-lite: {}, plural, select)
+}`,
+  exporta: ["formatarMensagem"],
+  dicas: [
+    "Parseie com um cursor: texto até '{', depois leia a expressão balanceando chaves.",
+    "Dentro de plural/select, ramos são nome + {texto} repetidos.",
+    "Categoria plural é do Intl, não sua: one/few/many/other por idioma.",
+    "# só tem significado dentro de ramo de plural."
+  ],
+  solucao: String.raw`function formatarMensagem(locale, molde, valores) {
+  const texto = String(molde);
+  let i = 0;
+  function erro(msg) { throw new Error(msg); }
+  function pularEspacos() {
+    while (i < texto.length && /\s/.test(texto[i])) i++;
+  }
+  function lerNome() {
+    pularEspacos();
+    const inicio = i;
+    while (i < texto.length && /[A-Za-z0-9_]/.test(texto[i])) i++;
+    if (inicio === i) erro("nome esperado na posição " + i);
+    return texto.slice(inicio, i);
+  }
+  function lerRamo() {
+    pularEspacos();
+    if (texto[i] !== "{") erro("'{' esperado na posição " + i);
+    i++;
+    let profundidade = 1;
+    let conteudo = "";
+    while (i < texto.length && profundidade > 0) {
+      const c = texto[i];
+      if (c === "{") profundidade++;
+      else if (c === "}") {
+        profundidade--;
+        if (profundidade === 0) { i++; break; }
+      }
+      conteudo += c;
+      i++;
+    }
+    if (profundidade !== 0) erro("chave não fechada");
+    return conteudo.trim();
+  }
+  function interpolar(ramo, numero) {
+    return ramo.replace(/\{([A-Za-z0-9_]+)\}|#/g,
+      function (tudo, nome) {
+        if (tudo === "#") {
+          if (numero == null) return "#";
+          return new Intl.NumberFormat(locale).format(numero);
+        }
+        if (!(nome in valores)) erro("valor ausente: " + nome);
+        return String(valores[nome]);
+      });
+  }
+  let saida = "";
+  while (i < texto.length) {
+    if (texto[i] !== "{") { saida += texto[i]; i++; continue; }
+    i++;
+    const chave = lerNome();
+    pularEspacos();
+    if (texto[i] === "}") {
+      i++;
+      if (!(chave in valores)) erro("valor ausente: " + chave);
+      saida += String(valores[chave]);
+      continue;
+    }
+    if (texto[i] !== ",") erro("',' ou '}' esperado");
+    i++;
+    const tipo = lerNome();
+    pularEspacos();
+    if (texto[i] !== ",") erro("',' esperado após o tipo");
+    i++;
+    const ramos = {};
+    for (;;) {
+      pularEspacos();
+      if (texto[i] === "}") { i++; break; }
+      const nomeRamo = lerNome();
+      ramos[nomeRamo] = lerRamo();
+    }
+    if (!("other" in ramos)) erro("ramo other é obrigatório");
+    if (tipo === "plural") {
+      const n = valores[chave];
+      if (typeof n !== "number") erro("plural exige número: " + chave);
+      const categoria = new Intl.PluralRules(locale).select(n);
+      const ramo = categoria in ramos ? ramos[categoria]
+        : ramos.other;
+      saida += interpolar(ramo, n);
+    } else if (tipo === "select") {
+      const valor = String(valores[chave]);
+      const ramo = valor in ramos ? ramos[valor] : ramos.other;
+      saida += interpolar(ramo, null);
+    } else {
+      erro("tipo desconhecido: " + tipo);
+    }
+  }
+  return saida;
+}`,
+  testes: [
+    { nome: "interpolação e plural em pt-BR", fn: function (api, t) {
+      const molde = "{nome} tem {n, plural, " +
+        "one {# pedido} other {# pedidos}}";
+      t.eq(api.formatarMensagem("pt-BR", molde,
+        { nome: "Ana", n: 1 }), "Ana tem 1 pedido");
+      t.eq(api.formatarMensagem("pt-BR", molde,
+        { nome: "Ana", n: 5 }), "Ana tem 5 pedidos");
+      t.eq(api.formatarMensagem("pt-BR",
+        "{n, plural, one {# item} other {# itens}}", { n: 1000 }),
+        "1.000 itens");
+    }},
+    { nome: "plural russo usa few/many", fn: function (api, t) {
+      const molde = "{n, plural, one {# заказ} few {# заказа} " +
+        "many {# заказов} other {# заказа}}";
+      t.eq(api.formatarMensagem("ru-RU", molde, { n: 1 }), "1 заказ");
+      t.eq(api.formatarMensagem("ru-RU", molde, { n: 3 }), "3 заказа");
+      t.eq(api.formatarMensagem("ru-RU", molde, { n: 5 }), "5 заказов");
+    }},
+    { nome: "select e erros", fn: function (api, t) {
+      const molde = "{genero, select, feminino {Ela} " +
+        "masculino {Ele} other {A pessoa}} chegou";
+      t.eq(api.formatarMensagem("pt-BR", molde,
+        { genero: "feminino" }), "Ela chegou");
+      t.eq(api.formatarMensagem("pt-BR", molde,
+        { genero: "x" }), "A pessoa chegou");
+      t.lanca(function () {
+        api.formatarMensagem("pt-BR", "{faltando}", {});
+      }, Error);
+      t.lanca(function () {
+        api.formatarMensagem("pt-BR",
+          "{n, plural, one {um}}", { n: 2 });
+      }, Error);
+    }}
+  ]
+}
+);
+
+EXERCICIOS.push(
+{
+  id: "e11-7", capitulo: 11, numero: 7, xp: 35, dificuldade: "Muito difícil", secao: "Seção 7",
+  titulo: "CSS físico → lógico",
+  desc: "converterParaLogico(declaracoes, dir) e auditarCSSFisico(declaracoes).",
+  enunciado: `
+<p>Implemente a conversão da seção 7 sobre um objeto de declarações <code>{ "margin-left": "16px", ... }</code>:</p>
+<pre><code>converterParaLogico({ "margin-left": "16px", "text-align": "left",
+  color: "red" }, "ltr");
+// { "margin-inline-start": "16px", "text-align": "start", color: "red" }
+converterParaLogico({ "margin-left": "16px" }, "rtl");
+// { "margin-inline-end": "16px" }  (preserva o lado visual em RTL)
+auditarCSSFisico({ "padding-right": "8px", color: "red",
+  "text-align": "right" });
+// ["padding-right", "text-align"]</code></pre>
+<ul>
+<li>Propriedades convertidas: <code>margin-left/right</code> → <code>margin-inline-start/end</code>; <code>padding-left/right</code> idem; <code>left/right</code> → <code>inset-inline-start/end</code>; <code>border-left/right</code> (e variantes <code>-width/-style/-color</code>) → <code>border-inline-start/end</code> (+ sufixo).</li>
+<li>Em <code>ltr</code>, left = start e right = end; em <code>rtl</code>, inverte — a conversão preserva o resultado visual na direção dada e passa a espelhar sozinha depois.</li>
+<li>Valores: <code>text-align: left/right</code> → <code>start/end</code> (pela mesma regra); <code>float/clear: left/right</code> → <code>inline-start/inline-end</code>. Outros valores e propriedades passam intactos, ordem preservada.</li>
+<li><code>auditarCSSFisico</code> lista, na ordem de entrada, as propriedades físicas (as acima, mais <code>text-align/float/clear</code> só quando o valor é left/right). <code>dir</code> inválido lança <code>Error</code>.</li>
+</ul>`,
+  starter: String.raw`function converterParaLogico(declaracoes, dir) {
+  // -> novo objeto com propriedades logicas
+}
+function auditarCSSFisico(declaracoes) {
+  // -> [propriedades fisicas na ordem de entrada]
+}`,
+  exporta: ["converterParaLogico", "auditarCSSFisico"],
+  dicas: [
+    "O mapa depende de dir: monte start/end a partir de left/right uma vez.",
+    "border-left-color: separe base física do sufixo e reconstrua.",
+    "text-align/float/clear convertem o valor, não o nome.",
+    "Auditoria e conversão compartilham a mesma tabela de físicos."
+  ],
+  solucao: String.raw`function mapaFisico(dir) {
+  if (dir !== "ltr" && dir !== "rtl")
+    throw new Error("dir inválido: " + dir);
+  const inicio = dir === "ltr" ? "left" : "right";
+  const fim = dir === "ltr" ? "right" : "left";
+  const mapa = {};
+  mapa["margin-" + inicio] = "margin-inline-start";
+  mapa["margin-" + fim] = "margin-inline-end";
+  mapa["padding-" + inicio] = "padding-inline-start";
+  mapa["padding-" + fim] = "padding-inline-end";
+  mapa[inicio] = "inset-inline-start";
+  mapa[fim] = "inset-inline-end";
+  mapa["border-" + inicio] = "border-inline-start";
+  mapa["border-" + fim] = "border-inline-end";
+  return { mapa: mapa, inicio: inicio, fim: fim };
+}
+function converterParaLogico(declaracoes, dir) {
+  const info = mapaFisico(dir || "ltr");
+  const saida = {};
+  Object.keys(declaracoes).forEach(function (prop) {
+    const valor = declaracoes[prop];
+    let novaProp = info.mapa[prop];
+    if (!novaProp) {
+      const m = /^border-(left|right)(-.+)$/.exec(prop);
+      if (m) novaProp = info.mapa["border-" + m[1]] + m[2];
+    }
+    if (novaProp) { saida[novaProp] = valor; return; }
+    if (prop === "text-align" &&
+        (valor === "left" || valor === "right")) {
+      saida[prop] = valor === info.inicio ? "start" : "end";
+      return;
+    }
+    if ((prop === "float" || prop === "clear") &&
+        (valor === "left" || valor === "right")) {
+      saida[prop] = valor === info.inicio
+        ? "inline-start" : "inline-end";
+      return;
+    }
+    saida[prop] = valor;
+  });
+  return saida;
+}
+function auditarCSSFisico(declaracoes) {
+  const info = mapaFisico("ltr");
+  return Object.keys(declaracoes).filter(function (prop) {
+    if (info.mapa[prop]) return true;
+    if (/^border-(left|right)(-.+)?$/.test(prop)) return true;
+    if ((prop === "text-align" || prop === "float" ||
+         prop === "clear") &&
+        (declaracoes[prop] === "left" ||
+         declaracoes[prop] === "right")) return true;
+    return false;
+  });
+}`,
+  testes: [
+    { nome: "conversão em LTR", fn: function (api, t) {
+      t.eqProfundo(api.converterParaLogico({
+        "margin-left": "16px", "padding-right": "8px",
+        left: "0", "border-left-color": "red",
+        "text-align": "left", float: "right", color: "blue"
+      }, "ltr"), {
+        "margin-inline-start": "16px",
+        "padding-inline-end": "8px",
+        "inset-inline-start": "0",
+        "border-inline-start-color": "red",
+        "text-align": "start", float: "inline-end",
+        color: "blue"
+      });
+    }},
+    { nome: "conversão em RTL inverte start/end", fn: function (api, t) {
+      t.eqProfundo(api.converterParaLogico({
+        "margin-left": "16px", "margin-right": "4px",
+        "text-align": "right"
+      }, "rtl"), {
+        "margin-inline-end": "16px",
+        "margin-inline-start": "4px",
+        "text-align": "start"
+      });
+      t.lanca(function () {
+        api.converterParaLogico({}, "de-lado");
+      }, Error);
+    }},
+    { nome: "auditoria lista só os físicos", fn: function (api, t) {
+      t.eqProfundo(api.auditarCSSFisico({
+        "padding-right": "8px", color: "red",
+        "margin-inline-start": "4px", "text-align": "right",
+        "text-align-x": "left", float: "none",
+        "border-top": "1px solid"
+      }), ["padding-right", "text-align"]);
+      t.eqProfundo(api.auditarCSSFisico({
+        "margin-inline-end": "1px", "text-align": "start"
+      }), []);
+    }}
+  ]
+},
+{
+  id: "e11-8", capitulo: 11, numero: 8, xp: 35, dificuldade: "Muito difícil", secao: "Seção 8",
+  titulo: "RUM: Core Web Vitals no p75",
+  desc: "agregarVitais(amostras): percentil 75, classificação oficial e a pior métrica.",
+  enunciado: `
+<p>Implemente a agregação de campo da seção 8 sobre amostras <code>{ metrica, valor }</code>:</p>
+<pre><code>agregarVitais([
+  { metrica: "LCP", valor: 1800 }, { metrica: "LCP", valor: 2200 },
+  { metrica: "LCP", valor: 2600 }, { metrica: "LCP", valor: 3100 },
+  { metrica: "CLS", valor: 0.05 }, { metrica: "CLS", valor: 0.3 }
+]);
+// { metricas: {
+//     LCP: { p75: 2600, amostras: 4, classificacao: "precisa-melhorar" },
+//     CLS: { p75: 0.3, amostras: 2, classificacao: "ruim" } },
+//   pior: "CLS" }</code></pre>
+<ul>
+<li><code>p75</code> por nearest-rank: ordene ascendente e pegue o elemento de índice <code>ceil(0.75 × n) − 1</code>.</li>
+<li>Limiares oficiais: LCP bom ≤ 2500, ruim &gt; 4000; INP bom ≤ 200, ruim &gt; 500; CLS bom ≤ 0.1, ruim &gt; 0.25. Entre eles, <code>"precisa-melhorar"</code>.</li>
+<li><code>pior</code>: a métrica de pior classificação (ruim &gt; precisa-melhorar &gt; bom); empate desempatado pela maior razão <code>p75 / limiarBom</code>. Sem amostras, <code>pior: null</code> e <code>metricas: {}</code>.</li>
+<li>Métrica desconhecida lança <code>Error</code>. Não mute a entrada.</li>
+</ul>`,
+  starter: String.raw`function agregarVitais(amostras) {
+  // -> { metricas: { LCP: { p75, amostras, classificacao } }, pior }
+}`,
+  exporta: ["agregarVitais"],
+  dicas: [
+    "Agrupe valores por métrica antes de ordenar cada grupo.",
+    "Nearest-rank: índice ceil(0.75*n)-1 sobre a lista ordenada.",
+    "Severidade numérica (bom 0, precisa 1, ruim 2) facilita o pior.",
+    "Desempate pela razão p75/limiarBom — quanto estourou, proporcionalmente."
+  ],
+  solucao: String.raw`function agregarVitais(amostras) {
+  const limiares = {
+    LCP: { bom: 2500, ruim: 4000 },
+    INP: { bom: 200, ruim: 500 },
+    CLS: { bom: 0.1, ruim: 0.25 }
+  };
+  const grupos = {};
+  amostras.forEach(function (amostra) {
+    if (!limiares[amostra.metrica])
+      throw new Error("métrica desconhecida: " + amostra.metrica);
+    if (!grupos[amostra.metrica]) grupos[amostra.metrica] = [];
+    grupos[amostra.metrica].push(amostra.valor);
+  });
+  const metricas = {};
+  let pior = null;
+  let piorSeveridade = -1;
+  let piorRazao = -1;
+  Object.keys(grupos).forEach(function (metrica) {
+    const valores = grupos[metrica].slice()
+      .sort(function (a, b) { return a - b; });
+    const indice = Math.ceil(0.75 * valores.length) - 1;
+    const p75 = valores[indice];
+    const lim = limiares[metrica];
+    const classificacao = p75 <= lim.bom ? "bom"
+      : p75 > lim.ruim ? "ruim" : "precisa-melhorar";
+    metricas[metrica] = { p75: p75, amostras: valores.length,
+      classificacao: classificacao };
+    const severidade = classificacao === "ruim" ? 2
+      : classificacao === "precisa-melhorar" ? 1 : 0;
+    const razao = p75 / lim.bom;
+    if (severidade > piorSeveridade ||
+        (severidade === piorSeveridade && razao > piorRazao)) {
+      pior = metrica;
+      piorSeveridade = severidade;
+      piorRazao = razao;
+    }
+  });
+  return { metricas: metricas, pior: pior };
+}`,
+  testes: [
+    { nome: "p75 e classificação por métrica", fn: function (api, t) {
+      const r = api.agregarVitais([
+        { metrica: "LCP", valor: 1800 },
+        { metrica: "LCP", valor: 2200 },
+        { metrica: "LCP", valor: 2600 },
+        { metrica: "LCP", valor: 3100 },
+        { metrica: "CLS", valor: 0.05 },
+        { metrica: "CLS", valor: 0.3 }
+      ]);
+      t.eqProfundo(r.metricas.LCP,
+        { p75: 2600, amostras: 4,
+          classificacao: "precisa-melhorar" });
+      t.eqProfundo(r.metricas.CLS,
+        { p75: 0.3, amostras: 2, classificacao: "ruim" });
+      t.eq(r.pior, "CLS");
+    }},
+    { nome: "limiares exatos e desempate", fn: function (api, t) {
+      const r = api.agregarVitais([
+        { metrica: "LCP", valor: 2500 },
+        { metrica: "INP", valor: 200 },
+        { metrica: "CLS", valor: 0.1 }
+      ]);
+      t.eq(r.metricas.LCP.classificacao, "bom");
+      t.eq(r.metricas.INP.classificacao, "bom");
+      t.eq(r.metricas.CLS.classificacao, "bom");
+      const r2 = api.agregarVitais([
+        { metrica: "LCP", valor: 5000 },
+        { metrica: "INP", valor: 600 }
+      ]);
+      t.eq(r2.pior, "INP",
+        "ambos ruins; INP estourou proporcionalmente mais");
+    }},
+    { nome: "vazio e métrica desconhecida", fn: function (api, t) {
+      t.eqProfundo(api.agregarVitais([]),
+        { metricas: {}, pior: null });
+      t.lanca(function () {
+        api.agregarVitais([{ metrica: "FID", valor: 10 }]);
+      }, Error);
+    }}
+  ]
+},
+{
+  id: "esp11", capitulo: 11, numero: 9, xp: 70, dificuldade: "Especialista", secao: "Capítulo inteiro",
+  titulo: "Especialista: endurecer um app inteiro",
+  desc: "criarPlataformaSegura(config): headers com CSP completa, flags determinísticas e telemetria sem PII.",
+  enunciado: `
+<p>Junte o capítulo numa plataforma: CSP e headers, feature flags com rollout e error tracking com scrubbing e amostragem.</p>
+<pre><code>const plataforma = criarPlataformaSegura({
+  flags: { "novo-checkout": 30 },
+  amostragemErro: 1
+});
+plataforma.headers()["X-Content-Type-Options"];  // "nosniff"
+plataforma.avaliarFlag("novo-checkout", "ana");  // determinístico
+plataforma.registrarErro(
+  new Error("falha para ana@exemplo.com com Bearer abc123"),
+  { rota: "/checkout", token: "segredo" });      // true
+plataforma.errosRegistrados()[0].mensagem;
+// "falha para [email] com Bearer [token]"</code></pre>
+<ul>
+<li><code>headers()</code> devolve <code>Content-Security-Policy</code> (de <code>config.cspDiretivas</code> ou o padrão forte: default/script/connect <code>'self'</code>, img <code>'self' data:</code>), completando <code>object-src 'none'</code>, <code>base-uri 'self'</code> e <code>frame-ancestors 'none'</code> se ausentes; mais HSTS (<code>max-age=31536000; includeSubDomains</code>), <code>X-Content-Type-Options: nosniff</code>, <code>Referrer-Policy: strict-origin-when-cross-origin</code> e <code>Permissions-Policy: camera=(), microphone=(), geolocation=()</code>. CSP em ordem alfabética de diretivas, como no exercício 3.</li>
+<li><code>avaliarFlag(nome, usuarioId)</code>: balde estável <code>hash(nome + ":" + usuarioId) % 100</code> (hash polinomial 31, sem sinal) menor que o percentual configurado (limitado a 0–100). Flag desconhecida é <code>false</code>. Subir o percentual nunca desliga quem já estava dentro.</li>
+<li><code>registrarErro(erro, contexto)</code>: remove PII da mensagem e dos valores string do contexto — e-mails viram <code>[email]</code>, <code>Bearer &lt;token&gt;</code> vira <code>Bearer [token]</code>, <code>senha=</code>/<code>token=</code>/<code>password=</code> viram <code>chave=[redigido]</code>. Amostragem determinística pela mensagem já limpa: registra se <code>hash(mensagem) % 100 &lt; amostragemErro × 100</code> (padrão 1). Devolve se registrou; <code>errosRegistrados()</code> devolve cópias de <code>{ mensagem, contexto }</code>.</li>
+</ul>`,
+  starter: String.raw`function criarPlataformaSegura(config) {
+  // -> { headers, avaliarFlag, registrarErro, errosRegistrados }
+}`,
+  exporta: ["criarPlataformaSegura"],
+  dicas: [
+    "Um único hash polinomial serve para balde de flag e amostragem.",
+    "Complete as diretivas obrigatórias antes de montar a CSP canônica.",
+    "Scrubbing antes da amostragem: a decisão usa a mensagem já limpa.",
+    "errosRegistrados devolve cópias — telemetria não se muta de fora."
+  ],
+  solucao: String.raw`function criarPlataformaSegura(config) {
+  const cfg = config || {};
+  const flags = cfg.flags || {};
+  const amostragem = cfg.amostragemErro == null
+    ? 1 : cfg.amostragemErro;
+  const erros = [];
+  function hash(texto) {
+    let h = 0;
+    for (let i = 0; i < texto.length; i++)
+      h = (h * 31 + texto.charCodeAt(i)) >>> 0;
+    return h;
+  }
+  function limparPII(texto) {
+    return String(texto)
+      .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,
+        "[email]")
+      .replace(/Bearer\s+\S+/g, "Bearer [token]")
+      .replace(/(senha|token|password)=[^\s&]+/gi,
+        "$1=[redigido]");
+  }
+  return {
+    headers: function () {
+      const diretivas = {};
+      const origem = cfg.cspDiretivas || {
+        "default-src": ["'self'"],
+        "script-src": ["'self'"],
+        "img-src": ["'self'", "data:"],
+        "connect-src": ["'self'"]
+      };
+      Object.keys(origem).forEach(function (nome) {
+        diretivas[nome] = origem[nome].slice();
+      });
+      if (!diretivas["object-src"])
+        diretivas["object-src"] = ["'none'"];
+      if (!diretivas["base-uri"])
+        diretivas["base-uri"] = ["'self'"];
+      if (!diretivas["frame-ancestors"])
+        diretivas["frame-ancestors"] = ["'none'"];
+      const csp = Object.keys(diretivas).sort()
+        .map(function (nome) {
+          return nome + " " + diretivas[nome].join(" ");
+        }).join("; ");
+      return {
+        "Content-Security-Policy": csp,
+        "Strict-Transport-Security":
+          "max-age=31536000; includeSubDomains",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Permissions-Policy":
+          "camera=(), microphone=(), geolocation=()"
+      };
+    },
+    avaliarFlag: function (nome, usuarioId) {
+      if (!(nome in flags)) return false;
+      const percentual = Math.max(0, Math.min(100, flags[nome]));
+      return hash(nome + ":" + usuarioId) % 100 < percentual;
+    },
+    registrarErro: function (erro, contexto) {
+      const mensagem = limparPII(
+        erro && erro.message ? erro.message : String(erro));
+      if (hash(mensagem) % 100 >= amostragem * 100) return false;
+      const contextoLimpo = {};
+      Object.keys(contexto || {}).forEach(function (chave) {
+        const valor = contexto[chave];
+        contextoLimpo[chave] = typeof valor === "string"
+          ? limparPII(valor) : valor;
+      });
+      erros.push({ mensagem: mensagem, contexto: contextoLimpo });
+      return true;
+    },
+    errosRegistrados: function () {
+      return erros.map(function (e) {
+        return { mensagem: e.mensagem,
+          contexto: Object.assign({}, e.contexto) };
+      });
+    }
+  };
+}`,
+  testes: [
+    { nome: "headers fortes com CSP completa", fn: function (api, t) {
+      const p = api.criarPlataformaSegura({});
+      const h = p.headers();
+      t.eq(h["X-Content-Type-Options"], "nosniff");
+      t.eq(h["Strict-Transport-Security"],
+        "max-age=31536000; includeSubDomains");
+      t.ok(h["Content-Security-Policy"]
+        .indexOf("object-src 'none'") >= 0);
+      t.ok(h["Content-Security-Policy"]
+        .indexOf("frame-ancestors 'none'") >= 0);
+      t.ok(h["Content-Security-Policy"]
+        .indexOf("unsafe-inline") < 0);
+      const custom = api.criarPlataformaSegura({
+        cspDiretivas: { "default-src": ["'self'"],
+          "script-src": ["'self'", "'nonce-1'"] }
+      }).headers();
+      t.ok(custom["Content-Security-Policy"]
+        .indexOf("base-uri 'self'") >= 0,
+        "completa o que faltava");
+      t.ok(custom["Content-Security-Policy"]
+        .indexOf("'nonce-1'") >= 0);
+    }},
+    { nome: "flags determinísticas e monotônicas", fn: function (api, t) {
+      const usuarios = ["ana", "bia", "caio", "duda", "enzo",
+        "fabi", "gabi", "hugo"];
+      const p30 = api.criarPlataformaSegura({
+        flags: { "novo-checkout": 30 } });
+      const p80 = api.criarPlataformaSegura({
+        flags: { "novo-checkout": 80 } });
+      usuarios.forEach(function (u) {
+        t.eq(p30.avaliarFlag("novo-checkout", u),
+          p30.avaliarFlag("novo-checkout", u),
+          "mesmo usuário, mesmo resultado");
+        if (p30.avaliarFlag("novo-checkout", u))
+          t.ok(p80.avaliarFlag("novo-checkout", u),
+            "subir o percentual não desliga ninguém");
+      });
+      const p0 = api.criarPlataformaSegura({ flags: { x: 0 } });
+      const p100 = api.criarPlataformaSegura({ flags: { x: 100 } });
+      t.eq(p0.avaliarFlag("x", "ana"), false);
+      t.eq(p100.avaliarFlag("x", "ana"), true);
+      t.eq(p100.avaliarFlag("desconhecida", "ana"), false);
+    }},
+    { nome: "telemetria sem PII e amostragem", fn: function (api, t) {
+      const p = api.criarPlataformaSegura({ amostragemErro: 1 });
+      t.eq(p.registrarErro(
+        new Error("falha para ana@exemplo.com com Bearer abc123"),
+        { rota: "/checkout?token=segredo", tentativa: 2 }), true);
+      const registrados = p.errosRegistrados();
+      t.eq(registrados[0].mensagem,
+        "falha para [email] com Bearer [token]");
+      t.eq(registrados[0].contexto.rota,
+        "/checkout?token=[redigido]");
+      t.eq(registrados[0].contexto.tentativa, 2);
+      const muda = api.criarPlataformaSegura(
+        { amostragemErro: 0 });
+      t.eq(muda.registrarErro(new Error("boom"), {}), false);
+      t.eq(muda.errosRegistrados().length, 0);
+    }}
+  ]
+}
+);
+
+/* Capítulos 1-11 abertos (Fases I-V); 12-14 entram em lotes, neste plano. */
 SECOES.forEach(function (sec) { if (!sec.capitulo) sec.capitulo = 1; });
 EXERCICIOS.forEach(function (ex) { if (!ex.capitulo) ex.capitulo = 1; });
 var CAPITULOS = [
@@ -17953,10 +21294,10 @@ var CAPITULOS = [
     desc: "Por que re-renderiza (e quando não importa), memo/useMemo/useCallback com critério, estabilidade referencial, React Compiler, profiling e flamegraphs, code splitting e bundle, imagens/fontes e o HTML que ajuda, Core Web Vitals e orçamentos. Especialista: otimizar um app lento até bater o orçamento." },
   { numero: 9, aberto: true, titulo: "Concorrência e internals",
     desc: "Fiber, lanes e renderização interrompível, startTransition/useTransition e useDeferredValue, Suspense para dados e waterfalls, streaming e hidratação seletiva, tearing, batching automático, StrictMode e leitura guiada do código-fonte. Especialista: mini-scheduler com prioridades e interrupção." },
-  { numero: 10, titulo: "Arquitetura de front-end e testes",
-    desc: "Feature folders, fronteiras, monorepo, Testing Library, Playwright, MSW, testes visuais e CI. Especialista: suíte completa de uma feature." },
-  { numero: 11, titulo: "Segurança, i18n e observabilidade",
-    desc: "XSS e CSP, tokens e cookies, Intl e RTL, feature flags, error tracking e métricas de experiência real. Especialista: endurecer um app com CSP, i18n e telemetria." },
+  { numero: 10, aberto: true, titulo: "Arquitetura de front-end e testes",
+    desc: "Feature folders × camadas, fronteiras verificáveis e ciclos, monorepo com cache por hash, Testing Library e queries acessíveis, MSW, Playwright e auto-wait, testes visuais e de acessibilidade, CI com orçamentos e refatoração segura. Especialista: suíte completa de uma feature com isolamento e retry." },
+  { numero: 11, aberto: true, titulo: "Segurança, i18n e observabilidade",
+    desc: "XSS onde o React não protege, sanitização e Trusted Types, CSP e headers, tokens × cookies e CSRF, supply chain, Intl e plural CLDR, RTL e CSS lógico, feature flags, error tracking sem PII e RUM no p75. Especialista: endurecer um app com CSP, flags e telemetria." },
   { numero: 12, titulo: "Next.js: App Router e RSC",
     desc: "Server × client components, fronteiras de serialização, server actions, cache e revalidação, SEO e middleware. Especialista: loja com RSC, actions e cache por tags." },
   { numero: 13, titulo: "Next.js em produção",
@@ -18297,7 +21638,7 @@ function caixaProgresso() {
   var lidas = SECOES.filter(function (s) { return progresso.lidas[s.id]; }).length;
   var pct = Math.round((xpAtual() / XP_TOTAL) * 100);
   return '<div class="progresso-caixa"><div class="linha">' +
-    "<span><b>Capítulos 1–9</b> · " + lidas + " de " + SECOES.length + " seções lidas · " +
+    "<span><b>Capítulos 1–11</b> · " + lidas + " de " + SECOES.length + " seções lidas · " +
     feitos + " de " + EXERCICIOS.length + " desafios concluídos</span>" +
     "<span><b>" + xpAtual() + " XP</b> de " + XP_TOTAL + " (" + pct + "%)</span></div>" +
     '<div class="barra" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100">' +
@@ -18319,12 +21660,13 @@ function telaCurso() {
   var html =
     '<div class="wrap">' +
       '<div class="hero"><div>' +
-        '<span class="selo">Fases I–IV abertas · Capítulos 1–9 de 14</span>' +
-        "<h1>React <span class=\"azul\">por dentro</span>: modelo mental, interface, performance e concorrência</h1>" +
+        '<span class="selo">Fases I–V abertas · Capítulos 1–11 de 14</span>' +
+        "<h1>React <span class=\"azul\">por dentro</span>: modelo mental, interface, performance, arquitetura e segurança</h1>" +
         '<p class="lead">Um curso para formar um mestre: prever o comportamento do React ' +
         "antes de rodar, projetar APIs que o compilador defende e diagnosticar os bugs " +
         "reais — re-render, closure obsoleta, corrida de efeito, waterfall e tearing. HTML e " +
-        "CSS vivem dentro do componente, e a trilha segue por arquitetura, Next.js e " +
+        "CSS vivem dentro do componente, a arquitetura se prova com testes e o app se " +
+        "endurece com CSP, i18n e telemetria — e a trilha segue por Next.js e " +
         "React Native " +
         "até o projeto final.</p>" +
         '<div class="chips">' +
@@ -18341,7 +21683,7 @@ function telaCurso() {
           (proximo
             ? '<button type="button" class="btn sec" id="btnProximo">Exercício: cap. ' +
               proximo.capitulo + " · " + esc(proximo.titulo) + "</button>"
-            : '<span class="chip"><b>Fases I–IV concluídas.</b> Modelo mental, interface, performance e concorrência dominados.</span>') +
+            : '<span class="chip"><b>Fases I–V concluídas.</b> Modelo mental, interface, performance, arquitetura, testes e segurança dominados.</span>') +
         "</div>" +
         '<nav class="cap-nav" aria-label="Capítulos abertos">' +
           abertos.map(function (c) {
@@ -18386,10 +21728,12 @@ function telaCurso() {
       "o CSS dos exemplos é real (camadas, container queries, :has) e os padrões headless são " +
       "máquinas testáveis com o mesmo contrato das bibliotecas. Nos capítulos 8–9, memo, "
       "transitions e o scheduler são simulados e rotulados com o mesmo modelo de custo e "
-      "de prioridades do React real.</span></div>" +
+      "de prioridades do React real. Nos capítulos 10–11, fronteiras, MSW, Playwright, " +
+      "sanitização, CSP, i18n e RUM são simulados e rotulados com os mesmos contratos " +
+      "das ferramentas reais (Intl e CSS lógico dos exemplos são os do navegador).</span></div>" +
 
       '<section class="bloco"><h2>A trilha até mestre: 14 capítulos em 7 fases</h2>' +
-      '<p class="sub">Os capítulos 1 a 9 (Fase I — modelo mental; Fase II — estado e dados; Fase III — interface; Fase IV — performance e concorrência) estão abertos. Os próximos ' +
+      '<p class="sub">Os capítulos 1 a 11 (Fase I — modelo mental; Fase II — estado e dados; Fase III — interface; Fase IV — performance e concorrência; Fase V — arquitetura e qualidade) estão abertos. Os próximos ' +
       "entram em lotes, sempre neste nível: teoria que basta para os exercícios, HTML e CSS " +
       "integrados e um especialista por capítulo.</p>" +
       '<div id="roteiroFases"></div></section>' +
@@ -18716,7 +22060,7 @@ function telaExercicio(ex) {
         '<div class="vitoria"><b>Exercício dominado.</b> ' +
         (jaTinha ? "Você já tinha os " + ex.xp + " XP — e confirmou que continua sabendo."
                  : "+" + ex.xp + " XP. Total: " + xpAtual() + " de " + XP_TOTAL + " XP.") +
-        (seguinte ? " Próximo: " + esc(seguinte.titulo) + "." : " Era o último desafio aberto — Fases I–IV completas, rumo a mestre.")
+        (seguinte ? " Próximo: " + esc(seguinte.titulo) + "." : " Era o último desafio aberto — Fases I–V completas, rumo a mestre.")
         + "</div>"
       ));
     }
@@ -18735,7 +22079,7 @@ function telaContinuar() {
       "<h2>Continuar de onde parou</h2>" +
       '<p class="sub">Seu progresso fica salvo neste navegador. ' +
       (feitos === EXERCICIOS.length
-        ? "Fases I–IV completas — os próximos capítulos entram em lotes, seguindo a trilha."
+        ? "Fases I–V completas — os próximos capítulos entram em lotes, seguindo a trilha."
         : "Retome pelo próximo passo abaixo, sem perder código nem XP.") + "</p>" +
       caixaProgresso() +
       '<div class="lista" id="proximosPassos" style="margin-top:18px"></div>' +
@@ -18748,8 +22092,8 @@ function telaContinuar() {
   if (proximo) passos.appendChild(itemExercicio(proximo));
   if (!secao && !proximo) {
     passos.appendChild(el(
-      '<div class="vitoria"><b>Fases I–IV concluídas com ' + xpAtual() + " XP.</b> " +
-      "Revise qualquer exercício pela aba Curso — a Fase V (arquitetura e qualidade) entra no próximo lote.</div>"
+      '<div class="vitoria"><b>Fases I–V concluídas com ' + xpAtual() + " XP.</b> " +
+      "Revise qualquer exercício pela aba Curso — a Fase VI (Next.js) entra no próximo lote.</div>"
     ));
   }
   var pendentes = $("#pendentes");
@@ -18829,7 +22173,7 @@ function telaFerramentas() {
   buscar("");
 
   $("#exportar").addEventListener("click", function () {
-    var linhas = ["# Curso de React — minhas soluções (capítulos 1–9)", "",
+    var linhas = ["# Curso de React — minhas soluções (capítulos 1–11)", "",
       "Progresso: " + xpAtual() + " de " + XP_TOTAL + " XP · " +
       feitos + " de " + EXERCICIOS.length + " desafios concluídos", ""];
     EXERCICIOS.forEach(function (e) {
@@ -18863,7 +22207,7 @@ function telaFerramentas() {
     salvarProgresso();
     telaFerramentas();
     $("#avisoFerramentas").innerHTML =
-      '<div class="vitoria">Progresso reiniciado. Capítulos 1–9 do zero — boa revisão.</div>';
+      '<div class="vitoria">Progresso reiniciado. Capítulos 1–11 do zero — boa revisão.</div>';
   });
 }
 
